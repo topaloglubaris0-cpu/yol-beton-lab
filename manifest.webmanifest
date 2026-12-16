@@ -1,7 +1,8 @@
+
 {
   "id": "./",
   "name": "YOL & BETON LAB",
-  "short_name": "YOL BETON LAB",
+  "short_name": "YOL BETON",
   "description": "Yol, beton saha ve laboratuvar kayıt uygulaması",
   "lang": "tr-TR",
   "start_url": "./index.html",
@@ -11,7 +12,17 @@
   "background_color": "#090b0e",
   "theme_color": "#090b0e",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
