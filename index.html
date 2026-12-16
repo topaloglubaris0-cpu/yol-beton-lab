@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b0e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YOL & BETON LAB" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>YOL & BETON | Saha & Lab Kontrol</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono for technical readouts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            asphalt: {
+              950: '#090b0e',
+              900: '#0f1318',
+              800: '#181e26',
+              700: '#232c38',
+              600: '#334155',
+            },
+            safety: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-asphalt-950 text-slate-100 font-sans antialiased selection:bg-safety-500 selection:text-asphalt-950 min-h-screen flex flex-col">
+
+  <!-- Toast Bildirim Kutusu (alert() yerine) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Mobil Uygulama Çerçevesi -->
+  <div class="w-full max-w-lg mx-auto bg-asphalt-900 min-h-screen flex flex-col shadow-2xl border-x border-asphalt-800 relative">
+
+    <!-- Üst Başlık (App Bar) -->
+    <header class="sticky top-0 z-30 bg-asphalt-900/95 backdrop-blur-md border-b-2 border-safety-500 px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-safety-500 text-asphalt-950 flex items-center justify-center shadow-lg shadow-safety-500/20">
+          <i class="fa-solid fa-road text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">YOL & BETON <span class="text-safety-400">LAB</span></h1>
+          <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">TS EN 12390-3 • Saha & Kalite Kontrol</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <span id="header-date" class="inline-block text-xs font-mono font-bold bg-asphalt-800 text-safety-400 px-2.5 py-1 rounded-lg border border-asphalt-700"></span>
+      </div>
+    </header>
+
+    <!-- Ana İçerik Alanı (Alt bar için alttan boşluk bırakıldı) -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-5 overflow-x-hidden">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="backup-data" class="h-10 rounded-xl bg-asphalt-800 border border-asphalt-700 text-slate-200 text-xs font-bold"><i class="fa-solid fa-download text-safety-400 mr-1"></i> Tüm Verileri Yedekle</button>
+        <button type="button" id="restore-data" class="h-10 rounded-xl bg-asphalt-800 border border-asphalt-700 text-slate-200 text-xs font-bold"><i class="fa-solid fa-upload text-safety-400 mr-1"></i> Yedekten Geri Yükle</button>
+        <input type="file" id="restore-file" accept="application/json,.json" class="hidden" />
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- SEKME 1: BASINÇ DAYANIMI & KIRIM HESAPLAYICI (TS EN 12390-3)          -->
+      <!-- ===================================================================== -->
+      <section id="tab-crushing" class="space-y-5">
+
+        <!-- Kart 1: Numune Bilgileri -->
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-asphalt-700 pb-2.5">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400 flex items-center gap-2">
+              <i class="fa-solid fa-cube"></i> 1. Numune & Döküm Bilgileri
+            </h2>
+            <span class="text-[11px] font-mono bg-asphalt-900 text-slate-300 px-2 py-0.5 rounded-md border border-asphalt-700">TS EN 12390-3</span>
+          </div>
+
+          <!-- Beton Sınıfı & Numune Boyutu -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="concrete-class" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Beton Sınıfı</label>
+              <select id="concrete-class" class="w-full h-12 px-3.5 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-bold text-base focus:border-safety-500 focus:outline-none transition">
+                <option value="C16/20">C16/20</option>
+                <option value="C20/25">C20/25</option>
+                <option value="C25/30">C25/30</option>
+                <option value="C30/37" selected>C30/37</option>
+                <option value="C35/45">C35/45</option>
+                <option value="C40/50">C40/50</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="specimen-size" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Numune Tipi / Boyutu</label>
+              <select id="specimen-size" class="w-full h-12 px-3.5 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-bold text-sm focus:border-safety-500 focus:outline-none transition">
+                <option value="cube150" selected>150x150x150 mm Küp</option>
+                <option value="cube100">100x100x100 mm Küp</option>
+                <option value="cyl150">150x300 mm Silindir</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Otomatik Kesit Alanı Göstergesi -->
+          <div class="bg-asphalt-900/90 rounded-xl px-3.5 py-2.5 border border-asphalt-700 flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">Yük Uygulanan Kesit Alanı (A):</span>
+            <span id="specimen-area-display" class="font-mono font-bold text-safety-400 text-sm">22.500 mm² (225 cm²)</span>
+          </div>
+
+          <!-- Döküm Tarihi & Numune Etiketi -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="cast-date" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Döküm Tarihi</label>
+              <input type="date" id="cast-date" class="w-full h-12 px-3.5 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold text-sm focus:border-safety-500 focus:outline-none transition" />
+            </div>
+
+            <div>
+              <label for="specimen-label" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Numune Etiketi / Döküm Yeri</label>
+              <input type="text" id="specimen-label" placeholder="Örn: KM 12+400 Menfez Temeli" class="w-full h-12 px-3.5 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-medium text-sm placeholder:text-slate-500 focus:border-safety-500 focus:outline-none transition" />
+            </div>
+          </div>
+
+          <!-- Otomatik Kırım Tarihleri (7 ve 28 Gün) -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="bg-asphalt-900 rounded-xl p-3 border border-asphalt-700">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold uppercase text-slate-400">7 Günlük Kırım</span>
+                <span id="status-7d" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-asphalt-800 text-slate-300">-</span>
+              </div>
+              <div id="date-7d" class="font-mono font-extrabold text-sm text-white">--.--.----</div>
+            </div>
+
+            <div class="bg-asphalt-900 rounded-xl p-3 border border-asphalt-700">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold uppercase text-slate-400">28 Günlük Kırım</span>
+                <span id="status-28d" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-asphalt-800 text-slate-300">-</span>
+              </div>
+              <div id="date-28d" class="font-mono font-extrabold text-sm text-white">--.--.----</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kart 2: Kırım & MPa Hesaplayıcı -->
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-asphalt-700 pb-2.5">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400 flex items-center gap-2">
+              <i class="fa-solid fa-gauge-high"></i> 2. Kırım Yükü & Dayanım Hesabı
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">f<sub>c</sub> = F / A</span>
+          </div>
+
+          <!-- Kırım Yaşı Seçimi (Büyük dokunmatik butonlar) -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Kırım Yaşı Seçimi</label>
+            <div class="grid grid-cols-2 gap-3" id="age-selector">
+              <button type="button" data-age="7" class="age-btn h-12 rounded-xl font-extrabold text-sm border-2 transition flex items-center justify-center gap-2 bg-asphalt-900 border-asphalt-700 text-slate-300">
+                <i class="fa-regular fa-clock"></i> 7 GÜNLÜK
+              </button>
+              <button type="button" data-age="28" class="age-btn h-12 rounded-xl font-extrabold text-sm border-2 transition flex items-center justify-center gap-2 bg-safety-500 border-safety-400 text-asphalt-950 shadow-md shadow-safety-500/20">
+                <i class="fa-solid fa-calendar-check"></i> 28 GÜNLÜK
+              </button>
+            </div>
+          </div>
+
+          <!-- Laboratuvar numarası ve üç numune kırım yükü -->
+          <div class="space-y-3">
+            <div>
+              <label for="lab-number" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Laboratuvar No</label>
+              <input type="text" id="lab-number" placeholder="Örn: 071" class="w-full h-12 px-3.5 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-extrabold text-lg placeholder:text-slate-600 focus:border-safety-500 focus:outline-none transition" />
+            </div>
+            <label class="block text-xs font-bold text-slate-300 uppercase">3 Numunenin Kırım Yükü (kN)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label for="load-1" class="block text-[10px] text-slate-400 mb-1">1. Numune</label><input type="number" inputmode="decimal" step="0.1" id="load-1" placeholder="kN" class="w-full h-12 px-2 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold text-base focus:border-safety-500 focus:outline-none" /></div>
+              <div><label for="load-2" class="block text-[10px] text-slate-400 mb-1">2. Numune</label><input type="number" inputmode="decimal" step="0.1" id="load-2" placeholder="kN" class="w-full h-12 px-2 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold text-base focus:border-safety-500 focus:outline-none" /></div>
+              <div><label for="load-3" class="block text-[10px] text-slate-400 mb-1">3. Numune</label><input type="number" inputmode="decimal" step="0.1" id="load-3" placeholder="kN" class="w-full h-12 px-2 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold text-base focus:border-safety-500 focus:outline-none" /></div>
+            </div>
+            <p class="text-[10px] text-slate-400">Her laboratuvar numarası için üç yükü de gir. MPa değerleri ve ortalama otomatik hesaplanır.</p>
+          </div>
+
+          <!-- Anlık Hesaplanan Sonuç Ekranı -->
+          <div class="bg-asphalt-950 rounded-2xl p-4 border-2 border-asphalt-700 space-y-3">
+            <div class="flex items-end justify-between">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Ortalama Basınç Dayanımı (3 Numune)</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="calculated-mpa" class="font-mono font-extrabold text-4xl text-white">0.00</span>
+                  <span class="font-mono font-bold text-base text-safety-400">MPa (N/mm²)</span>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <p class="text-[11px] font-semibold text-slate-400">Hedef / Min. Beklenti</p>
+                <p id="target-mpa-text" class="font-mono font-bold text-sm text-slate-200 mt-0.5">37.0 MPa</p>
+              </div>
+            </div>
+
+            <div id="specimen-results" class="grid grid-cols-3 gap-2 text-center text-[11px] font-mono text-slate-300">
+              <div class="bg-asphalt-800 rounded-lg p-2">1. Numune<br><b id="mpa-1" class="text-white">-- MPa</b></div>
+              <div class="bg-asphalt-800 rounded-lg p-2">2. Numune<br><b id="mpa-2" class="text-white">-- MPa</b></div>
+              <div class="bg-asphalt-800 rounded-lg p-2">3. Numune<br><b id="mpa-3" class="text-white">-- MPa</b></div>
+            </div>
+
+            <!-- Standart Değerlendirme Rozeti -->
+            <div id="evaluation-banner" class="rounded-xl p-3 bg-asphalt-800/80 border border-asphalt-700 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <i id="evaluation-icon" class="fa-solid fa-circle-info text-slate-400 text-lg"></i>
+                <div>
+                  <p id="evaluation-badge" class="text-xs font-extrabold uppercase tracking-wide text-slate-300">DEĞER BEKLENİYOR</p>
+                  <p id="evaluation-detail" class="text-[11px] text-slate-400">Üç numunenin kırım yükünü (kN) girerek sonucu görün.</p>
+                </div>
+              </div>
+              <span id="evaluation-ratio" class="font-mono font-extrabold text-sm text-slate-400">%0</span>
+            </div>
+          </div>
+
+          <!-- Kaydet Butonu -->
+          <button type="button" id="save-crushing-btn" class="w-full h-14 rounded-xl bg-safety-500 hover:bg-safety-400 active:scale-[0.99] text-asphalt-950 font-extrabold text-base uppercase tracking-wider shadow-lg shadow-safety-500/20 transition flex items-center justify-center gap-2.5">
+            <i class="fa-solid fa-floppy-disk text-lg"></i> Kırım Sonucunu Kaydet
+          </button>
+        </div>
+
+        <!-- Kart 3: Kayıtlı Numune Kırım Listesi -->
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-3">
+          <div class="flex items-center justify-between border-b border-asphalt-700 pb-2.5">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-safety-400"></i> Numune Kırım Listesi
+              <span id="crushing-count" class="bg-safety-500 text-asphalt-950 text-xs font-mono font-extrabold px-2 py-0.5 rounded-full">0</span>
+            </h2>
+            <button type="button" id="copy-all-crushing-btn" class="text-xs font-bold bg-asphalt-700 hover:bg-asphalt-600 text-safety-400 px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Tümünü Kopyala
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <input id="crushing-search" type="search" placeholder="Lab no / tarih / döküm yeri ara..." class="col-span-2 w-full h-10 px-3 rounded-lg bg-asphalt-900 border border-asphalt-700 text-white text-xs focus:border-safety-500 focus:outline-none" />
+            <button type="button" id="export-crushing-csv" class="h-10 rounded-lg bg-asphalt-700 text-safety-400 text-xs font-bold"><i class="fa-solid fa-file-csv mr-1"></i> Excel / CSV</button>
+            <button type="button" id="print-crushing" class="h-10 rounded-lg bg-asphalt-700 text-safety-400 text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i> PDF / Yazdır</button>
+          </div>
+          <div id="crushing-list" class="space-y-2.5">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SEKME 2: GÜNLÜK SAHA & LABORATUVAR KAYIT EKRANI                       -->
+      <!-- ===================================================================== -->
+      <section id="tab-field" class="hidden space-y-5">
+
+        <!-- Kart 1: Günlük Genel & Hava Bilgileri -->
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-asphalt-700 pb-2.5">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400 flex items-center gap-2">
+              <i class="fa-solid fa-cloud-sun"></i> 1. Günlük Saha & Hava Durumu
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="field-date" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Kayıt Tarihi</label>
+              <input type="date" id="field-date" class="w-full h-12 px-3.5 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold text-sm focus:border-safety-500 focus:outline-none transition" />
+            </div>
+
+            <div>
+              <label for="field-weather" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Hava Durumu</label>
+              <select id="field-weather" class="w-full h-12 px-3.5 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-bold text-sm focus:border-safety-500 focus:outline-none transition">
+                <option value="Açık / Güneşli">☀️ Açık / Güneşli</option>
+                <option value="Parçalı Bulutlu">⛅ Parçalı Bulutlu</option>
+                <option value="Yağmurlu">🌧️ Yağmurlu</option>
+                <option value="Soğuk / Don Riski">❄️ Soğuk / Don Riski</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="ambient-temp" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Ortam Sıcaklığı (°C)</label>
+              <div class="relative">
+                <input type="number" inputmode="decimal" step="0.5" id="ambient-temp" placeholder="Örn: 18" class="w-full h-12 pl-3.5 pr-10 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold text-base focus:border-safety-500 focus:outline-none transition" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-bold text-xs text-slate-400">°C</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="concrete-temp" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Beton Sıcaklığı (°C)</label>
+              <div class="relative">
+                <input type="number" inputmode="decimal" step="0.5" id="concrete-temp" placeholder="Örn: 21" class="w-full h-12 pl-3.5 pr-10 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold text-base focus:border-safety-500 focus:outline-none transition" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-bold text-xs text-slate-400">°C</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kart 2: Taze Beton & Döküm Kontrolleri -->
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-asphalt-700 pb-2.5">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400 flex items-center gap-2">
+              <i class="fa-solid fa-truck-moving"></i> 2. Taze Beton & İmalat Kontrolü
+            </h2>
+          </div>
+
+          <!-- Slump & Hedef Kıvam Sınıfı -->
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="slump-val" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Slump / Çökme (cm)</label>
+              <div class="relative">
+                <input type="number" inputmode="decimal" step="0.5" id="slump-val" placeholder="Örn: 14" class="w-full h-12 pl-3.5 pr-10 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold text-base focus:border-safety-500 focus:outline-none transition" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-bold text-xs text-slate-400">cm</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="slump-class" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Hedef Kıvam Sınıfı</label>
+              <select id="slump-class" class="w-full h-12 px-3 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-bold text-sm focus:border-safety-500 focus:outline-none transition">
+                <option value="S1">S1 (1 - 4 cm)</option>
+                <option value="S2">S2 (5 - 9 cm)</option>
+                <option value="S3" selected>S3 (10 - 15 cm)</option>
+                <option value="S4">S4 (16 - 21 cm)</option>
+                <option value="S5">S5 (≥ 22 cm)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Otomatik Slump Kıvam Uygunluk Göstergesi -->
+          <div id="slump-status-box" class="bg-asphalt-900 rounded-xl px-3.5 py-2.5 border border-asphalt-700 flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">Kıvam Sınıfı Kontrolü:</span>
+            <span id="slump-status-text" class="font-bold text-slate-300">Slump değeri bekleniyor</span>
+          </div>
+
+          <!-- Döküm Miktarı & Döküm Elemanı -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="pour-volume" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Döküm Miktarı (m³)</label>
+              <div class="relative">
+                <input type="number" inputmode="decimal" step="0.5" id="pour-volume" placeholder="Örn: 125" class="w-full h-12 pl-3.5 pr-12 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold text-base focus:border-safety-500 focus:outline-none transition" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-bold text-xs text-safety-400">m³</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="pour-element" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Döküm Elemanı / Kesim</label>
+              <input type="text" id="pour-element" placeholder="Örn: Sanat Yapısı / İstinat Duvarı" class="w-full h-12 px-3.5 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-medium text-sm placeholder:text-slate-500 focus:border-safety-500 focus:outline-none transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Kart 3: Agrega Nem Oranları & Laboratuvar Testleri -->
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-asphalt-700 pb-2.5">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400 flex items-center gap-2">
+              <i class="fa-solid fa-flask-vial"></i> 3. Agrega Nem & Lab Deneyleri
+            </h2>
+          </div>
+
+          <!-- Agrega Nem Oranları -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-2 uppercase">Agrega Nem Oranları (%)</label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="bg-asphalt-900 p-2.5 rounded-xl border border-asphalt-700">
+                <label for="moist-fine" class="block text-[11px] font-bold text-slate-400 mb-1">İnce / Kum (0-5)</label>
+                <div class="relative">
+                  <input type="number" inputmode="decimal" step="0.1" id="moist-fine" placeholder="4.2" class="w-full h-10 pl-2 pr-6 rounded-lg bg-asphalt-800 border border-asphalt-600 text-white font-mono font-bold text-sm focus:border-safety-500 focus:outline-none" />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                </div>
+              </div>
+
+              <div class="bg-asphalt-900 p-2.5 rounded-xl border border-asphalt-700">
+                <label for="moist-med" class="block text-[11px] font-bold text-slate-400 mb-1">Orta (5-12)</label>
+                <div class="relative">
+                  <input type="number" inputmode="decimal" step="0.1" id="moist-med" placeholder="1.5" class="w-full h-10 pl-2 pr-6 rounded-lg bg-asphalt-800 border border-asphalt-600 text-white font-mono font-bold text-sm focus:border-safety-500 focus:outline-none" />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                </div>
+              </div>
+
+              <div class="bg-asphalt-900 p-2.5 rounded-xl border border-asphalt-700">
+                <label for="moist-coarse" class="block text-[11px] font-bold text-slate-400 mb-1">Kaba (12-22)</label>
+                <div class="relative">
+                  <input type="number" inputmode="decimal" step="0.1" id="moist-coarse" placeholder="0.8" class="w-full h-10 pl-2 pr-6 rounded-lg bg-asphalt-800 border border-asphalt-600 text-white font-mono font-bold text-sm focus:border-safety-500 focus:outline-none" />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Laboratuvar Hızlı Deney Kontrol Kutuları -->
+          <div class="space-y-2.5">
+            <label class="block text-xs font-bold text-slate-300 uppercase">Yapılan Laboratuvar Kontrolleri</label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-asphalt-900 border border-asphalt-700 cursor-pointer active:bg-asphalt-850">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" id="chk-sieve" class="w-5 h-5 accent-amber-500 rounded cursor-pointer" />
+                <div>
+                  <span class="block text-sm font-bold text-white">Elek Analizi (Gradasyon)</span>
+                  <span class="block text-[11px] text-slate-400">TS EN 933-1 • Limitler dahilinde</span>
+                </div>
+              </div>
+              <span class="text-xs font-mono font-bold text-safety-400">TS EN 933-1</span>
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-asphalt-900 border border-asphalt-700 cursor-pointer active:bg-asphalt-850">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" id="chk-methylene" class="w-5 h-5 accent-amber-500 rounded cursor-pointer" />
+                <div>
+                  <span class="block text-sm font-bold text-white">Metilen Mavisi (MB) Deneyi</span>
+                  <span class="block text-[11px] text-slate-400">TS EN 933-9 • İnce madde kil kontrolü</span>
+                </div>
+              </div>
+              <span class="text-xs font-mono font-bold text-safety-400">TS EN 933-9</span>
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-asphalt-900 border border-asphalt-700 cursor-pointer active:bg-asphalt-850">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" id="chk-proctor" class="w-5 h-5 accent-amber-500 rounded cursor-pointer" />
+                <div>
+                  <span class="block text-sm font-bold text-white">Proctor & Saha Sıkışma Kontrolü</span>
+                  <span class="block text-[11px] text-slate-400">Alttemel / Temel sıkışma & optimum su</span>
+                </div>
+              </div>
+              <span class="text-xs font-mono font-bold text-safety-400">YOL LAB</span>
+            </label>
+          </div>
+
+          <!-- Günlük Saha Notları -->
+          <div>
+            <label for="field-notes" class="block text-xs font-bold text-slate-300 mb-1.5 uppercase">Günlük Saha & Şantiye Notları</label>
+            <textarea id="field-notes" rows="3" placeholder="Örn: Kür işlemleri başlatıldı, 6 adet 15x15 küp numune alındı, silobas çimento dolumu yapıldı..." class="w-full p-3.5 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white text-sm placeholder:text-slate-500 focus:border-safety-500 focus:outline-none transition"></textarea>
+          </div>
+
+          <!-- Kaydet ve Rapor Kopyala Butonları -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <button type="button" id="save-field-btn" class="h-14 rounded-xl bg-safety-500 hover:bg-safety-400 active:scale-[0.99] text-asphalt-950 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-safety-500/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-floppy-disk text-base"></i> Günlük Kaydı Sakla
+            </button>
+
+            <button type="button" id="copy-current-field-btn" class="h-14 rounded-xl bg-asphalt-700 hover:bg-asphalt-600 active:scale-[0.99] text-white border border-asphalt-600 font-extrabold text-sm uppercase tracking-wider transition flex items-center justify-center gap-2">
+              <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i> Rapor Özeti Kopyala
+            </button>
+          </div>
+        </div>
+
+        <!-- Kart 4: Geçmiş Günlük Saha Kayıtları -->
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-3">
+          <div class="flex items-center justify-between border-b border-asphalt-700 pb-2.5">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-list text-safety-400"></i> Geçmiş Saha Kayıtları
+              <span id="field-count" class="bg-safety-500 text-asphalt-950 text-xs font-mono font-extrabold px-2 py-0.5 rounded-full">0</span>
+            </h2>
+          </div>
+
+          <div id="field-list" class="space-y-3">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Sabit Alt Navigasyon Çubuğu (Bottom Navigation Bar) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 bg-asphalt-900/95 backdrop-blur-md border-t-2 border-asphalt-800 px-3 py-2 flex items-center justify-around gap-2 shadow-[0_-10px_25px_rgba(0,0,0,0.5)]">
+      <button type="button" id="nav-crushing" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20">
+        <i class="fa-solid fa-compress text-lg"></i>
+        <span class="text-xs tracking-tight">Basınç & Kırım</span>
+      </button>
+
+      <button type="button" id="nav-field" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold">
+        <i class="fa-solid fa-helmet-safety text-lg"></i>
+        <span class="text-xs tracking-tight">Saha & Lab Kaydı</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Uygulama Mantığı -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // 1. SABİTLER VE STANDART VERİ TABLOLARI (TS EN 206 & TS EN 12390-3)
+      // =========================================================================
+      const CONCRETE_CLASSES = {
+        'C16/20': { cyl: 16, cube: 20 },
+        'C20/25': { cyl: 20, cube: 25 },
+        'C25/30': { cyl: 25, cube: 30 },
+        'C30/37': { cyl: 30, cube: 37 },
+        'C35/45': { cyl: 35, cube: 45 },
+        'C40/50': { cyl: 40, cube: 50 }
+      };
+
+      const SPECIMEN_TYPES = {
+        cube150: { name: '150x150x150 mm Küp', short: '150 Küp', area: 22500, isCube: true }, // 150 * 150 = 22,500 mm²
+        cube100: { name: '100x100x100 mm Küp', short: '100 Küp', area: 10000, isCube: true }, // 100 * 100 = 10,000 mm²
+        cyl150:  { name: '150x300 mm Silindir', short: '150x300 Silindir', area: Math.PI * 75 * 75, isCube: false } // π * r² ≈ 17,671.46 mm²
+      };
+
+      const SLUMP_RANGES = {
+        'S1': { min: 1, max: 4, label: '1 - 4 cm' },
+        'S2': { min: 5, max: 9, label: '5 - 9 cm' },
+        'S3': { min: 10, max: 15, label: '10 - 15 cm' },
+        'S4': { min: 16, max: 21, label: '16 - 21 cm' },
+        'S5': { min: 22, max: 30, label: '≥ 22 cm' }
+      };
+
+      // Uygulama Durumu (State)
+      let selectedAge = 28;
+      let crushingRecords = JSON.parse(localStorage.getItem('yb_crushing_records') || '[]');
+      let fieldRecords = JSON.parse(localStorage.getItem('yb_field_records') || '[]');
+
+      // Bugünün tarihi (YYYY-MM-DD)
+      const getTodayISO = () => {
+        const now = new Date();
+        const offset = now.getTimezoneOffset();
+        const local = new Date(now.getTime() - (offset * 60 * 1000));
+        return local.toISOString().split('T')[0];
+      };
+
+      const formatDateTR = (isoStr) => {
+        if (!isoStr) return '--.--.----';
+        const [y, m, d] = isoStr.split('-');
+        return `${d}.${m}.${y}`;
+      };
+
+      const addDaysISO = (isoStr, days) => {
+        if (!isoStr) return '';
+        const [y, m, d] = isoStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + days);
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        return `${yy}-${mm}-${dd}`;
+      };
+
+      const diffDaysFromToday = (targetIso) => {
+        const todayStr = getTodayISO();
+        const [ty, tm, td] = todayStr.split('-').map(Number);
+        const [gy, gm, gd] = targetIso.split('-').map(Number);
+        const todayDate = new Date(ty, tm - 1, td);
+        const targetDate = new Date(gy, gm - 1, gd);
+        return Math.round((targetDate - todayDate) / (1000 * 60 * 60 * 24));
+      };
+
+      // =========================================================================
+      // 2. TOAST BİLDİRİM & PANO KOPYALAMA YARDIMCILARI
+      // =========================================================================
+      const showToast = (message, type = 'success') => {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-red-600 border-red-400 text-white'
+          : 'bg-emerald-600 border-emerald-400 text-white';
+        const icon = type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-check';
+
+        toast.className = `${colors} border px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-bold tracking-wide transition-all duration-300 transform translate-y-0 opacity-100`;
+        toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 2600);
+      };
+
+      const copyTextToClipboard = (text, successMsg = 'Rapor panoya kopyalandı!') => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg, 'success');
+        } catch (err) {
+          showToast('Kopyalama başarısız oldu.', 'error');
+        }
+        document.body.removeChild(textarea);
+      };
+
+      // =========================================================================
+      // 3. NAVİGASYON (SEKME GEÇİŞLERİ)
+      // =========================================================================
+      const navCrushing = document.getElementById('nav-crushing');
+      const navField = document.getElementById('nav-field');
+      const tabCrushing = document.getElementById('tab-crushing');
+      const tabField = document.getElementById('tab-field');
+
+      const switchTab = (tabName) => {
+        if (tabName === 'crushing') {
+          tabCrushing.classList.remove('hidden');
+          tabField.classList.add('hidden');
+
+          navCrushing.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
+          navField.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
+        } else {
+          tabField.classList.remove('hidden');
+          tabCrushing.classList.add('hidden');
+
+          navField.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
+          navCrushing.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      navCrushing.addEventListener('click', () => switchTab('crushing'));
+      navField.addEventListener('click', () => switchTab('field'));
+
+      // =========================================================================
+      // 4. SEKME 1: BASINÇ DAYANIMI & KIRIM HESAPLAYICI MANTIĞI
+      // =========================================================================
+      const elConcreteClass = document.getElementById('concrete-class');
+      const elSpecimenSize = document.getElementById('specimen-size');
+      const elAreaDisplay = document.getElementById('specimen-area-display');
+      const elCastDate = document.getElementById('cast-date');
+      const elSpecimenLabel = document.getElementById('specimen-label');
+      const elDate7d = document.getElementById('date-7d');
+      const elDate28d = document.getElementById('date-28d');
+      const elStatus7d = document.getElementById('status-7d');
+      const elStatus28d = document.getElementById('status-28d');
+      const elLabNumber = document.getElementById('lab-number');
+      const elLoads = [1,2,3].map(n => document.getElementById(`load-${n}`));
+      const elMpaEach = [1,2,3].map(n => document.getElementById(`mpa-${n}`));
+      const elCalculatedMpa = document.getElementById('calculated-mpa');
+      const elTargetMpaText = document.getElementById('target-mpa-text');
+      const elEvalBanner = document.getElementById('evaluation-banner');
+      const elEvalIcon = document.getElementById('evaluation-icon');
+      const elEvalBadge = document.getElementById('evaluation-badge');
+      const elEvalDetail = document.getElementById('evaluation-detail');
+      const elEvalRatio = document.getElementById('evaluation-ratio');
+
+      // Tarihleri ve Kalan Gün Durumunu Güncelle
+      const updateCrushingDates = () => {
+        const castIso = elCastDate.value;
+        if (!castIso) return;
+
+        const iso7 = addDaysISO(castIso, 7);
+        const iso28 = addDaysISO(castIso, 28);
+
+        elDate7d.textContent = formatDateTR(iso7);
+        elDate28d.textContent = formatDateTR(iso28);
+
+        const updateBadge = (diff, el) => {
+          if (diff > 0) {
+            el.textContent = `${diff} gün kaldı`;
+            el.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300';
+          } else if (diff === 0) {
+            el.textContent = 'BUGÜN KIRIM';
+            el.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500 text-asphalt-950 animate-pulse';
+          } else {
+            el.textContent = `${Math.abs(diff)} gün geçti`;
+            el.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-slate-300';
+          }
+        };
+
+        updateBadge(diffDaysFromToday(iso7), elStatus7d);
+        updateBadge(diffDaysFromToday(iso28), elStatus28d);
+      };
+
+      // Kesit Alanı ve MPa Hesaplama
+      const calculateStrength = () => {
+        const cClass = elConcreteClass.value;
+        const specKey = elSpecimenSize.value;
+        const specInfo = SPECIMEN_TYPES[specKey];
+        const classInfo = CONCRETE_CLASSES[cClass];
+
+        // Kesit alanını göster
+        const areaMm2 = specInfo.area;
+        const areaCm2 = (areaMm2 / 100).toFixed(1);
+        elAreaDisplay.textContent = `${Math.round(areaMm2).toLocaleString('tr-TR')} mm² (${areaCm2} cm²)`;
+
+        // 28 günlük karakteristik dayanım (Küp veya Silindir)
+        const fck28 = specInfo.isCube ? classInfo.cube : classInfo.cyl;
+        // 7 günlük için %70 referans beklenti
+        const targetStrength = selectedAge === 7 ? (fck28 * 0.70) : fck28;
+
+        elTargetMpaText.textContent = selectedAge === 7
+          ? `${targetStrength.toFixed(1)} MPa (%70 Ref.)`
+          : `${targetStrength.toFixed(1)} MPa (fck)`;
+
+        const loads = elLoads.map(el => parseFloat(el.value));
+        const complete = loads.every(v => Number.isFinite(v) && v > 0);
+        if (!complete) {
+          elMpaEach.forEach(el => el.textContent = '-- MPa');
+          elCalculatedMpa.textContent = '0.00';
+          elCalculatedMpa.className = 'font-mono font-extrabold text-4xl text-white';
+          elEvalBanner.className = 'rounded-xl p-3 bg-asphalt-800/80 border border-asphalt-700 flex items-center justify-between';
+          elEvalIcon.className = 'fa-solid fa-circle-info text-slate-400 text-lg';
+          elEvalBadge.className = 'text-xs font-extrabold uppercase tracking-wide text-slate-300';
+          elEvalBadge.textContent = 'DEĞER BEKLENİYOR';
+          elEvalDetail.textContent = 'Üç numunenin kırım yükünü (kN) girerek sonucu görün.';
+          elEvalRatio.textContent = '%0';
+          elEvalRatio.className = 'font-mono font-extrabold text-sm text-slate-400';
+          return null;
+        }
+
+        // MPa = N / mm² = (kN * 1000) / Area(mm²)
+        const specimenMpas = loads.map(load => Number(((load * 1000) / areaMm2).toFixed(2)));
+        elMpaEach.forEach((el, i) => el.textContent = `${specimenMpas[i].toFixed(2)} MPa`);
+        const mpa = specimenMpas.reduce((a,b) => a+b, 0) / 3;
+        const avgMpa = Number(mpa.toFixed(2));
+        const ratioPct = Math.round((avgMpa / fck28) * 100);
+        const isPassed = mpa >= targetStrength;
+
+        elCalculatedMpa.textContent = avgMpa.toFixed(2);
+        elEvalRatio.textContent = `%${ratioPct}`;
+
+        if (isPassed) {
+          elCalculatedMpa.className = 'font-mono font-extrabold text-4xl text-emerald-400';
+          elEvalBanner.className = 'rounded-xl p-3 bg-emerald-950/60 border border-emerald-500/50 flex items-center justify-between';
+          elEvalIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-xl';
+          elEvalBadge.className = 'text-xs font-extrabold uppercase tracking-wide text-emerald-300';
+          elEvalBadge.textContent = 'UYGUN / GEÇTİ';
+          elEvalDetail.textContent = `${selectedAge} günlük hedef dayanımı (${targetStrength.toFixed(1)} MPa) sağladı.`;
+          elEvalRatio.className = 'font-mono font-extrabold text-base text-emerald-400';
+        } else {
+          elCalculatedMpa.className = 'font-mono font-extrabold text-4xl text-red-400';
+          elEvalBanner.className = 'rounded-xl p-3 bg-red-950/60 border border-red-500/50 flex items-center justify-between';
+          elEvalIcon.className = 'fa-solid fa-triangle-exclamation text-red-400 text-xl';
+          elEvalBadge.className = 'text-xs font-extrabold uppercase tracking-wide text-red-300';
+          elEvalBadge.textContent = 'DÜŞÜK / İNCELEME GEREKLİ';
+          elEvalDetail.textContent = `Hedef (${targetStrength.toFixed(1)} MPa) altında kaldı!`;
+          elEvalRatio.className = 'font-mono font-extrabold text-base text-red-400';
+        }
+
+        return {
+          concreteClass: cClass,
+          specimenKey: specKey,
+          specimenShort: specInfo.short,
+          castDate: elCastDate.value,
+          label: elSpecimenLabel.value.trim() || 'Etiketsiz Numune',
+          age: selectedAge,
+          labNumber: elLabNumber.value.trim() || 'Numara yok',
+          specimenLoads: loads,
+          specimenMpas,
+          loadKn: Number((loads.reduce((a,b)=>a+b,0)/3).toFixed(1)),
+          mpa: avgMpa,
+          targetMpa: Number(targetStrength.toFixed(1)),
+          ratioPct,
+          isPassed
+        };
+      };
+
+      // Kırım Yaşı Butonları
+      document.querySelectorAll('.age-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedAge = Number(btn.dataset.age);
+          document.querySelectorAll('.age-btn').forEach(b => {
+            if (Number(b.dataset.age) === selectedAge) {
+              b.className = 'age-btn h-12 rounded-xl font-extrabold text-sm border-2 transition flex items-center justify-center gap-2 bg-safety-500 border-safety-400 text-asphalt-950 shadow-md shadow-safety-500/20';
+            } else {
+              b.className = 'age-btn h-12 rounded-xl font-extrabold text-sm border-2 transition flex items-center justify-center gap-2 bg-asphalt-900 border-asphalt-700 text-slate-300';
+            }
+          });
+          calculateStrength();
+        });
+      });
+
+      elConcreteClass.addEventListener('change', calculateStrength);
+      elSpecimenSize.addEventListener('change', calculateStrength);
+      elCastDate.addEventListener('change', updateCrushingDates);
+      elLoads.forEach(el => el.addEventListener('input', calculateStrength));
+
+      // Kırım Listesini Render Et
+      const renderCrushingList = () => {
+        const listEl = document.getElementById('crushing-list');
+        const countEl = document.getElementById('crushing-count');
+        countEl.textContent = crushingRecords.length;
+        const q = (document.getElementById('crushing-search')?.value || '').toLocaleLowerCase('tr-TR');
+        const visibleRecords = crushingRecords.filter(r => [r.labNumber,r.label,r.castDate,r.concreteClass].join(' ').toLocaleLowerCase('tr-TR').includes(q));
+
+        if (visibleRecords.length === 0) {
+          listEl.innerHTML = `
+            <div class="text-center py-6 px-4 bg-asphalt-900/60 rounded-xl border border-dashed border-asphalt-700">
+              <i class="fa-solid fa-cubes text-2xl text-slate-600 mb-2"></i>
+              <p class="text-xs font-semibold text-slate-400">Henüz kaydedilmiş numune kırım sonucu yok.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = visibleRecords.map(rec => `
+          <div class="bg-asphalt-900 rounded-xl p-3.5 border border-asphalt-700 flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono font-extrabold text-xs px-2 py-0.5 rounded bg-safety-500 text-asphalt-950">Lab ${rec.labNumber || '-'}</span>
+                  <span class="font-mono text-xs px-2 py-0.5 rounded bg-asphalt-700 text-slate-200">${rec.concreteClass}</span>
+                  <span class="text-xs font-bold text-slate-300">${rec.age} Günlük</span>
+                  <span class="text-[11px] text-slate-400">• ${rec.specimenShort}</span>
+                </div>
+                <p class="text-sm font-bold text-white mt-1">${rec.label}</p>
+                <p class="text-[11px] font-mono text-slate-400">Döküm: ${formatDateTR(rec.castDate)} • Yükler: ${(rec.specimenLoads || [rec.loadKn]).join(' / ')} kN</p>
+                <p class="text-[11px] font-mono text-slate-400">Numune MPa: ${(rec.specimenMpas || [rec.mpa]).map(v=>Number(v).toFixed(2)).join(' / ')}</p>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="font-mono font-extrabold text-xl ${rec.isPassed ? 'text-emerald-400' : 'text-red-400'}">${rec.mpa.toFixed(2)} <span class="text-xs">MPa</span></div>
+                <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded mt-0.5 ${rec.isPassed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">
+                  ${rec.isPassed ? 'UYGUN' : 'DÜŞÜK'} (%${rec.ratioPct})
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-asphalt-800">
+              <button type="button" onclick="copySingleCrushing('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-asphalt-800 hover:bg-asphalt-700 text-slate-300 flex items-center gap-1.5">
+                <i class="fa-regular fa-copy text-safety-400"></i> Kopyala
+              </button>
+              <button type="button" onclick="deleteCrushing('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1">
+                <i class="fa-solid fa-trash-can"></i> Sil
+              </button>
+            </div>
+          </div>
+        `).join('');
+      };
+
+      // Kaydet Butonu
+      document.getElementById('save-crushing-btn').addEventListener('click', () => {
+        const result = calculateStrength();
+        if (!result) {
+          showToast('Lab numarası için üç numunenin kN değerini de girin!', 'error');
+          elLoads.find(el => !el.value || Number(el.value) <= 0)?.focus();
+          return;
+        }
+
+        const newRecord = {
+          id: Date.now().toString(),
+          createdAt: new Date().toISOString(),
+          ...result
+        };
+
+        crushingRecords.unshift(newRecord);
+        localStorage.setItem('yb_crushing_records', JSON.stringify(crushingRecords));
+        renderCrushingList();
+        showToast('Kırım sonucu listeye kaydedildi!');
+      });
+
+      // Tekil ve Toplu Kırım Raporu Kopyalama
+      window.copySingleCrushing = (id) => {
+        const rec = crushingRecords.find(r => r.id === id);
+        if (!rec) return;
+        const text = `🧱 *BETON BASINÇ DAYANIMI RAPORU (TS EN 12390-3)*\n` +
+          `• Laboratuvar No: ${rec.labNumber || '-'}\n` +
+          `• Döküm Yeri/Etiket: ${rec.label}\n` +
+          `• Beton Sınıfı: ${rec.concreteClass} (${rec.specimenShort})\n` +
+          `• Döküm Tarihi: ${formatDateTR(rec.castDate)} | Yaş: ${rec.age} Gün\n` +
+          `• Kırım Yükleri: ${(rec.specimenLoads || [rec.loadKn]).join(' / ')} kN\n` +
+          `• Numune MPa: ${(rec.specimenMpas || [rec.mpa]).map(v=>Number(v).toFixed(2)).join(' / ')}\n` +
+          `• 3 Numune Ortalama: *${rec.mpa.toFixed(2)} MPa* (Hedef: ${rec.targetMpa} MPa - %${rec.ratioPct})\n` +
+          `• Durum: *${rec.isPassed ? '✅ UYGUN / GEÇTİ' : '⚠️ DÜŞÜK / İNCELEME GEREKLİ'}*`;
+        copyTextToClipboard(text, 'Numune sonucu panoya kopyalandı!');
+      };
+
+      window.deleteCrushing = (id) => {
+        crushingRecords = crushingRecords.filter(r => r.id !== id);
+        localStorage.setItem('yb_crushing_records', JSON.stringify(crushingRecords));
+        renderCrushingList();
+        showToast('Kayıt silindi.');
+      };
+
+      document.getElementById('copy-all-crushing-btn').addEventListener('click', () => {
+        if (crushingRecords.length === 0) {
+          showToast('Kopyalanacak kayıt bulunamadı.', 'error');
+          return;
+        }
+        const lines = crushingRecords.map((r, i) =>
+          `${i + 1}. [Lab ${r.labNumber || '-'} | ${r.concreteClass} | ${r.age}G] ${r.label} -> Ort. *${r.mpa.toFixed(2)} MPa* (${r.isPassed ? 'UYGUN' : 'DÜŞÜK'})`
+        );
+        const fullText = `📊 *TOPLU BETON KIRIM ÖZETİ (${formatDateTR(getTodayISO())})*\n\n` + lines.join('\n');
+        copyTextToClipboard(fullText, 'Tüm kırım listesi panoya kopyalandı!');
+      });
+
+      // =========================================================================
+      // 5. SEKME 2: GÜNLÜK SAHA & LABORATUVAR KAYIT EKRANI MANTIĞI
+      // =========================================================================
+      const elFieldDate = document.getElementById('field-date');
+      const elFieldWeather = document.getElementById('field-weather');
+      const elAmbientTemp = document.getElementById('ambient-temp');
+      const elConcreteTemp = document.getElementById('concrete-temp');
+      const elSlumpVal = document.getElementById('slump-val');
+      const elSlumpClass = document.getElementById('slump-class');
+      const elSlumpStatusText = document.getElementById('slump-status-text');
+      const elPourVolume = document.getElementById('pour-volume');
+      const elPourElement = document.getElementById('pour-element');
+      const elMoistFine = document.getElementById('moist-fine');
+      const elMoistMed = document.getElementById('moist-med');
+      const elMoistCoarse = document.getElementById('moist-coarse');
+      const elChkSieve = document.getElementById('chk-sieve');
+      const elChkMethylene = document.getElementById('chk-methylene');
+      const elChkProctor = document.getElementById('chk-proctor');
+      const elFieldNotes = document.getElementById('field-notes');
+
+      // Slump Kıvam Sınıfı Canlı Kontrolü
+      const checkSlumpStatus = () => {
+        const val = parseFloat(elSlumpVal.value);
+        const cls = elSlumpClass.value;
+        const range = SLUMP_RANGES[cls];
+
+        if (isNaN(val)) {
+          elSlumpStatusText.textContent = `Hedef ${cls} (${range.label})`;
+          elSlumpStatusText.className = 'font-bold text-slate-300';
+          return;
+        }
+
+        if (val >= range.min && val <= range.max) {
+          elSlumpStatusText.textContent = `✅ ${cls} (${range.label}) UYGUN`;
+          elSlumpStatusText.className = 'font-extrabold text-emerald-400';
+        } else {
+          elSlumpStatusText.textContent = `⚠️ ${cls} (${range.label}) DIŞINDA`;
+          elSlumpStatusText.className = 'font-extrabold text-amber-400';
+        }
+      };
+
+      elSlumpVal.addEventListener('input', checkSlumpStatus);
+      elSlumpClass.addEventListener('change', checkSlumpStatus);
+
+      // Formdan Saha Verisi Okuma
+      const getFieldFormData = () => {
+        return {
+          date: elFieldDate.value || getTodayISO(),
+          weather: elFieldWeather.value,
+          ambientTemp: elAmbientTemp.value.trim(),
+          concreteTemp: elConcreteTemp.value.trim(),
+          slumpVal: elSlumpVal.value.trim(),
+          slumpClass: elSlumpClass.value,
+          pourVolume: elPourVolume.value.trim(),
+          pourElement: elPourElement.value.trim() || 'Belirtilmedi',
+          moistFine: elMoistFine.value.trim(),
+          moistMed: elMoistMed.value.trim(),
+          moistCoarse: elMoistCoarse.value.trim(),
+          tests: {
+            sieve: elChkSieve.checked,
+            methylene: elChkMethylene.checked,
+            proctor: elChkProctor.checked
+          },
+          notes: elFieldNotes.value.trim()
+        };
+      };
+
+      // Saha Verisinden Paylaşıma Hazır Metin Oluşturma
+      const buildFieldReportText = (data) => {
+        const doneTests = [];
+        if (data.tests.sieve) doneTests.push('Elek Analizi (TS EN 933-1)');
+        if (data.tests.methylene) doneTests.push('Metilen Mavisi (TS EN 933-9)');
+        if (data.tests.proctor) doneTests.push('Proctor / Sıkışma');
+
+        return `🚧 *GÜNLÜK YOL & BETON SAHA/LAB RAPORU*\n` +
+          `📅 Tarih: *${formatDateTR(data.date)}*\n` +
+          `🌤️ Hava: ${data.weather} | Ortam: ${data.ambientTemp || '-'}°C | Beton: ${data.concreteTemp || '-'}°C\n\n` +
+          `🏗️ *İMALAT & TAZE BETON*\n` +
+          `• Kesim / Eleman: ${data.pourElement}\n` +
+          `• Döküm Miktarı: ${data.pourVolume ? data.pourVolume + ' m³' : '-'}\n` +
+          `• Slump (Çökme): ${data.slumpVal ? data.slumpVal + ' cm' : '-'} (Hedef: ${data.slumpClass})\n\n` +
+          `🧪 *AGREGA NEM & LABORATUVAR*\n` +
+          `• Nem Oranları -> Kum: %${data.moistFine || '-'} | Orta: %${data.moistMed || '-'} | Kaba: %${data.moistCoarse || '-'}\n` +
+          `• Yapılan Deneyler: ${doneTests.length > 0 ? doneTests.join(', ') : 'Kayıt girilmedi'}\n\n` +
+          `📝 *SAHA NOTLARI:*\n${data.notes || 'Not eklenmedi.'}`;
+      };
+
+      // Geçmiş Saha Kayıtlarını Render Et
+      const renderFieldList = () => {
+        const listEl = document.getElementById('field-list');
+        const countEl = document.getElementById('field-count');
+        countEl.textContent = fieldRecords.length;
+        const q = (document.getElementById('field-search')?.value || '').toLocaleLowerCase('tr-TR');
+        const visibleRecords = fieldRecords.filter(r => [r.date,r.pourElement,r.weather,r.notes].join(' ').toLocaleLowerCase('tr-TR').includes(q));
+
+        if (visibleRecords.length === 0) {
+          listEl.innerHTML = `
+            <div class="text-center py-6 px-4 bg-asphalt-900/60 rounded-xl border border-dashed border-asphalt-700">
+              <i class="fa-solid fa-clipboard text-2xl text-slate-600 mb-2"></i>
+              <p class="text-xs font-semibold text-slate-400">Henüz kaydedilmiş günlük saha raporu yok.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = visibleRecords.map(rec => {
+          const testBadges = [];
+          if (rec.tests.sieve) testBadges.push('Elek');
+          if (rec.tests.methylene) testBadges.push('Metilen');
+          if (rec.tests.proctor) testBadges.push('Proctor');
+
+          return `
+            <div class="bg-asphalt-900 rounded-xl p-3.5 border border-asphalt-700 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono font-extrabold text-xs px-2 py-0.5 rounded bg-safety-500 text-asphalt-950">${formatDateTR(rec.date)}</span>
+                    <span class="text-xs font-semibold text-slate-300">${rec.weather}</span>
+                  </div>
+                  <p class="text-sm font-bold text-white mt-1.5">${rec.pourElement}</p>
+                </div>
+                <div class="text-right font-mono">
+                  <span class="block text-sm font-extrabold text-safety-400">${rec.pourVolume ? rec.pourVolume + ' m³' : '- m³'}</span>
+                  <span class="block text-[11px] text-slate-400">Slump: ${rec.slumpVal || '-'} cm (${rec.slumpClass})</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 bg-asphalt-950/70 p-2 rounded-lg text-[11px] font-mono text-slate-300">
+                <div>Ortam: <b class="text-white">${rec.ambientTemp || '-'}°C</b></div>
+                <div>Beton: <b class="text-white">${rec.concreteTemp || '-'}°C</b></div>
+                <div>Nem: <b class="text-white">%${rec.moistFine || '-'}/${rec.moistMed || '-'}/${rec.moistCoarse || '-'}</b></div>
+              </div>
+
+              ${testBadges.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${testBadges.map(t => `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ ${t}</span>`).join('')}
+                </div>
+              ` : ''}
+
+              ${rec.notes ? `<p class="text-xs text-slate-300 bg-asphalt-800/60 p-2 rounded-lg italic">"${rec.notes}"</p>` : ''}
+
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-asphalt-800">
+                <button type="button" onclick="copySingleField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-asphalt-800 hover:bg-asphalt-700 text-slate-200 flex items-center gap-1.5">
+                  <i class="fa-brands fa-whatsapp text-emerald-400"></i> Raporu Kopyala
+                </button>
+                <button type="button" onclick="deleteField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1">
+                  <i class="fa-solid fa-trash-can"></i> Sil
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      // Saha Kaydını Sakla
+      document.getElementById('save-field-btn').addEventListener('click', () => {
+        const data = getFieldFormData();
+        const newFieldRec = {
+          id: Date.now().toString(),
+          ...data
+        };
+        fieldRecords.unshift(newFieldRec);
+        localStorage.setItem('yb_field_records', JSON.stringify(fieldRecords));
+        renderFieldList();
+        showToast('Günlük saha ve lab kaydı saklandı!');
+      });
+
+      // Ekrandaki Güncel Raporu Kopyala
+      document.getElementById('copy-current-field-btn').addEventListener('click', () => {
+        const data = getFieldFormData();
+        const reportText = buildFieldReportText(data);
+        copyTextToClipboard(reportText, 'Saha raporu WhatsApp/E-posta için kopyalandı!');
+      });
+
+      window.copySingleField = (id) => {
+        const rec = fieldRecords.find(r => r.id === id);
+        if (!rec) return;
+        copyTextToClipboard(buildFieldReportText(rec), 'Geçmiş saha raporu kopyalandı!');
+      };
+
+      window.deleteField = (id) => {
+        fieldRecords = fieldRecords.filter(r => r.id !== id);
+        localStorage.setItem('yb_field_records', JSON.stringify(fieldRecords));
+        renderFieldList();
+        showToast('Saha kaydı silindi.');
+      };
+
+      // =========================================================================
+      // 6. ARAMA, EXCEL/CSV, PDF VE YEDEKLEME
+      // =========================================================================
+      document.getElementById('backup-data').addEventListener('click', () => {
+        const backup = {app:'YOL & BETON LAB',version:2,createdAt:new Date().toISOString(),crushingRecords,fieldRecords};
+        downloadFile('YOL_BETON_Tam_Yedek.json',JSON.stringify(backup,null,2),'application/json;charset=utf-8');
+        showToast('Tüm kayıtların yedeği indirildi.');
+      });
+      document.getElementById('restore-data').addEventListener('click', () => document.getElementById('restore-file').click());
+      document.getElementById('restore-file').addEventListener('change', async event => {
+        const file = event.target.files[0]; if (!file) return;
+        try {
+          const backup = JSON.parse(await file.text());
+          if (!Array.isArray(backup.crushingRecords) || !Array.isArray(backup.fieldRecords)) throw new Error('Geçersiz yedek');
+          if (!confirm('Mevcut kayıtların yerine yedekteki kayıtlar yüklenecek. Devam edilsin mi?')) return;
+          crushingRecords = backup.crushingRecords; fieldRecords = backup.fieldRecords;
+          localStorage.setItem('yb_crushing_records',JSON.stringify(crushingRecords));
+          localStorage.setItem('yb_field_records',JSON.stringify(fieldRecords));
+          renderCrushingList(); renderFieldList(); showToast('Yedek başarıyla geri yüklendi.');
+        } catch(err) { showToast('Yedek dosyası okunamadı veya geçersiz.', 'error'); }
+        event.target.value = '';
+      });
+      document.getElementById('crushing-search').addEventListener('input', renderCrushingList);
+      document.getElementById('field-search').addEventListener('input', renderFieldList);
+
+      const downloadFile = (name, content, type) => {
+        const blob = new Blob([content], {type});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = name; a.click();
+        URL.revokeObjectURL(url);
+      };
+      const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+      document.getElementById('export-crushing-csv').addEventListener('click', () => {
+        const rows = [['Lab No','Beton Sınıfı','Numune','Döküm Tarihi','Kırım Yaşı','Etiket','1. Yük kN','2. Yük kN','3. Yük kN','1. MPa','2. MPa','3. MPa','Ortalama MPa','Hedef MPa','Durum']];
+        crushingRecords.forEach(r => rows.push([r.labNumber,r.concreteClass,r.specimenShort,formatDateTR(r.castDate),r.age,r.label,...(r.specimenLoads||[r.loadKn]),...(r.specimenMpas||[r.mpa]),r.mpa,r.targetMpa,r.isPassed?'UYGUN':'DÜŞÜK']));
+        downloadFile('Beton_Kirim_Raporlari.csv','\\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\\n'),'text/csv;charset=utf-8');
+      });
+      document.getElementById('export-field-csv').addEventListener('click', () => {
+        const rows = [['Tarih','Hava','Ortam °C','Beton °C','İmalat','Miktar m3','Slump cm','Slump Sınıfı','Kum Nem %','Orta Agrega Nem %','Kaba Agrega Nem %','Not']];
+        fieldRecords.forEach(r => rows.push([formatDateTR(r.date),r.weather,r.ambientTemp,r.concreteTemp,r.pourElement,r.pourVolume,r.slumpVal,r.slumpClass,r.moistFine,r.moistMed,r.moistCoarse,r.notes]));
+        downloadFile('Gunluk_Saha_Lab_Raporlari.csv','\\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\\n'),'text/csv;charset=utf-8');
+      });
+      const printRecords = (title, records, formatter) => {
+        const w = window.open('', '_blank');
+        if (!w) { showToast('Yazdırma penceresi açılamadı.', 'error'); return; }
+        w.document.write(`<html><head><meta charset="utf-8"><title>${title}</title><style>body{font:12px Arial;padding:24px;color:#111}h1{font-size:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:7px;text-align:left}th{background:#eee}</style></head><body><h1>${title}</h1>${formatter(records)}  </body></html>`);
+        w.document.close(); w.focus(); w.print();
+      };
+      document.getElementById('print-crushing').addEventListener('click', () => printRecords('Beton Kırım Raporları',crushingRecords,rs=>`<table><tr><th>Lab No</th><th>Tarih</th><th>Sınıf</th><th>Etiket</th><th>Yükler (kN)</th><th>Numune MPa</th><th>Ortalama</th><th>Yaş</th></tr>${rs.map(r=>`<tr><td>${r.labNumber||'-'}</td><td>${formatDateTR(r.castDate)}</td><td>${r.concreteClass}</td><td>${r.label}</td><td>${(r.specimenLoads||[r.loadKn]).join(' / ')}</td><td>${(r.specimenMpas||[r.mpa]).join(' / ')}</td><td>${r.mpa}</td><td>${r.age}</td></tr>`).join('')}</table>`));
+      document.getElementById('print-field').addEventListener('click', () => printRecords('Günlük Saha ve Laboratuvar Raporları',fieldRecords,rs=>`<table><tr><th>Tarih</th><th>Hava</th><th>İmalat</th><th>Miktar</th><th>Slump</th><th>Nemler</th><th>Not</th></tr>${rs.map(r=>`<tr><td>${formatDateTR(r.date)}</td><td>${r.weather}</td><td>${r.pourElement}</td><td>${r.pourVolume}</td><td>${r.slumpVal} (${r.slumpClass})</td><td>${r.moistFine}/${r.moistMed}/${r.moistCoarse}</td><td>${r.notes||''}</td></tr>`).join('')}</table>`));
+
+      // =========================================================================
+      // 6. BAŞLANGIÇ DEĞERLERİ (INITIALIZATION)
+      // =========================================================================
+      const todayIso = getTodayISO();
+      document.getElementById('header-date').textContent = formatDateTR(todayIso);
+      elCastDate.value = todayIso;
+      elFieldDate.value = todayIso;
+
+      updateCrushingDates();
+      calculateStrength();
+      checkSlumpStatus();
+      renderCrushingList();
+      renderFieldList();
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker kaydı başarısız:', err));
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+YOL & BETON LAB - ANDROID KURULUM
+
+1) Bu klasörün içindeki dosyaların tamamını (index.html, manifest.webmanifest, sw.js ve icons klasörü) HTTPS destekleyen bir web barındırma alanına yükleyin. En kolay yöntem Netlify Drop'tur: https://app.netlify.com/drop
+2) Netlify'de oturum açın veya hesap oluşturun. YOL_BETON_LAB_PWA klasörünü sürükleyip bırakın. Yükleme bitince size https:// ile başlayan bir internet adresi verir.
+3) Android telefonda Chrome ile bu adresi açın.
+4) Chrome menüsüne (üç nokta) basın ve "Uygulamayı yükle" veya "Ana ekrana ekle" seçeneğini seçin.
+5) Ana ekrandaki YOL BETON LAB simgesine basarak açın.
+
+ÖNEMLİ:
+- PWA kurulumu için HTTPS adresi gerekir; HTML dosyasını doğrudan telefonda açmak tek başına uygulama kurulumu sağlamaz.
+- İlk açılışta internet bağlantısı gereklidir. Sonrasında uygulama dosyaları önbelleğe alınır; Tailwind/Font Awesome/Google Fonts gibi harici tasarım dosyalarının ilk açılışta yüklenmiş olması gerekir.
+- Kayıtlar aynı telefondaki aynı tarayıcı profiline bağlıdır. Tarayıcı verilerini temizlemek kayıtları silebilir. Uygulamadaki "Tüm Verileri Yedekle" özelliğini düzenli kullanın.
+- Bu paket Android için ana ekrana yüklenebilir PWA sürümüdür; Google Play APK'sı değildir.
