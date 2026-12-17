@@ -15,7 +15,9 @@
     field: "yb_field_records",
     pours: "yb_pour_records",
     transport: "yb_transport_records",
-    asphalt: "yb_asphalt_records"
+    asphalt: "yb_asphalt_records",
+    fleetVehicles: "yb_fleet_vehicles",
+    fleetLogs: "yb_fleet_logs"
   };
   const gate = document.getElementById("yb-auth-gate");
   const appShell = document.getElementById("yb-app-shell");
@@ -40,7 +42,7 @@
       const bootstrapRef = db.collection("sharedMeta").doc("bootstrap");
       const bootstrap = await bootstrapRef.get();
       const snap = await db.collection("sharedRecords").get();
-      const remote = { crushing: [], field: [], pours: [], transport: [], asphalt: [] };
+      const remote = { crushing: [], field: [], pours: [], transport: [], asphalt: [], fleetVehicles: [], fleetLogs: [] };
       snap.forEach(doc => {
         const data = doc.data();
         if (remote[data.type] && data.record && data.record.id != null) remote[data.type].push(data.record);
@@ -61,7 +63,7 @@
         await bootstrapRef.set({ initializedAt: firebase.firestore.FieldValue.serverTimestamp(), version: 1 });
       }
       // Yeni modüller için bu cihazdaki eski yerel kayıtları bir kez ortak alana aktar.
-      for (const type of ["transport", "asphalt"]) {
+      for (const type of ["transport", "asphalt", "fleetVehicles", "fleetLogs"]) {
         const marker = "yb_migrated_" + type + "_v1";
         if (localStorage.getItem(marker) !== "1") {
           const remoteIds = new Set(remote[type].map(r => String(r.id)));
@@ -144,7 +146,7 @@
         Object.values(keys).forEach(key => { previousRecords[key] = parseLocal(key); });
         if (stopListening) stopListening();
         stopListening = db.collection("sharedRecords").onSnapshot(snapshot => {
-          const latest = { crushing: [], field: [], pours: [], transport: [], asphalt: [] };
+          const latest = { crushing: [], field: [], pours: [], transport: [], asphalt: [], fleetVehicles: [], fleetLogs: [] };
           snapshot.forEach(doc => {
             const data = doc.data();
             if (latest[data.type] && data.record && data.record.id != null) latest[data.type].push(data.record);
