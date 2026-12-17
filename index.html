@@ -1237,7 +1237,7 @@
       const savePourRecords = () => localStorage.setItem('yb_pour_records', JSON.stringify(pourRecords));
       const escPour = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const nextLabNumber = () => {
-        const nums = pourRecords.map(r => parseInt(String(r.labNumber || '').replace(/\\D/g,''),10)).filter(Number.isFinite);
+        const nums = pourRecords.map(r => parseInt(String(r.labNumber || '').replace(/\D/g,''),10)).filter(Number.isFinite);
         return String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3,'0');
       };
       const pourDates = date => {
