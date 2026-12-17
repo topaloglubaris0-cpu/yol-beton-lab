@@ -1398,31 +1398,13 @@
             const due=dueDate?new Date(dueDate+'T00:00:00'):today;
             const state=x?'Kırım yapıldı':(today>due?'Kırım tarihi geçti':(today.getTime()===due.getTime()?'Kırım tarihi geldi':'Kırım tarihi bekleniyor'));
             const cls=x?'text-emerald-300':(state==='Kırım tarihi geçti'?'text-rose-300':(state==='Kırım tarihi geldi'?'text-amber-300':'text-slate-400'));
-            return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+(dueDate?dateTR(dueDate):'-')+'</p><p class="text-[10px] font-extrabold '+cls+' mt-1">'+state+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>Number(v).toFixed(2)).join(' / ')+' MPa • Ort. '+Number(x.average).toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p>'+(x?'<button type="button" onclick="window.exportSinglePourExcel = id => {
- const rec=readPours().find(r=>String(r.id)===String(id));
- if(!rec){alert('Döküm kaydı bulunamadı.');return;}
- const head=['Bilgi','Değer','7 Günlük Kırım','28 Günlük Kırım'];
- const rows=[
- ['Laboratuvar No',rec.labNumber||'','',''],['Döküm Tarihi',rec.date||'','',''],['Döküm Yeri',rec.location||'','',''],['Miktar (m³)',rec.volume||'','',''],
- ['Kırım Tarihi','',fallbackDate(rec.date,7),fallbackDate(rec.date,28)],['Kırım Durumu','',fallbackStatus(rec,7),fallbackStatus(rec,28)],
- ['1. Numune kN','',rec.crushings?.[7]?.loads?.[0]??'',rec.crushings?.[28]?.loads?.[0]??''],
- ['2. Numune kN','',rec.crushings?.[7]?.loads?.[1]??'',rec.crushings?.[28]?.loads?.[1]??''],
- ['3. Numune kN','',rec.crushings?.[7]?.loads?.[2]??'',rec.crushings?.[28]?.loads?.[2]??''],
- ['1. Numune MPa','',rec.crushings?.[7]?.mpas?.[0]??'',rec.crushings?.[28]?.mpas?.[0]??''],
- ['2. Numune MPa','',rec.crushings?.[7]?.mpas?.[1]??'',rec.crushings?.[28]?.mpas?.[1]??''],
- ['3. Numune MPa','',rec.crushings?.[7]?.mpas?.[2]??'',rec.crushings?.[28]?.mpas?.[2]??''],
- ['Ortalama MPa','',rec.crushings?.[7]?.average??'',rec.crushings?.[28]?.average??'']];
- const csv='\\uFEFF'+[head,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
- const a=document.createElement('a');a.href=url;a.download='LAB-'+String(rec.labNumber||'Kayit')+'-Kirim-Sonuclari.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-window.exportSinglePourPdf(\''+r.id+'\','+age+')" class="mt-2 w-full rounded-md bg-rose-700 text-white text-[10px] font-bold py-2"> '+age+' GÜNLÜK PDF RAPORU </button>':'')+'</div>';
+            return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+(dueDate?dateTR(dueDate):'-')+'</p><p class="text-[10px] font-extrabold '+cls+' mt-1">'+state+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>Number(v).toFixed(2)).join(' / ')+' MPa • Ort. '+Number(x.average).toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p>'+(x?'<button type="button" onclick="window.exportSinglePourPdf(\''+r.id+'\','+age+')" class="mt-2 w-full rounded-md bg-rose-700 text-white text-[10px] font-bold py-2"> '+age+' GÜNLÜK PDF RAPORU </button>':'')+'</div>';
           };
           const editor = fallbackActiveId===r.id ? [7,28].map(age => {
             const x=r.crushings && r.crushings[age];
             return '<div class="rounded-xl bg-asphalt-950 border border-asphalt-700 p-3 space-y-2"><div class="flex justify-between"><b class="text-xs text-safety-400">'+age+' GÜNLÜK KIRIM</b><span class="text-[10px] text-slate-400">'+(age===7?dates.d7:dates.d28)+'</span></div><p class="text-[10px] text-slate-400">Üç numunenin kırma yükünü kN olarak gir.</p><div class="grid grid-cols-3 gap-2">'+[1,2,3].map((n,i)=>'<label class="text-[10px] text-slate-400">'+n+'. Numune<input id="fallback-'+age+'-'+r.id+'-'+n+'" type="number" min="0" step="0.1" inputmode="decimal" value="'+(x?x.loads[i]:'')+'" placeholder="kN" class="mt-1 w-full h-11 px-2 rounded-lg bg-asphalt-800 border border-asphalt-700 text-white font-mono"/></label>').join('')+'</div><p class="text-xs text-slate-300">'+(x?'Kayıtlı ortalama: '+Number(x.average).toFixed(2)+' MPa':'Yükleri girince MPa hesaplanır.')+'</p><button type="button" onclick="window.saveFallbackCrushing(\''+r.id+'\','+age+')" class="w-full h-10 rounded-lg bg-safety-500 text-asphalt-950 text-xs font-extrabold">'+(x?'Kırım Sonucunu Güncelle':'Kırım Sonucunu Kaydet')+'</button></div>';
           }).join('')+'<button type="button" onclick="window.closeFallbackCrushing()" class="w-full h-9 rounded-lg bg-asphalt-700 text-slate-300 text-xs font-bold">Kapat</button>' : '';
-          return '<article class="bg-asphalt-900 rounded-xl p-3.5 border border-asphalt-700 space-y-3"><div class="flex flex-wrap items-center gap-2"><span class="font-mono font-extrabold text-xs px-2 py-1 rounded bg-safety-500 text-asphalt-950">LAB '+esc(r.labNumber)+'</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">C30/37</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">150 mm Küp</span></div><div><p class="text-sm font-extrabold text-white">'+esc(r.location)+'</p><p class="text-[11px] text-slate-400 mt-1">Döküm: '+dateTR(r.date)+' • Miktar: '+esc(r.volume)+' m³</p></div><div class="grid grid-cols-2 gap-2">'+resultBox(7)+resultBox(28)+'</div><button type="button" onclick="window.openFallbackCrushing(\''+r.id+'\')" class="w-full h-11 rounded-lg bg-safety-500 text-asphalt-950 text-xs font-extrabold">KIRIMLARI GİR / KAYDI AÇ</button+'<button type="button" onclick="window.exportSinglePourExcel(\\''+r.id+'\\')" class="w-full h-10 rounded-lg bg-emerald-800 text-white text-xs font-extrabold">BU KAYDI EXCEL'E AKTAR</button>'+editor+'</article>';
+          return '<article class="bg-asphalt-900 rounded-xl p-3.5 border border-asphalt-700 space-y-3"><div class="flex flex-wrap items-center gap-2"><span class="font-mono font-extrabold text-xs px-2 py-1 rounded bg-safety-500 text-asphalt-950">LAB '+esc(r.labNumber)+'</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">C30/37</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">150 mm Küp</span></div><div><p class="text-sm font-extrabold text-white">'+esc(r.location)+'</p><p class="text-[11px] text-slate-400 mt-1">Döküm: '+dateTR(r.date)+' • Miktar: '+esc(r.volume)+' m³</p></div><div class="grid grid-cols-2 gap-2">'+resultBox(7)+resultBox(28)+'</div><button type="button" onclick="window.openFallbackCrushing(\''+r.id+'\')" class="w-full h-11 rounded-lg bg-safety-500 text-asphalt-950 text-xs font-extrabold">KIRIMLARI GİR / KAYDI AÇ</button><button type="button" onclick="window.exportSinglePourExcel(this.dataset.id)" data-id="'+r.id+'" class="w-full h-10 rounded-lg bg-emerald-800 text-white text-xs font-extrabold">BU KAYDI EXCEL AKTAR</button>'+editor+'</article>';
         };
         const sorted=records.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
         const all = sorted.map(card).join('') || '<p class="text-xs text-slate-400 py-3">Henüz döküm kaydı yok.</p>';
@@ -1481,7 +1463,25 @@ window.exportSinglePourPdf(\''+r.id+'\','+age+')" class="mt-2 w-full rounded-md 
         }
       };
 
-      window.exportSinglePourPdf = (id, age) => {
+      window.exportSinglePourExcel = id => {
+ const rec=readPours().find(r=>String(r.id)===String(id));
+ if(!rec){alert('Döküm kaydı bulunamadı.');return;}
+ const head=['Bilgi','Değer','7 Günlük Kırım','28 Günlük Kırım'];
+ const rows=[
+ ['Laboratuvar No',rec.labNumber||'','',''],['Döküm Tarihi',rec.date||'','',''],['Döküm Yeri',rec.location||'','',''],['Miktar (m³)',rec.volume||'','',''],
+ ['Kırım Tarihi','',fallbackDate(rec.date,7),fallbackDate(rec.date,28)],['Kırım Durumu','',fallbackStatus(rec,7),fallbackStatus(rec,28)],
+ ['1. Numune kN','',rec.crushings?.[7]?.loads?.[0]??'',rec.crushings?.[28]?.loads?.[0]??''],
+ ['2. Numune kN','',rec.crushings?.[7]?.loads?.[1]??'',rec.crushings?.[28]?.loads?.[1]??''],
+ ['3. Numune kN','',rec.crushings?.[7]?.loads?.[2]??'',rec.crushings?.[28]?.loads?.[2]??''],
+ ['1. Numune MPa','',rec.crushings?.[7]?.mpas?.[0]??'',rec.crushings?.[28]?.mpas?.[0]??''],
+ ['2. Numune MPa','',rec.crushings?.[7]?.mpas?.[1]??'',rec.crushings?.[28]?.mpas?.[1]??''],
+ ['3. Numune MPa','',rec.crushings?.[7]?.mpas?.[2]??'',rec.crushings?.[28]?.mpas?.[2]??''],
+ ['Ortalama MPa','',rec.crushings?.[7]?.average??'',rec.crushings?.[28]?.average??'']];
+ const csv='\\uFEFF'+[head,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+ const a=document.createElement('a');a.href=url;a.download='LAB-'+String(rec.labNumber||'Kayit')+'-Kirim-Sonuclari.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+window.exportSinglePourPdf = (id, age) => {
         const rec=readPours().find(r=>String(r.id)===String(id));
         const result=rec && rec.crushings && rec.crushings[age];
         if(!rec || !result){alert('Bu yaş için kayıtlı kırım sonucu bulunamadı.');return;}
