@@ -544,6 +544,41 @@
 
       </section>
 
+
+      <section id="tab-logistics" class="hidden space-y-5">
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-4">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400"><i class="fa-solid fa-truck mr-2"></i>Nakliyat Kaydı</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs font-bold text-slate-300">Tarih<input id="tr-date" type="date" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Araç plakası<input id="tr-plate" placeholder="35 ABC 123" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Şoför<input id="tr-driver" placeholder="Şoför adı" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Malzeme<input id="tr-material" placeholder="Asfalt, agrega..." class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Yükleme yeri<input id="tr-from" placeholder="Nereden" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Boşaltma yeri<input id="tr-to" placeholder="Nereye" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Tonaj (ton)<input id="tr-tonnage" type="number" min="0" step="0.01" placeholder="0" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Sefer sayısı<input id="tr-trips" type="number" min="1" step="1" placeholder="1" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+          </div>
+          <button id="tr-save" type="button" class="w-full h-12 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold">Nakliyat Kaydını Kaydet</button>
+          <p id="tr-editing" class="hidden text-xs text-amber-300">Düzenleme modu açık.</p>
+          <div class="border-t border-asphalt-700 pt-3"><h3 class="text-xs font-extrabold text-white mb-2">Geçmiş Nakliyat Kayıtları</h3><div id="tr-list" class="space-y-2"></div></div>
+        </div>
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-4">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400"><i class="fa-solid fa-road mr-2"></i>Asfalt Serim Kaydı</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs font-bold text-slate-300">Tarih<input id="as-date" type="date" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Plent<input id="as-plant" placeholder="Plent adı" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Araç plakası<input id="as-plate" placeholder="35 ABC 123" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Asfalt tipi<input id="as-type" placeholder="Binder / aşınma" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Tonaj (ton)<input id="as-tonnage" type="number" min="0" step="0.01" placeholder="0" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Serim yeri / KM<input id="as-location" placeholder="Yol / km bilgisi" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Serim sıcaklığı (°C)<input id="as-temp" type="number" step="0.1" placeholder="°C" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Tabaka kalınlığı (cm)<input id="as-thickness" type="number" min="0" step="0.1" placeholder="cm" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+          </div>
+          <button id="as-save" type="button" class="w-full h-12 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold">Asfalt Kaydını Kaydet</button>
+          <p id="as-editing" class="hidden text-xs text-amber-300">Düzenleme modu açık.</p>
+          <div class="border-t border-asphalt-700 pt-3"><h3 class="text-xs font-extrabold text-white mb-2">Geçmiş Asfalt Kayıtları</h3><div id="as-list" class="space-y-2"></div></div>
+        </div>
+      </section>
     </main>
 
     <!-- Sabit Alt Navigasyon Çubuğu (Bottom Navigation Bar) -->
@@ -562,6 +597,7 @@
         <i class="fa-solid fa-helmet-safety text-lg"></i>
         <span class="text-xs tracking-tight">Saha & Lab Kaydı</span>
       </button>
+      <button type="button" id="nav-logistics" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-truck-fast text-lg"></i><span class="text-[10px] tracking-tight">Nakliyat / Asfalt</span></button>
     </nav>
 
   </div>
@@ -681,10 +717,11 @@
       const navCrushing = document.getElementById('nav-crushing');
       const navField = document.getElementById('nav-field');
       const navRecords = document.getElementById('nav-records');
+      const navLogistics = document.getElementById('nav-logistics');
       const tabCrushing = document.getElementById('tab-crushing');
       const tabRecords = document.getElementById('tab-records');
       const tabField = document.getElementById('tab-field');
-
+      const tabLogistics = document.getElementById('tab-logistics');
       const tabPours = document.getElementById('tab-pours');
       const tabPourRecords = document.getElementById('tab-pour-records');
       const switchTab = (tabName) => {
@@ -693,18 +730,85 @@
         tabPours.classList.toggle('hidden', tabName !== 'crushing');
         tabPourRecords.classList.toggle('hidden', tabName !== 'records');
         tabField.classList.toggle('hidden', tabName !== 'field');
+        tabLogistics.classList.toggle('hidden', tabName !== 'logistics');
         const activeClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
         const inactiveClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
         navCrushing.className = tabName === 'crushing' ? activeClass : inactiveClass;
         navRecords.className = tabName === 'records' ? activeClass : inactiveClass;
         navField.className = tabName === 'field' ? activeClass : inactiveClass;
+        navLogistics.className = tabName === 'logistics' ? activeClass : inactiveClass;
         if (tabName === 'records') renderPourRecords();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
-
       navCrushing.addEventListener('click', () => switchTab('crushing'));
       navRecords.addEventListener('click', () => switchTab('records'));
       navField.addEventListener('click', () => switchTab('field'));
+      navLogistics.addEventListener('click', () => switchTab('logistics'));
+
+      const logisticsDefs = {
+        transport: { prefix: 'tr', fields: ['date','plate','driver','material','from','to','tonnage','trips'], labels: ['Tarih','Plaka','Şoför','Malzeme','Yükleme','Boşaltma','Tonaj','Sefer'] },
+        asphalt: { prefix: 'as', fields: ['date','plant','plate','type','tonnage','location','temp','thickness'], labels: ['Tarih','Plent','Plaka','Asfalt tipi','Tonaj','Serim yeri','Sıcaklık','Kalınlık'] }
+      };
+      const logisticsState = { transport: { editing: null }, asphalt: { editing: null } };
+      const logisticsRead = type => { try { const a = JSON.parse(localStorage.getItem(type === 'transport' ? 'yb_transport_records' : 'yb_asphalt_records') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+      const logisticsWrite = (type, records) => localStorage.setItem(type === 'transport' ? 'yb_transport_records' : 'yb_asphalt_records', JSON.stringify(records));
+      const logisticsEsc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const logisticsDate = iso => iso ? iso.split('-').reverse().join('.') : '-';
+      function renderLogistics(type) {
+        const def = logisticsDefs[type], list = document.getElementById(type === 'transport' ? 'tr-list' : 'as-list');
+        const records = logisticsRead(type).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
+        if (!records.length) { list.innerHTML = '<p class="text-xs text-slate-500">Henüz kayıt yok.</p>'; return; }
+        list.innerHTML = records.map(rec => {
+          const details = def.fields.map((field,i) => '<div class="text-[11px] text-slate-300"><span class="text-slate-500">'+def.labels[i]+':</span> '+logisticsEsc(field === 'date' ? logisticsDate(rec[field]) : rec[field])+(field === 'tonnage' ? ' ton' : field === 'temp' ? ' °C' : field === 'thickness' ? ' cm' : '')+'</div>').join('');
+          const edit = '<button type="button" data-log-edit="'+type+'" data-id="'+logisticsEsc(rec.id)+'" class="px-3 py-1.5 rounded-lg bg-asphalt-700 text-sky-300 text-xs font-bold">Düzenle</button>';
+          const del = window.ybCanDelete && window.ybCanDelete() ? '<button type="button" data-log-delete="'+type+'" data-id="'+logisticsEsc(rec.id)+'" class="px-3 py-1.5 rounded-lg bg-rose-900/60 text-rose-200 text-xs font-bold">Sil</button>' : '';
+          return '<article class="rounded-xl bg-asphalt-900 border border-asphalt-700 p-3 space-y-2"><div class="grid grid-cols-2 gap-x-3 gap-y-1">'+details+'</div><div class="flex gap-2 pt-1">'+edit+del+'</div></article>';
+        }).join('');
+      }
+      function clearLogisticsForm(type) {
+        const def = logisticsDefs[type];
+        def.fields.forEach(field => { const el = document.getElementById(def.prefix+'-'+field); if (el) el.value = ''; });
+        document.getElementById(def.prefix+'-date').value = getTodayISO();
+        logisticsState[type].editing = null;
+        document.getElementById(type === 'transport' ? 'tr-editing' : 'as-editing').classList.add('hidden');
+        document.getElementById(type === 'transport' ? 'tr-save' : 'as-save').textContent = type === 'transport' ? 'Nakliyat Kaydını Kaydet' : 'Asfalt Kaydını Kaydet';
+      }
+      function saveLogistics(type) {
+        const def = logisticsDefs[type], values = {};
+        def.fields.forEach(field => { values[field] = document.getElementById(def.prefix+'-'+field).value.trim(); });
+        if (!values.date || !values.tonnage || Number(values.tonnage) <= 0) { showToast('Tarih ve sıfırdan büyük tonaj zorunludur.', 'error'); return; }
+        if (type === 'transport' && (!values.plate || !values.from || !values.to)) { showToast('Plaka, yükleme ve boşaltma yeri zorunludur.', 'error'); return; }
+        if (type === 'asphalt' && (!values.plant || !values.location)) { showToast('Plent ve serim yeri zorunludur.', 'error'); return; }
+        const records = logisticsRead(type), editing = logisticsState[type].editing;
+        const rec = { ...values, id: editing || ('log_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)), updatedAt: new Date().toISOString() };
+        const index = records.findIndex(item => String(item.id) === String(rec.id));
+        if (index >= 0) records[index] = rec; else records.push(rec);
+        logisticsWrite(type, records); clearLogisticsForm(type); renderLogistics(type);
+        showToast(type === 'transport' ? 'Nakliyat kaydı kaydedildi.' : 'Asfalt kaydı kaydedildi.', 'success');
+      }
+      document.getElementById('tr-save').addEventListener('click', () => saveLogistics('transport'));
+      document.getElementById('as-save').addEventListener('click', () => saveLogistics('asphalt'));
+      document.getElementById('tab-logistics').addEventListener('click', event => {
+        const editButton = event.target.closest('[data-log-edit]'), deleteButton = event.target.closest('[data-log-delete]');
+        if (editButton) {
+          const type = editButton.dataset.logEdit, rec = logisticsRead(type).find(item => String(item.id) === editButton.dataset.id);
+          if (!rec) return;
+          const def = logisticsDefs[type];
+          def.fields.forEach(field => { document.getElementById(def.prefix+'-'+field).value = rec[field] ?? ''; });
+          logisticsState[type].editing = rec.id;
+          document.getElementById(type === 'transport' ? 'tr-editing' : 'as-editing').classList.remove('hidden');
+          document.getElementById(type === 'transport' ? 'tr-save' : 'as-save').textContent = 'Değişiklikleri Kaydet';
+          document.getElementById(def.prefix+'-date').scrollIntoView({behavior:'smooth',block:'center'});
+        }
+        if (deleteButton) {
+          if (!window.ybCanDelete || !window.ybCanDelete()) return;
+          const type = deleteButton.dataset.logDelete, id = deleteButton.dataset.id;
+          if (!confirm('Bu kaydı silmek istediğine emin misin?')) return;
+          logisticsWrite(type, logisticsRead(type).filter(item => String(item.id) !== id));
+          renderLogistics(type); showToast('Kayıt silindi.', 'success');
+        }
+      });
+      ['transport','asphalt'].forEach(type => { clearLogisticsForm(type); renderLogistics(type); });
 
       // =========================================================================
       // 4. SEKME 1: BASINÇ DAYANIMI & KIRIM HESAPLAYICI MANTIĞI
