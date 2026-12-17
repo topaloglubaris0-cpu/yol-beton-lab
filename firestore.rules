@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAllowed() {
+      return request.auth != null &&
+        request.auth.uid in [
+          'rBr7GmBMUKh4lX9gHjh3JE7C54k2',
+          '7xON7ngXqjQYo8Iwp5blxFJvJQd2'
+        ];
+    }
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.uid == 'rBr7GmBMUKh4lX9gHjh3JE7C54k2';
+    }
+    match /sharedRecords/{recordId} {
+      allow read, create, update: if signedInAllowed();
+      allow delete: if isAdmin();
+    }
+    match /sharedMeta/{metaId} {
+      allow read, create, update: if signedInAllowed();
+      allow delete: if isAdmin();
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

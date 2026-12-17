@@ -12,6 +12,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
  <title>AÇILIM YAZICIOĞLU</title>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
@@ -54,11 +57,22 @@
 </head>
 <body class="bg-asphalt-950 text-slate-100 font-sans antialiased selection:bg-safety-500 selection:text-asphalt-950 min-h-screen flex flex-col">
 
+  <section id="yb-auth-gate" class="fixed inset-0 z-[100] bg-asphalt-950 flex items-center justify-center p-5">
+    <form id="yb-login-form" class="w-full max-w-sm rounded-2xl border border-asphalt-700 bg-asphalt-900 p-6 space-y-4 shadow-2xl">
+      <div class="text-center"><div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-safety-500 text-asphalt-950"><i class="fa-solid fa-road text-2xl"></i></div><h1 class="text-xl font-extrabold text-white">YOL & BETON</h1><p class="text-xs text-slate-400 mt-1">Ortak yönetim sistemine giriş</p></div>
+      <label class="block text-xs font-bold text-slate-300">E-posta<input id="yb-login-email" type="email" autocomplete="username" required class="mt-1 w-full h-12 rounded-xl border border-asphalt-700 bg-asphalt-950 px-3 text-white" placeholder="E-posta adresin"></label>
+      <label class="block text-xs font-bold text-slate-300">Şifre<input id="yb-login-password" type="password" autocomplete="current-password" required class="mt-1 w-full h-12 rounded-xl border border-asphalt-700 bg-asphalt-950 px-3 text-white" placeholder="Şifren"></label>
+      <p id="yb-login-error" class="min-h-5 text-xs text-rose-300" role="alert"></p>
+      <button id="yb-login-button" type="submit" class="w-full h-12 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold">Giriş Yap</button>
+      <p class="text-[10px] text-center text-slate-500">Yalnızca yetkili yönetici ve şef hesapları giriş yapabilir.</p>
+    </form>
+  </section>
+
   <!-- Toast Bildirim Kutusu (alert() yerine) -->
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
   <!-- Mobil Uygulama Çerçevesi -->
-  <div class="w-full max-w-lg mx-auto bg-asphalt-900 min-h-screen flex flex-col shadow-2xl border-x border-asphalt-800 relative">
+  <div id="yb-app-shell" class="hidden w-full max-w-lg mx-auto bg-asphalt-900 min-h-screen flex flex-col shadow-2xl border-x border-asphalt-800 relative">
 
     <!-- Üst Başlık (App Bar) -->
     <header class="sticky top-0 z-30 bg-asphalt-900/95 backdrop-blur-md border-b-2 border-safety-500 px-4 py-3.5 flex items-center justify-between">
@@ -71,8 +85,10 @@
           <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">TS EN 12390-3 • Saha & Kalite Kontrol</p>
         </div>
       </div>
-      <div class="text-right">
+      <div class="text-right flex flex-col items-end gap-1">
         <span id="header-date" class="inline-block text-xs font-mono font-bold bg-asphalt-800 text-safety-400 px-2.5 py-1 rounded-lg border border-asphalt-700"></span>
+        <span id="yb-current-user" class="text-[9px] text-slate-400"></span>
+        <button id="yb-logout-button" type="button" class="text-[10px] font-bold text-rose-300">Çıkış Yap</button>
       </div>
     </header>
 
@@ -550,9 +566,13 @@
 
   </div>
 
+  <!-- Firebase ortak kayıt sistemi -->
+  <script src="./firebase-bridge.js"></script>
+
   <!-- Uygulama Mantığı -->
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
+      await window.ybFirebaseReady;
       // =========================================================================
       // 1. SABİTLER VE STANDART VERİ TABLOLARI (TS EN 206 & TS EN 12390-3)
       // =========================================================================
@@ -934,6 +954,7 @@
       };
 
       window.deleteCrushing = (id) => {
+        if (!window.ybCanDelete?.()) { showToast('Kayıt silme yetkisi yalnızca yöneticide.', 'error'); return; }
         crushingRecords = crushingRecords.filter(r => r.id !== id);
         localStorage.setItem('yb_crushing_records', JSON.stringify(crushingRecords));
         renderCrushingList();
@@ -1133,6 +1154,7 @@
       };
 
       window.deleteField = (id) => {
+        if (!window.ybCanDelete?.()) { showToast('Kayıt silme yetkisi yalnızca yöneticide.', 'error'); return; }
         fieldRecords = fieldRecords.filter(r => r.id !== id);
         localStorage.setItem('yb_field_records', JSON.stringify(fieldRecords));
         renderFieldList();
@@ -1147,7 +1169,7 @@
         downloadFile('YOL_BETON_Tam_Yedek.json',JSON.stringify(backup,null,2),'application/json;charset=utf-8');
         showToast('Tüm kayıtların yedeği indirildi.');
       });
-      document.getElementById('restore-data').addEventListener('click', () => document.getElementById('restore-file').click());
+      document.getElementById('restore-data').addEventListener('click', () => { if (!window.ybCanDelete?.()) { showToast('Yedek geri yükleme yalnızca yönetici tarafından yapılabilir.', 'error'); return; } document.getElementById('restore-file').click(); });
       document.getElementById('restore-file').addEventListener('change', async event => {
         const file = event.target.files[0]; if (!file) return;
         try {
@@ -1441,6 +1463,14 @@
       renderCrushingList();
       renderFieldList();
       checkCrushingNotifications();
+      window.addEventListener('yb:remote-updated', () => {
+        try {
+          crushingRecords = JSON.parse(localStorage.getItem('yb_crushing_records') || '[]');
+          fieldRecords = JSON.parse(localStorage.getItem('yb_field_records') || '[]');
+          pourRecords = JSON.parse(localStorage.getItem('yb_pour_records') || '[]');
+          renderCrushingList(); renderFieldList(); renderPourRecords(); renderCrushingReminders();
+        } catch (error) { console.error('Ortak kayıtlar ekrana aktarılamadı:', error); }
+      });
       window.__mainAppReady = true;
       if ('Notification' in window && Notification.permission === 'granted') document.getElementById('enable-notifications').textContent = 'Bildirimler Açık';
     });
