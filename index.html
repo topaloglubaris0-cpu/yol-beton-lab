@@ -1441,6 +1441,7 @@
       renderCrushingList();
       renderFieldList();
       checkCrushingNotifications();
+      window.__mainAppReady = true;
       if ('Notification' in window && Notification.permission === 'granted') document.getElementById('enable-notifications').textContent = 'Bildirimler Açık';
     });
   </script>
@@ -1555,8 +1556,17 @@
           win.document.close();win.focus();setTimeout(()=>win.print(),500);
         });
       });
+      // Ana uygulama başlatılamazsa Kaydet butonunu yedek kayıt fonksiyonuna bağla.
+      document.addEventListener('click', event => {
+        const button = event.target && event.target.closest ? event.target.closest('#save-pour-new') : null;
+        if (button && !window.__mainAppReady) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          window.saveNewPour();
+        }
+      }, true);
       window.addEventListener('DOMContentLoaded', () => {
-        if (typeof window.openPourCrushing !== 'function') renderFallback();
+        if (!window.__mainAppReady) renderFallback();
       });
     })();
   </script>
