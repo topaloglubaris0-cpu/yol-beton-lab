@@ -94,6 +94,37 @@
 
     <!-- Ana İçerik Alanı (Alt bar için alttan boşluk bırakıldı) -->
     <main class="flex-1 px-4 pt-4 pb-28 space-y-5 overflow-x-hidden">
+
+      <section id="tab-dashboard" class="space-y-4">
+        <div class="rounded-2xl border border-safety-500/50 bg-asphalt-800 p-4 shadow-lg">
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-safety-400">Şantiye genel görünümü</p>
+          <h2 class="mt-1 text-xl font-extrabold text-white">Ana Kontrol Paneli</h2>
+          <p class="mt-1 text-xs text-slate-400">Kayıtlarının güncel özeti.</p>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-asphalt-950 p-3"><p class="text-[10px] text-slate-400">Bugünkü beton</p><p id="dash-concrete-today" class="mt-1 text-2xl font-extrabold text-white">0 m³</p></div>
+            <div class="rounded-xl bg-asphalt-950 p-3"><p class="text-[10px] text-slate-400">Bugünkü nakliyat</p><p id="dash-transport-today" class="mt-1 text-2xl font-extrabold text-white">0 ton</p></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <article class="rounded-xl border border-asphalt-700 bg-asphalt-800 p-3"><p class="text-[10px] font-bold text-slate-400">TOPLAM DÖKÜM</p><p id="dash-pour-count" class="mt-2 text-2xl font-extrabold text-white">0</p><p class="text-[10px] text-slate-500">kayıt</p></article>
+          <article class="rounded-xl border border-asphalt-700 bg-asphalt-800 p-3"><p class="text-[10px] font-bold text-slate-400">KIRIM BEKLEYEN</p><p id="dash-pending-crush" class="mt-2 text-2xl font-extrabold text-white">0</p><p class="text-[10px] text-slate-500">numune aşaması</p></article>
+          <article class="rounded-xl border border-asphalt-700 bg-asphalt-800 p-3"><p class="text-[10px] font-bold text-slate-400">NAKLİYAT</p><p id="dash-transport-total" class="mt-2 text-2xl font-extrabold text-white">0 ton</p><p id="dash-transport-count" class="text-[10px] text-slate-500">0 kayıt</p></article>
+          <article class="rounded-xl border border-asphalt-700 bg-asphalt-800 p-3"><p class="text-[10px] font-bold text-slate-400">ASFALT</p><p id="dash-asphalt-total" class="mt-2 text-2xl font-extrabold text-white">0 ton</p><p id="dash-asphalt-count" class="text-[10px] text-slate-500">0 kayıt</p></article>
+          <article class="rounded-xl border border-asphalt-700 bg-asphalt-800 p-3"><p class="text-[10px] font-bold text-slate-400">FİLO ARAÇLARI</p><p id="dash-vehicles" class="mt-2 text-2xl font-extrabold text-white">0</p><p class="text-[10px] text-slate-500">tanımlı araç</p></article>
+          <article class="rounded-xl border border-asphalt-700 bg-asphalt-800 p-3"><p class="text-[10px] font-bold text-slate-400">SAHA & LAB</p><p id="dash-field-count" class="mt-2 text-2xl font-extrabold text-white">0</p><p class="text-[10px] text-slate-500">rapor / kayıt</p></article>
+        </div>
+        <div class="rounded-2xl border border-asphalt-700 bg-asphalt-800 p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">Hızlı erişim</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-dash-go="crushing" class="rounded-xl bg-asphalt-900 p-3 text-left text-xs font-bold text-slate-200">Yeni beton dökümü</button>
+            <button type="button" data-dash-go="records" class="rounded-xl bg-asphalt-900 p-3 text-left text-xs font-bold text-slate-200">Kırım takibi</button>
+            <button type="button" data-dash-go="field" class="rounded-xl bg-asphalt-900 p-3 text-left text-xs font-bold text-slate-200">Saha & lab</button>
+            <button type="button" data-dash-go="logistics" class="rounded-xl bg-asphalt-900 p-3 text-left text-xs font-bold text-slate-200">Nakliyat / asfalt / filo</button>
+          </div>
+        </div>
+        <p id="dash-updated" class="text-center text-[10px] text-slate-500">Ortak kayıtlar yükleniyor.</p>
+      </section>
+
       <section id="crushing-reminders" class="hidden bg-asphalt-800 rounded-2xl p-4 border border-safety-500/50 shadow-lg space-y-3">
         <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold uppercase text-safety-400"><i class="fa-solid fa-bell mr-2"></i>Kırım Tarihi Hatırlatmaları</h2><span id="reminder-count" class="text-xs font-bold bg-safety-500 text-asphalt-950 px-2 py-1 rounded-full">0</span></div>
         <p class="text-[11px] text-slate-400">Kaydettiğin dökümlerin 7 ve 28 günlük kırım günleri burada takip edilir.</p>
@@ -110,7 +141,7 @@
 
 
       <!-- YENİ BETON DÖKÜM / KIRIM AKIŞI -->
-      <section id="tab-pours" class="space-y-5">
+      <section id="tab-pours" class="hidden space-y-5">
         <div class="bg-asphalt-800 rounded-2xl p-4 border border-safety-500/50 shadow-lg space-y-4">
           <div class="border-b border-asphalt-700 pb-3">
             <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400"><i class="fa-solid fa-truck-monster mr-2"></i>1. Yeni Beton Döküm Kaydı</h2>
@@ -611,7 +642,8 @@
 
     <!-- Sabit Alt Navigasyon Çubuğu (Bottom Navigation Bar) -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 bg-asphalt-900/95 backdrop-blur-md border-t-2 border-asphalt-800 px-3 py-2 flex items-center justify-around gap-2 shadow-[0_-10px_25px_rgba(0,0,0,0.5)]">
-      <button type="button" id="nav-crushing" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20">
+      <button type="button" id="nav-dashboard" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20"><i class="fa-solid fa-gauge-high text-lg"></i><span class="text-[10px]">Panel</span></button>
+      <button type="button" id="nav-crushing" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold">
         <i class="fa-solid fa-compress text-lg"></i>
         <span class="text-xs tracking-tight">Döküm Kaydı</span>
       </button>
@@ -742,6 +774,8 @@
       // =========================================================================
       // 3. NAVİGASYON (SEKME GEÇİŞLERİ)
       // =========================================================================
+      const navDashboard = document.getElementById('nav-dashboard');
+      const tabDashboard = document.getElementById('tab-dashboard');
       const navCrushing = document.getElementById('nav-crushing');
       const navField = document.getElementById('nav-field');
       const navRecords = document.getElementById('nav-records');
@@ -753,6 +787,7 @@
       const tabPours = document.getElementById('tab-pours');
       const tabPourRecords = document.getElementById('tab-pour-records');
       const switchTab = (tabName) => {
+        tabDashboard.classList.toggle('hidden', tabName !== 'dashboard');
         tabCrushing.classList.add('hidden');
         tabRecords.classList.add('hidden');
         tabPours.classList.toggle('hidden', tabName !== 'crushing');
@@ -761,13 +796,16 @@
         tabLogistics.classList.toggle('hidden', tabName !== 'logistics');
         const activeClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
         const inactiveClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
+        navDashboard.className = tabName === 'dashboard' ? activeClass : inactiveClass;
         navCrushing.className = tabName === 'crushing' ? activeClass : inactiveClass;
         navRecords.className = tabName === 'records' ? activeClass : inactiveClass;
         navField.className = tabName === 'field' ? activeClass : inactiveClass;
         navLogistics.className = tabName === 'logistics' ? activeClass : inactiveClass;
         if (tabName === 'records') renderPourRecords();
+        if (tabName === 'dashboard') renderDashboard();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
+      navDashboard.addEventListener('click', () => switchTab('dashboard'));
       navCrushing.addEventListener('click', () => switchTab('crushing'));
       navRecords.addEventListener('click', () => switchTab('records'));
       navField.addEventListener('click', () => switchTab('field'));
@@ -887,6 +925,33 @@
       });
       document.getElementById('fleet-log-date').value=getTodayISO();
       renderFleet();
+
+
+      function renderDashboard() {
+        const read = key => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+        const today = getTodayISO();
+        const pours = read('yb_pour_records'), transport = read('yb_transport_records'), asphalt = read('yb_asphalt_records');
+        const vehicles = read('yb_fleet_vehicles'), fields = read('yb_field_records'), oldCrushing = read('yb_crushing_records');
+        const sum = (rows, key) => rows.reduce((n, r) => n + (Number(String(r[key] ?? '0').replace(',', '.')) || 0), 0);
+        const fmt = n => Number(n || 0).toLocaleString('tr-TR', {maximumFractionDigits:1});
+        const todayPours = pours.filter(r => r.date === today), todayTransport = transport.filter(r => r.date === today);
+        const pending = pours.filter(r => !r.crushings || !r.crushings[7] || !r.crushings[28]).length;
+        const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+        put('dash-concrete-today', fmt(sum(todayPours, 'volume')) + ' m³');
+        put('dash-transport-today', fmt(sum(todayTransport, 'tonnage')) + ' ton');
+        put('dash-pour-count', pours.length + oldCrushing.length);
+        put('dash-pending-crush', pending);
+        put('dash-transport-total', fmt(sum(transport, 'tonnage')) + ' ton');
+        put('dash-transport-count', transport.length + ' kayıt');
+        put('dash-asphalt-total', fmt(sum(asphalt, 'tonnage')) + ' ton');
+        put('dash-asphalt-count', asphalt.length + ' kayıt');
+        put('dash-vehicles', vehicles.length);
+        put('dash-field-count', fields.length);
+        put('dash-updated', 'Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR', {hour:'2-digit',minute:'2-digit'}));
+      }
+      document.querySelectorAll('[data-dash-go]').forEach(button => button.addEventListener('click', () => switchTab(button.dataset.dashGo)));
+      window.addEventListener('yb:remote-updated', renderDashboard);
+      renderDashboard();
 
       // =========================================================================
       // 4. SEKME 1: BASINÇ DAYANIMI & KIRIM HESAPLAYICI MANTIĞI
