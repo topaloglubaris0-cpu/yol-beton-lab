@@ -841,7 +841,17 @@
 
       // ARAÇ FİLOSU: araçlar ve araç geçmişi Firebase ile ortak tutulur.
       const fleetRead = key => { try { const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; } catch(_) { return []; } };
-      const fleetWrite = (key, rows) => localStorage.setItem(key, JSON.stringify(rows));
+      const fleetWrite = (key, rows) => {
+         localStorage.setItem(key, JSON.stringify(rows));
+         if (window.ybSyncFleetRecords) {
+           window.ybSyncFleetRecords(key).catch(err => {
+             console.error('Filo ortak kayıt hatası:', err);
+             showToast('Filo kaydı ortak alana gönderilemedi: ' + (err.message || 'Bağlantıyı kontrol et.'), 'error');
+           });
+         } else {
+           showToast('Filo eşitleme bağlantısı hazır değil. Sayfayı yenileyip tekrar dene.', 'error');
+         }
+       };
       const fleetEsc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       let fleetEditingId = null;
       function renderFleet() {

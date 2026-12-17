@@ -36,6 +36,21 @@
   const docId = (type, id) => type + "__" + encodeURIComponent(String(id));
   const parseLocal = key => { try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
 
+  // Filo modülü için açık ve doğrulanabilir Firestore yazımı.
+  window.ybSyncFleetRecords = async key => {
+    if (!currentUser || !db) throw new Error("Firebase oturumu hazır değil.");
+    const type = Object.keys(keys).find(t => keys[t] === key);
+    if (!["fleetVehicles", "fleetLogs"].includes(type)) throw new Error("Geçersiz filo kayıt türü.");
+    const records = parseLocal(key);
+    await Promise.all(records.filter(rec => rec && rec.id != null).map(rec =>
+      db.collection("sharedRecords").doc(docId(type, rec.id)).set({
+        type, record: rec, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      })
+    ));
+    previousRecords[key] = records;
+    return true;
+  };
+
   async function syncInitialData() {
     syncing = true;
     try {
