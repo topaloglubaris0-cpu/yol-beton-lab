@@ -1342,6 +1342,61 @@
     });
   </script>
   <script>
+    // Ana uygulama kodu herhangi bir nedenle başlatılamazsa döküm kaydı yine çalışsın.
+    (() => {
+      const readPours = () => {
+        try { const value = JSON.parse(localStorage.getItem('yb_pour_records') || '[]'); return Array.isArray(value) ? value : []; }
+        catch (_) { return []; }
+      };
+      const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const dateTR = value => value ? value.split('-').reverse().join('.') : '-';
+      const renderFallback = () => {
+        const records = readPours();
+        const card = r => '<article class="bg-asphalt-900 rounded-xl p-3 border border-asphalt-700 space-y-1"><div class="flex gap-2 items-center"><b class="text-xs bg-safety-500 text-asphalt-950 px-2 py-1 rounded">LAB '+esc(r.labNumber)+'</b><span class="text-xs text-slate-300">C30/37 • 150 mm Küp</span></div><p class="text-sm font-bold text-white">'+esc(r.location)+'</p><p class="text-xs text-slate-400">Döküm: '+dateTR(r.date)+' • Miktar: '+esc(r.volume)+' m³</p><p class="text-xs text-amber-300">7 ve 28 günlük kırım bekleniyor</p></article>';
+        const all = records.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(card).join('') || '<p class="text-xs text-slate-400 py-3">Henüz döküm kaydı yok.</p>';
+        const home = records.slice(0,3).map(card).join('') || '<p class="text-xs text-slate-400 py-3">Henüz döküm kaydı yok.</p>';
+        const a=document.getElementById('pour-list-all'), h=document.getElementById('pour-list-home');
+        if(a) a.innerHTML=all; if(h) h.innerHTML=home;
+        ['pour-count-all','pour-count-home'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=records.length;});
+      };
+      window.saveNewPour = () => {
+        try {
+          const date=document.getElementById('pour-date-new')?.value || '';
+          const location=document.getElementById('pour-location-new')?.value.trim() || '';
+          const raw=document.getElementById('pour-volume-new')?.value || '';
+          const volume=Number(raw);
+          if(!date || !location || !raw || !Number.isFinite(volume) || volume<=0) {
+            alert('Döküm tarihi, döküm yeri ve m³ miktarını eksiksiz gir.'); return;
+          }
+          const records=readPours();
+          const nums=records.map(r=>parseInt(String(r.labNumber||'').replace(/\D/g,''),10)).filter(Number.isFinite);
+          const labNumber=String((nums.length?Math.max(...nums):0)+1).padStart(3,'0');
+          const record={id:'pour-'+Date.now(),labNumber,date,location,volume,concreteClass:'C30/37',specimen:'150 mm Küp',crushings:{},createdAt:new Date().toISOString()};
+          records.unshift(record);
+          localStorage.setItem('yb_pour_records',JSON.stringify(records));
+          renderFallback();
+          document.getElementById('pour-location-new').value='';
+          document.getElementById('pour-volume-new').value='';
+          document.getElementById('tab-pours')?.classList.add('hidden');
+          document.getElementById('tab-pour-records')?.classList.remove('hidden');
+          document.getElementById('tab-crushing')?.classList.add('hidden');
+          document.getElementById('tab-records')?.classList.add('hidden');
+          document.getElementById('tab-field')?.classList.add('hidden');
+          document.getElementById('nav-crushing')?.classList.remove('bg-safety-500','text-asphalt-950');
+          document.getElementById('nav-records')?.classList.add('bg-safety-500','text-asphalt-950');
+          window.scrollTo({top:0,behavior:'smooth'});
+          alert('LAB '+labNumber+' döküm kaydı kaydedildi.');
+        } catch (error) {
+          console.error('Döküm kaydetme hatası:',error);
+          alert('Kayıt yapılamadı: '+(error?.message || error));
+        }
+      };
+      window.addEventListener('DOMContentLoaded', () => {
+        if (typeof window.openPourCrushing !== 'function') renderFallback();
+      });
+    })();
+  </script>
+  <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker kaydı başarısız:', err));
