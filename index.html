@@ -1392,7 +1392,12 @@
           const dates=fallbackDates(r.date);
           const resultBox = age => {
             const x=r.crushings && r.crushings[age];
-            return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+(age===7?dates.d7:dates.d28)+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>Number(v).toFixed(2)).join(' / ')+' MPa • Ort. '+Number(x.average).toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p></div>';
+            const dueDate = age===7 ? (r.date ? new Date(new Date(r.date+'T12:00:00').setDate(new Date(r.date+'T12:00:00').getDate()+7)).toISOString().slice(0,10) : '') : (r.date ? new Date(new Date(r.date+'T12:00:00').setDate(new Date(r.date+'T12:00:00').getDate()+28)).toISOString().slice(0,10) : '');
+            const today=new Date();today.setHours(0,0,0,0);
+            const due=dueDate?new Date(dueDate+'T00:00:00'):today;
+            const state=x?'Kırım yapıldı':(today>due?'Kırım tarihi geçti':(today.getTime()===due.getTime()?'Kırım tarihi geldi':'Kırım tarihi bekleniyor'));
+            const cls=x?'text-emerald-300':(state==='Kırım tarihi geçti'?'text-rose-300':(state==='Kırım tarihi geldi'?'text-amber-300':'text-slate-400'));
+            return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+(dueDate?dateTR(dueDate):'-')+'</p><p class="text-[10px] font-extrabold '+cls+' mt-1">'+state+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>Number(v).toFixed(2)).join(' / ')+' MPa • Ort. '+Number(x.average).toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p></div>';
           };
           const editor = fallbackActiveId===r.id ? [7,28].map(age => {
             const x=r.crushings && r.crushings[age];
@@ -1456,6 +1461,27 @@
           alert('Kayıt yapılamadı: '+(error?.message || error));
         }
       };
+
+      const fallbackExportRows=()=>readPours().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+      const fallbackDate=(date,days)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+days);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+      const fallbackStatus=(r,age)=>{if(r.crushings&&r.crushings[age])return 'Kırım yapıldı';const due=new Date(fallbackDate(r.date,age)+'T00:00:00');const today=new Date();today.setHours(0,0,0,0);return today>due?'Kırım tarihi geçti':(today.getTime()===due.getTime()?'Kırım tarihi geldi':'Kırım tarihi bekleniyor');};
+      document.addEventListener('DOMContentLoaded',()=>{
+        const excel=document.getElementById('export-pours-excel'),pdf=document.getElementById('export-pours-pdf');
+        if(excel)excel.addEventListener('click',()=>{
+          const rows=fallbackExportRows(),head=['Lab No','Döküm Tarihi','Döküm Yeri','Miktar m3','7 Gün Tarihi','7 Gün Durumu','7 Gün Ort MPa','28 Gün Tarihi','28 Gün Durumu','28 Gün Ort MPa'];
+          const data=rows.map(r=>[r.labNumber,r.date,r.location,r.volume,fallbackDate(r.date,7),fallbackStatus(r,7),r.crushings?.[7]?.average??'',fallbackDate(r.date,28),fallbackStatus(r,28),r.crushings?.[28]?.average??'']);
+          const csv='\\uFEFF'+[head,...data].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
+          const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='YOL-BETON-LAB-Raporu.csv';a.click();URL.revokeObjectURL(url);alert('Excel raporu indirildi. Dosyayı Excel ile açabilirsin.');
+        });
+        if(pdf)pdf.addEventListener('click',()=>{
+          const rows=fallbackExportRows(),values=rows.map(r=>[r.crushings?.[7]?.average??null,r.crushings?.[28]?.average??null]),max=Math.max(40,...values.flat().filter(v=>v!==null)),h=210;
+          const bars=values.map((pair,i)=>pair.map((v,j)=>{if(v===null)return '';const x=45+i*90+j*20,bh=v/max*150;return '<rect x="'+x+'" y="'+(h-bh-25)+'" width="15" height="'+bh+'" fill="'+(j?'#2563eb':'#d97706')+'"/><text x="'+(x+7)+'" y="'+(h-bh-30)+'" font-size="9" text-anchor="middle">'+v.toFixed(1)+'</text>';}).join('')).join('');
+          const table=rows.map(r=>'<tr><td>'+esc(r.labNumber)+'</td><td>'+dateTR(r.date)+'</td><td>'+esc(r.location)+'</td><td>'+esc(r.volume)+'</td><td>'+(r.crushings?.[7]?.average?.toFixed(2)??'-')+'</td><td>'+(r.crushings?.[28]?.average?.toFixed(2)??'-')+'</td></tr>').join('');
+          const win=window.open('','_blank');if(!win){alert('PDF raporu için açılır pencereye izin ver.');return;}
+          win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>YOL & BETON LAB Raporu</title><style>body{font:12px Arial;padding:24px;color:#172033}h1{color:#b7791f}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#e2e8f0}svg{width:100%;height:auto}</style></head><body><h1>YOL & BETON LAB</h1><h2>Döküm ve Kırım Raporu</h2><p>Rapor tarihi: '+new Date().toLocaleDateString('tr-TR')+' | Kayıt: '+rows.length+'</p><h3>Ortalama Basınç Dayanımı (MPa)</h3><svg viewBox="0 0 760 230"><line x1="25" y1="190" x2="740" y2="190" stroke="#64748b"/>'+bars+'</svg><p>Turuncu: 7 günlük | Mavi: 28 günlük</p><table><tr><th>Lab No</th><th>Döküm</th><th>Döküm Yeri</th><th>m³</th><th>7 Gün MPa</th><th>28 Gün MPa</th></tr>'+table+'</table><p>Yazdır penceresinde PDF olarak kaydet seç.</p></body></html>');
+          win.document.close();win.focus();setTimeout(()=>win.print(),500);
+        });
+      });
       window.addEventListener('DOMContentLoaded', () => {
         if (typeof window.openPourCrushing !== 'function') renderFallback();
       });
