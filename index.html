@@ -1337,7 +1337,7 @@
       // 6. ARAMA, EXCEL/CSV, PDF VE YEDEKLEME
       // =========================================================================
       document.getElementById('backup-data').addEventListener('click', () => {
-        const backup = {app:'YOL & BETON LAB',version:3,createdAt:new Date().toISOString(),crushingRecords,fieldRecords,pourRecords};
+        const backup = {app:'YOL & BETON LAB',version:4,createdAt:new Date().toISOString(),crushingRecords,fieldRecords,pourRecords,transportRecords:JSON.parse(localStorage.getItem('yb_transport_records')||'[]'),asphaltRecords:JSON.parse(localStorage.getItem('yb_asphalt_records')||'[]'),fleetVehicles:JSON.parse(localStorage.getItem('yb_fleet_vehicles')||'[]'),fleetLogs:JSON.parse(localStorage.getItem('yb_fleet_logs')||'[]')};
         downloadFile('YOL_BETON_Tam_Yedek.json',JSON.stringify(backup,null,2),'application/json;charset=utf-8');
         showToast('Tüm kayıtların yedeği indirildi.');
       });
@@ -1352,7 +1352,8 @@
           localStorage.setItem('yb_crushing_records',JSON.stringify(crushingRecords));
           localStorage.setItem('yb_field_records',JSON.stringify(fieldRecords));
           localStorage.setItem('yb_pour_records',JSON.stringify(pourRecords));
-          renderCrushingList(); renderFieldList(); showToast('Yedek başarıyla geri yüklendi.');
+          for (const [backupKey, storageKey] of [['transportRecords','yb_transport_records'],['asphaltRecords','yb_asphalt_records'],['fleetVehicles','yb_fleet_vehicles'],['fleetLogs','yb_fleet_logs']]) { if (Array.isArray(backup[backupKey])) localStorage.setItem(storageKey,JSON.stringify(backup[backupKey])); }
+          renderCrushingList(); renderFieldList(); renderFleet(); renderLogistics('transport'); renderLogistics('asphalt'); showToast('Yedek başarıyla geri yüklendi.');
         } catch(err) { showToast('Yedek dosyası okunamadı veya geçersiz.', 'error'); }
         event.target.value = '';
       });
