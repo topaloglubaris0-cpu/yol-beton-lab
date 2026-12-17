@@ -148,6 +148,7 @@
         console.error("Firebase ilk eşitleme hatası:", err);
         setMessage("Ortak kayıtlar yüklenemedi. Firestore kurallarını kontrol et.");
         showGate();
+        await auth.signOut();
       }
     });
   } catch (err) {
