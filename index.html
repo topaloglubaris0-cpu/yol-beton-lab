@@ -637,7 +637,25 @@
             <div id="fleet-log-list" class="space-y-2"></div>
           </div>
         </div>
-</section>
+
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-safety-500/50 shadow-lg space-y-4">
+          <div><h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400"><i class="fa-solid fa-chart-column mr-2"></i>Filo Gider Raporu</h2><p class="text-[11px] text-slate-400 mt-1">Aylık yakıt, bakım ve arıza masraflarını araç bazında incele.</p></div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs font-bold text-slate-300">Rapor ayı<input id="fleet-report-month" type="month" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Araç filtresi<select id="fleet-report-vehicle" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"><option value="">Tüm araçlar</option></select></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <article class="rounded-xl bg-asphalt-950 p-3"><p class="text-[10px] text-slate-400">TOPLAM GİDER</p><p id="fleet-report-total" class="mt-1 text-xl font-extrabold text-safety-400">0 ₺</p></article>
+            <article class="rounded-xl bg-asphalt-950 p-3"><p class="text-[10px] text-slate-400">İŞLEM SAYISI</p><p id="fleet-report-count" class="mt-1 text-xl font-extrabold text-white">0</p></article>
+            <article class="rounded-xl bg-asphalt-950 p-3"><p class="text-[10px] text-slate-400">YAKIT</p><p id="fleet-report-fuel" class="mt-1 text-lg font-extrabold text-white">0 ₺</p></article>
+            <article class="rounded-xl bg-asphalt-950 p-3"><p class="text-[10px] text-slate-400">BAKIM + ARIZA</p><p id="fleet-report-maintenance" class="mt-1 text-lg font-extrabold text-white">0 ₺</p></article>
+          </div>
+          <div><h3 class="text-xs font-extrabold text-white mb-2">Araç bazında giderler</h3><div id="fleet-report-vehicle-totals" class="space-y-2"></div></div>
+          <div><h3 class="text-xs font-extrabold text-white mb-2">İşlem detayları</h3><div id="fleet-report-details" class="space-y-2"></div></div>
+          <button type="button" id="fleet-report-export" class="w-full h-11 rounded-xl bg-emerald-700 text-white text-xs font-extrabold"><i class="fa-solid fa-file-excel mr-1"></i> Gider Raporunu Excel'e Aktar</button>
+          <p class="text-[10px] text-slate-500">Rapor, seçilen ay ve araç için kaydedilmiş filo işlem tutarlarını kullanır.</p>
+        </div>
+      </section>
     </main>
 
     <!-- Sabit Alt Navigasyon Çubuğu (Bottom Navigation Bar) -->
@@ -663,7 +681,7 @@
   </div>
 
   <!-- Firebase ortak kayıt sistemi -->
-  <script src="./firebase-bridge.js?v=21"></script>
+  <script src="./firebase-bridge.js?v=22"></script>
 
   <!-- Uygulama Mantığı -->
   <script>
@@ -926,6 +944,38 @@
       document.getElementById('fleet-log-date').value=getTodayISO();
       renderFleet();
 
+      // Aylık ve araç bazlı filo gider raporu.
+      const fleetMoney = value => Number(String(value ?? '0').replace(',', '.')) || 0;
+      const fleetMoneyTR = value => fleetMoney(value).toLocaleString('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:2});
+      function renderFleetCostReport() {
+        const monthEl=document.getElementById('fleet-report-month'),vehicleEl=document.getElementById('fleet-report-vehicle');
+        if(!monthEl||!vehicleEl)return;
+        const vehicles=fleetRead('yb_fleet_vehicles'),logs=fleetRead('yb_fleet_logs'),selected=vehicleEl.value,month=monthEl.value;
+        vehicleEl.innerHTML='<option value="">Tüm araçlar</option>'+vehicles.map(v=>'<option value="'+fleetEsc(v.id)+'">'+fleetEsc(v.plate)+' • '+fleetEsc(v.type)+'</option>').join('');
+        if(vehicles.some(v=>String(v.id)===selected))vehicleEl.value=selected;
+        const filtered=logs.filter(l=>(!month||String(l.date||'').startsWith(month))&&(!vehicleEl.value||String(l.vehicleId)===vehicleEl.value)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+        const total=filtered.reduce((n,l)=>n+fleetMoney(l.cost),0),fuel=filtered.filter(l=>l.kind==='Yakıt').reduce((n,l)=>n+fleetMoney(l.cost),0),maintenance=filtered.filter(l=>['Bakım','Arıza'].includes(l.kind)).reduce((n,l)=>n+fleetMoney(l.cost),0);
+        document.getElementById('fleet-report-total').textContent=fleetMoneyTR(total);
+        document.getElementById('fleet-report-count').textContent=filtered.length;
+        document.getElementById('fleet-report-fuel').textContent=fleetMoneyTR(fuel);
+        document.getElementById('fleet-report-maintenance').textContent=fleetMoneyTR(maintenance);
+        const groups=new Map();
+        filtered.forEach(l=>{const v=vehicles.find(x=>String(x.id)===String(l.vehicleId)),name=v?v.plate:'Silinmiş araç',g=groups.get(name)||{total:0,count:0,kinds:{}};const cost=fleetMoney(l.cost);g.total+=cost;g.count++;g.kinds[l.kind]=(g.kinds[l.kind]||0)+cost;groups.set(name,g);});
+        const groupRows=Array.from(groups.entries()).sort((a,b)=>b[1].total-a[1].total);
+        document.getElementById('fleet-report-vehicle-totals').innerHTML=groupRows.length?groupRows.map(([name,g])=>'<article class="rounded-lg bg-asphalt-900 border border-asphalt-700 p-3"><div class="flex justify-between gap-2 text-xs"><b class="text-white">'+fleetEsc(name)+'</b><b class="text-safety-400">'+fleetMoneyTR(g.total)+'</b></div><p class="mt-1 text-[10px] text-slate-400">'+g.count+' işlem'+Object.entries(g.kinds).map(([k,v])=>' • '+fleetEsc(k)+': '+fleetMoneyTR(v)).join('')+'</p></article>').join(''):'<p class="text-xs text-slate-500">Seçilen dönemde gider kaydı yok.</p>';
+        document.getElementById('fleet-report-details').innerHTML=filtered.length?filtered.map(l=>{const v=vehicles.find(x=>String(x.id)===String(l.vehicleId));return '<article class="rounded-lg bg-asphalt-900 border border-asphalt-700 p-3"><div class="flex justify-between gap-2 text-xs"><b class="text-white">'+fleetEsc(v?v.plate:'Silinmiş araç')+' • '+fleetEsc(l.kind)+'</b><b class="text-safety-400">'+fleetMoneyTR(l.cost)+'</b></div><p class="mt-1 text-[10px] text-slate-400">'+fleetEsc(l.date)+' • '+fleetEsc(l.note||'Açıklama yok')+'</p></article>';}).join(''):'<p class="text-xs text-slate-500">Detay bulunamadı.</p>';
+        window.fleetCostReportRows=filtered;
+      }
+      document.getElementById('fleet-report-month').value=getTodayISO().slice(0,7);
+      document.getElementById('fleet-report-month').addEventListener('change',renderFleetCostReport);
+      document.getElementById('fleet-report-vehicle').addEventListener('change',renderFleetCostReport);
+      document.getElementById('fleet-report-export').addEventListener('click',()=>{
+        const rows=window.fleetCostReportRows||[],vehicles=fleetRead('yb_fleet_vehicles');
+        const csv='\\uFEFF'+[['Tarih','Plaka','İşlem','Kilometre','Tutar (TL)','Açıklama'],...rows.map(l=>{const v=vehicles.find(x=>String(x.id)===String(l.vehicleId));return [l.date,v?v.plate:'Silinmiş araç',l.kind,l.km,l.cost,l.note];})].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
+        const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='Filo_Gider_Raporu_'+(document.getElementById('fleet-report-month').value||'tum-aylar')+'.csv';a.click();URL.revokeObjectURL(url);showToast('Filo gider raporu indirildi.');
+      });
+      renderFleetCostReport();
+      window.addEventListener('yb:remote-updated',renderFleetCostReport);
 
       function renderDashboard() {
         const read = key => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
