@@ -1350,14 +1350,49 @@
       };
       const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const dateTR = value => value ? value.split('-').reverse().join('.') : '-';
+      let fallbackActiveId = null;
+      const fallbackDates = date => {
+        const d = new Date(date + 'T12:00:00');
+        const add = n => { const x=new Date(d); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10).split('-').reverse().join('.'); };
+        return {d7:add(7),d28:add(28)};
+      };
       const renderFallback = () => {
         const records = readPours();
-        const card = r => '<article class="bg-asphalt-900 rounded-xl p-3 border border-asphalt-700 space-y-1"><div class="flex gap-2 items-center"><b class="text-xs bg-safety-500 text-asphalt-950 px-2 py-1 rounded">LAB '+esc(r.labNumber)+'</b><span class="text-xs text-slate-300">C30/37 • 150 mm Küp</span></div><p class="text-sm font-bold text-white">'+esc(r.location)+'</p><p class="text-xs text-slate-400">Döküm: '+dateTR(r.date)+' • Miktar: '+esc(r.volume)+' m³</p><p class="text-xs text-amber-300">7 ve 28 günlük kırım bekleniyor</p></article>';
-        const all = records.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(card).join('') || '<p class="text-xs text-slate-400 py-3">Henüz döküm kaydı yok.</p>';
-        const home = records.slice(0,3).map(card).join('') || '<p class="text-xs text-slate-400 py-3">Henüz döküm kaydı yok.</p>';
+        const card = r => {
+          const dates=fallbackDates(r.date);
+          const resultBox = age => {
+            const x=r.crushings && r.crushings[age];
+            return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+(age===7?dates.d7:dates.d28)+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>Number(v).toFixed(2)).join(' / ')+' MPa • Ort. '+Number(x.average).toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p></div>';
+          };
+          const editor = fallbackActiveId===r.id ? [7,28].map(age => {
+            const x=r.crushings && r.crushings[age];
+            return '<div class="rounded-xl bg-asphalt-950 border border-asphalt-700 p-3 space-y-2"><div class="flex justify-between"><b class="text-xs text-safety-400">'+age+' GÜNLÜK KIRIM</b><span class="text-[10px] text-slate-400">'+(age===7?dates.d7:dates.d28)+'</span></div><p class="text-[10px] text-slate-400">Üç numunenin kırma yükünü kN olarak gir.</p><div class="grid grid-cols-3 gap-2">'+[1,2,3].map((n,i)=>'<label class="text-[10px] text-slate-400">'+n+'. Numune<input id="fallback-'+age+'-'+r.id+'-'+n+'" type="number" min="0" step="0.1" inputmode="decimal" value="'+(x?x.loads[i]:'')+'" placeholder="kN" class="mt-1 w-full h-11 px-2 rounded-lg bg-asphalt-800 border border-asphalt-700 text-white font-mono"/></label>').join('')+'</div><p class="text-xs text-slate-300">'+(x?'Kayıtlı ortalama: '+Number(x.average).toFixed(2)+' MPa':'Yükleri girince MPa hesaplanır.')+'</p><button type="button" onclick="window.saveFallbackCrushing(\''+r.id+'\','+age+')" class="w-full h-10 rounded-lg bg-safety-500 text-asphalt-950 text-xs font-extrabold">'+(x?'Kırım Sonucunu Güncelle':'Kırım Sonucunu Kaydet')+'</button></div>';
+          }).join('')+'<button type="button" onclick="window.closeFallbackCrushing()" class="w-full h-9 rounded-lg bg-asphalt-700 text-slate-300 text-xs font-bold">Kapat</button>' : '';
+          return '<article class="bg-asphalt-900 rounded-xl p-3.5 border border-asphalt-700 space-y-3"><div class="flex flex-wrap items-center gap-2"><span class="font-mono font-extrabold text-xs px-2 py-1 rounded bg-safety-500 text-asphalt-950">LAB '+esc(r.labNumber)+'</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">C30/37</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">150 mm Küp</span></div><div><p class="text-sm font-extrabold text-white">'+esc(r.location)+'</p><p class="text-[11px] text-slate-400 mt-1">Döküm: '+dateTR(r.date)+' • Miktar: '+esc(r.volume)+' m³</p></div><div class="grid grid-cols-2 gap-2">'+resultBox(7)+resultBox(28)+'</div><button type="button" onclick="window.openFallbackCrushing(\''+r.id+'\')" class="w-full h-11 rounded-lg bg-safety-500 text-asphalt-950 text-xs font-extrabold">KIRIMLARI GİR / KAYDI AÇ</button>'+editor+'</article>';
+        };
+        const sorted=records.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+        const all = sorted.map(card).join('') || '<p class="text-xs text-slate-400 py-3">Henüz döküm kaydı yok.</p>';
+        const home = sorted.slice(0,3).map(card).join('') || '<p class="text-xs text-slate-400 py-3">Henüz döküm kaydı yok.</p>';
         const a=document.getElementById('pour-list-all'), h=document.getElementById('pour-list-home');
         if(a) a.innerHTML=all; if(h) h.innerHTML=home;
         ['pour-count-all','pour-count-home'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=records.length;});
+      };
+      window.openFallbackCrushing = id => { fallbackActiveId=id; renderFallback(); };
+      window.closeFallbackCrushing = () => { fallbackActiveId=null; renderFallback(); };
+      window.saveFallbackCrushing = (id,age) => {
+        try {
+          const records=readPours();
+          const rec=records.find(r=>r.id===id);
+          if(!rec) throw new Error('Döküm kaydı bulunamadı.');
+          const loads=[1,2,3].map(n=>Number(document.getElementById('fallback-'+age+'-'+id+'-'+n)?.value));
+          if(loads.some(v=>!Number.isFinite(v)||v<=0)) { alert('Üç numunenin kN değerini de gir.'); return; }
+          const mpas=loads.map(v=>Number((v*1000/22500).toFixed(2)));
+          rec.crushings=rec.crushings||{};
+          rec.crushings[age]={loads,mpas,average:Number((mpas.reduce((a,b)=>a+b,0)/3).toFixed(2)),savedAt:new Date().toISOString()};
+          localStorage.setItem('yb_pour_records',JSON.stringify(records));
+          renderFallback();
+          alert(age+' günlük kırım sonucu LAB '+rec.labNumber+' kaydına eklendi.');
+        } catch(error) { alert('Kırım kaydedilemedi: '+(error.message||error)); }
       };
       window.saveNewPour = () => {
         try {
