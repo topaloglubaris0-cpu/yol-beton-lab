@@ -35,23 +35,31 @@
   async function syncInitialData() {
     syncing = true;
     try {
+      const bootstrapRef = db.collection("sharedMeta").doc("bootstrap");
+      const bootstrap = await bootstrapRef.get();
       const snap = await db.collection("sharedRecords").get();
       const remote = { crushing: [], field: [], pours: [] };
       snap.forEach(doc => {
         const data = doc.data();
         if (remote[data.type] && data.record && data.record.id != null) remote[data.type].push(data.record);
       });
-      for (const [type, key] of Object.entries(keys)) {
-        const local = parseLocal(key);
-        const remoteById = new Map(remote[type].map(r => [String(r.id), r]));
-        const merged = [...remote[type]];
-        for (const rec of local) {
-          if (rec && rec.id != null && !remoteById.has(String(rec.id))) {
-            merged.push(rec);
-            await db.collection("sharedRecords").doc(docId(type, rec.id)).set({ type, record: rec, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      if (!bootstrap.exists) {
+        // One-time migration only. After bootstrap, Firestore is authoritative so deleted
+        // records on another device cannot be accidentally resurrected from stale local storage.
+        for (const [type, key] of Object.entries(keys)) {
+          const local = parseLocal(key);
+          const remoteIds = new Set(remote[type].map(r => String(r.id)));
+          for (const rec of local) {
+            if (rec && rec.id != null && !remoteIds.has(String(rec.id))) {
+              remote[type].push(rec);
+              await db.collection("sharedRecords").doc(docId(type, rec.id)).set({ type, record: rec, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+            }
           }
         }
-        localStorage.setItem(key, JSON.stringify(merged));
+        await bootstrapRef.set({ initializedAt: firebase.firestore.FieldValue.serverTimestamp(), version: 1 });
+      }
+      for (const [type, key] of Object.entries(keys)) {
+        localStorage.setItem(key, JSON.stringify(remote[type]));
       }
     } finally { syncing = false; }
   }
