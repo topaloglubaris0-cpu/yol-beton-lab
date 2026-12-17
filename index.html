@@ -106,7 +106,7 @@
             <div class="rounded-xl bg-asphalt-900 border border-asphalt-700 p-3"><span class="text-[10px] text-slate-400 uppercase font-bold">Beton sınıfı</span><p class="text-lg font-extrabold text-white mt-1">C30/37</p></div>
             <div class="rounded-xl bg-asphalt-900 border border-asphalt-700 p-3"><span class="text-[10px] text-slate-400 uppercase font-bold">Numune tipi</span><p class="text-lg font-extrabold text-white mt-1">150 mm Küp</p></div>
           </div>
-          <button id="save-pour-new" type="button" class="w-full h-14 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold uppercase"><i class="fa-solid fa-floppy-disk mr-2"></i>Döküm Kaydını Kaydet</button>
+          <button id="save-pour-new" type="button" onclick="window.saveNewPour()" class="w-full h-14 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold uppercase"><i class="fa-solid fa-floppy-disk mr-2"></i>Döküm Kaydını Kaydet</button>
         </div>
         <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 space-y-3">
           <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold text-white"><i class="fa-solid fa-clipboard-list text-safety-400 mr-2"></i>Son Döküm Kayıtları</h3><span id="pour-count-home" class="text-xs bg-safety-500 text-asphalt-950 font-extrabold px-2 py-1 rounded-full">0</span></div>
@@ -1283,17 +1283,32 @@
         savePourRecords(); activePourEditor=id; renderPourRecords(); renderCrushingReminders();
         showToast(age+' günlük kırım sonucu LAB '+rec.labNumber+' kaydına eklendi.');
       };
-      document.getElementById('save-pour-new').addEventListener('click', () => {
-        const date=document.getElementById('pour-date-new').value;
-        const location=document.getElementById('pour-location-new').value.trim();
-        const volume=Number(document.getElementById('pour-volume-new').value);
-        if(!date||!location||!Number.isFinite(volume)||volume<=0){showToast('Döküm tarihi, döküm yeri ve m³ miktarını eksiksiz gir.','error');return;}
-        const rec={id:Date.now().toString(),labNumber:nextLabNumber(),date,location,volume,concreteClass:'C30/37',specimen:'150 mm Küp',crushings:{},createdAt:new Date().toISOString()};
-        pourRecords.unshift(rec); savePourRecords(); renderPourRecords();
-        document.getElementById('pour-location-new').value=''; document.getElementById('pour-volume-new').value='';
-        showToast('LAB '+rec.labNumber+' döküm kaydı oluşturuldu.');
-        switchTab('records');
-      });
+      window.saveNewPour = () => {
+        try {
+          const dateEl=document.getElementById('pour-date-new');
+          const locationEl=document.getElementById('pour-location-new');
+          const volumeEl=document.getElementById('pour-volume-new');
+          const date=dateEl?.value || '';
+          const location=locationEl?.value.trim() || '';
+          const volumeText=volumeEl?.value || '';
+          const volume=Number(volumeText);
+          if(!date||!location||!volumeText||!Number.isFinite(volume)||volume<=0){
+            showToast('Döküm tarihi, döküm yeri ve m³ miktarını eksiksiz gir.','error'); return;
+          }
+          const rec={id:'pour-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),labNumber:nextLabNumber(),date,location,volume,concreteClass:'C30/37',specimen:'150 mm Küp',crushings:{},createdAt:new Date().toISOString()};
+          pourRecords.unshift(rec);
+          savePourRecords();
+          renderPourRecords();
+          if(locationEl) locationEl.value='';
+          if(volumeEl) volumeEl.value='';
+          showToast('LAB '+rec.labNumber+' döküm kaydı oluşturuldu.');
+          switchTab('records');
+        } catch(error) {
+          console.error('Döküm kaydı kaydedilemedi:',error);
+          showToast('Kayıt sırasında hata oluştu. Tarayıcı depolama alanını kontrol et.','error');
+        }
+      };
+      document.getElementById('save-pour-new').addEventListener('click', window.saveNewPour);
       document.getElementById('go-pour-records').addEventListener('click',()=>switchTab('records'));
       document.getElementById('pour-search-new').addEventListener('input',renderPourRecords);
       // Eski kırım kayıtları varsa, silmeden yeni birleşik listeye aktar.
