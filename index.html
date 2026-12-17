@@ -1196,14 +1196,23 @@
       // 7 ve 28 günlük kırım hatırlatmaları
       const getDueCrushingReminders = () => {
         const today = getTodayISO();
-        return crushingRecords.flatMap(rec => {
-          if (!rec.castDate) return [];
-          return [7, 28].map(age => ({ id: String(rec.id) + '-' + age, age, date: addDaysISO(rec.castDate, age), lab: rec.labNumber || '-', label: rec.label || 'Etiketsiz döküm' })).filter(item => item.date <= today);
-        }).sort((a,b) => a.date.localeCompare(b.date) || a.age-b.age);
+        const pourDue = (typeof pourRecords !== 'undefined' ? pourRecords : []).flatMap(rec => {
+          if (!rec.date) return [];
+          return [7, 28].map(age => ({ id: String(rec.id) + '-' + age, age, date: addDaysISO(rec.date, age), lab: rec.labNumber || '-', label: rec.location || 'Döküm yeri belirtilmedi', done: !!rec.crushings?.[age] }))
+            .filter(item => !item.done && item.date <= today);
+        });
+        const pourLabs = new Set((typeof pourRecords !== 'undefined' ? pourRecords : []).map(r => String(r.labNumber || '')));
+        const legacyDue = crushingRecords.flatMap(rec => {
+          if (!rec.castDate || pourLabs.has(String(rec.labNumber || ''))) return [];
+          return [7, 28].map(age => ({ id: 'legacy-' + String(rec.id) + '-' + age, age, date: addDaysISO(rec.castDate, age), lab: rec.labNumber || '-', label: rec.label || 'Eski döküm kaydı' }))
+            .filter(item => item.date <= today);
+        });
+        return [...pourDue, ...legacyDue].sort((a,b) => a.date.localeCompare(b.date) || a.age-b.age);
       };
       const renderCrushingReminders = () => {
         const due = getDueCrushingReminders();
         document.getElementById('reminder-count').textContent = due.length;
+        document.getElementById('crushing-reminders').classList.toggle('hidden', due.length === 0);
         const list = document.getElementById('reminder-list');
         if (!due.length) { list.innerHTML = '<p class="text-xs text-emerald-300 bg-asphalt-900 rounded-lg p-3">Şu an tarihi gelen veya geçmiş kırım hatırlatması yok.</p>'; return; }
         list.innerHTML = due.map(item => {
@@ -1311,6 +1320,7 @@
           pourRecords.unshift(rec);
           savePourRecords();
           renderPourRecords();
+          checkCrushingNotifications();
           if(locationEl) locationEl.value='';
           if(volumeEl) volumeEl.value='';
           showToast('LAB '+rec.labNumber+' döküm kaydı oluşturuldu.');
