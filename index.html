@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <!-- Google Fonts: Inter & JetBrains Mono for technical readouts -->
   <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
@@ -1137,12 +1138,95 @@
       };
       const findCrushingRecord = id => crushingRecords.find(r => String(r.id) === String(id));
       window.exportCrushingPdf = id => {
-        const rec=findCrushingRecord(id); if(!rec) return;
-        const w=window.open('','_blank');
-        if(!w){showToast('PDF penceresi açılamadı. Tarayıcıda açılır pencereye izin ver.', 'error');return;}
-        w.document.open(); w.document.write(crushingReportHtml(rec)); w.document.close();
-        const doPrint=()=>setTimeout(()=>{try{w.focus();w.print();}catch(e){showToast('PDF yazdırma başlatılamadı.','error');}},700);
-        if(w.document.readyState==='complete') doPrint(); else w.addEventListener('load',doPrint,{once:true});
+        const rec = findCrushingRecord(id);
+        if (!rec) { showToast('Kırım kaydı bulunamadı.', 'error'); return; }
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF modülü yüklenemedi. Sayfayı yenileyip tekrar dene.', 'error');
+          return;
+        }
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const loads = rec.specimenLoads || [rec.loadKn];
+          const mpas = rec.specimenMpas || [rec.mpa];
+          const ascii = value => String(value ?? '-')
+            .replace(/[ğĞ]/g, c => c === 'ğ' ? 'g' : 'G')
+            .replace(/[üÜ]/g, c => c === 'ü' ? 'u' : 'U')
+            .replace(/[şŞ]/g, c => c === 'ş' ? 's' : 'S')
+            .replace(/[ıİ]/g, c => c === 'ı' ? 'i' : 'I')
+            .replace(/[öÖ]/g, c => c === 'ö' ? 'o' : 'O')
+            .replace(/[çÇ]/g, c => c === 'ç' ? 'c' : 'C');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(17);
+          doc.text('YOL & BETON LAB - KIRIM RAPORU', 14, 18);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          const details = [
+            'Laboratuvar No: ' + (rec.labNumber || '-'),
+            'Beton sinifi: ' + ascii(rec.concreteClass),
+            'Numune tipi: ' + ascii(rec.specimenShort),
+            'Dokum yeri: ' + ascii(rec.label),
+            'Dokum tarihi: ' + formatDateTR(rec.castDate),
+            'Kirim yasi: ' + rec.age + ' gun'
+          ];
+          details.forEach((line, i) => doc.text(line, 14, 29 + i * 6));
+          const tableY = 70;
+          doc.setFillColor(51, 65, 85);
+          doc.rect(14, tableY, 182, 9, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.text('Numune', 18, tableY + 6);
+          doc.text('Kirim yuku (kN)', 82, tableY + 6);
+          doc.text('Dayanim (MPa)', 145, tableY + 6);
+          doc.setTextColor(25, 25, 25);
+          doc.setFont('helvetica', 'normal');
+          for (let i = 0; i < 3; i++) {
+            const y = tableY + 9 + i * 9;
+            doc.rect(14, y, 182, 9);
+            doc.text((i + 1) + '. Numune', 18, y + 6);
+            doc.text(Number(loads[i] || 0).toFixed(1), 88, y + 6);
+            doc.text(Number(mpas[i] || 0).toFixed(2), 151, y + 6);
+          }
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.text('3 Numune Ortalama: ' + Number(rec.mpa).toFixed(2) + ' MPa', 14, 112);
+          doc.setFontSize(13);
+          doc.text('Basinc Dayanimi Grafigi - ' + rec.age + ' gunluk', 14, 128);
+          const vals = [0, 1, 2].map(i => Number(mpas[i] || 0));
+          const maxVal = Math.max(10, ...vals) * 1.2;
+          const chartX = 27, chartY = 145, chartW = 160, chartH = 83, baseY = chartY + chartH;
+          doc.setDrawColor(190, 195, 200);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          for (let i = 0; i <= 4; i++) {
+            const value = maxVal * i / 4;
+            const y = baseY - chartH * i / 4;
+            doc.line(chartX, y, chartX + chartW, y);
+            doc.text(value.toFixed(1), chartX - 7, y + 1, { align: 'right' });
+          }
+          doc.setDrawColor(40, 40, 40);
+          doc.line(chartX, chartY, chartX, baseY);
+          doc.line(chartX, baseY, chartX + chartW, baseY);
+          const barColors = [[245, 158, 11], [16, 185, 129], [59, 130, 246]];
+          const centers = [chartX + 30, chartX + 80, chartX + 130];
+          vals.forEach((value, i) => {
+            const height = value / maxVal * chartH;
+            doc.setFillColor(...barColors[i]);
+            doc.roundedRect(centers[i] - 10, baseY - height, 20, height, 2, 2, 'F');
+            doc.setTextColor(30, 30, 30);
+            doc.setFont('helvetica', 'bold');
+            doc.text(value.toFixed(2) + ' MPa', centers[i], baseY - height - 4, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.text('Numune ' + (i + 1), centers[i], baseY + 7, { align: 'center' });
+          });
+          doc.setFontSize(9);
+          doc.text('Hedef dayanım: ' + Number(rec.targetMpa || 0).toFixed(1) + ' MPa    Sonuc: %' + Number(rec.ratioPct || 0).toFixed(1), 14, 250);
+          doc.save('Kirim_Lab_' + String(rec.labNumber || 'Rapor').replace(/[^a-z0-9_-]/gi, '_') + '_' + rec.age + 'Gun.pdf');
+          showToast('Grafikli PDF raporu indirildi!');
+        } catch (err) {
+          console.error(err);
+          showToast('PDF olusturulamadi. Sayfayi yenileyip tekrar dene.', 'error');
+        }
       };
       window.exportCrushingExcel = async id => {
         const rec=findCrushingRecord(id); if(!rec) return;
