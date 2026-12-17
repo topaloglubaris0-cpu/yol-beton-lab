@@ -1326,7 +1326,7 @@
         const rows=exportRows(), head=['Lab No','Döküm Tarihi','Döküm Yeri','Miktar (m3)','7 Gün Kırım Tarihi','7 Gün Durumu','7 Gün Ortalama (MPa)','28 Gün Kırım Tarihi','28 Gün Durumu','28 Gün Ortalama (MPa)'];
         const today=new Date(); today.setHours(0,0,0,0);
         const data=rows.map(r=>{const d=pourDates(r.date),status=(age,date)=>{if(r.crushings?.[age])return 'Kırım yapıldı';const due=new Date(date+'T00:00:00');return today>due?'Kırım tarihi geçti':(today.getTime()===due.getTime()?'Kırım tarihi geldi':'Kırım tarihi bekleniyor');};return [r.labNumber,r.date,r.location,r.volume,d.d7,status(7,d.d7),r.crushings?.[7]?.average??'',d.d28,status(28,d.d28),r.crushings?.[28]?.average??''];});
-        const csv='\\uFEFF'+[head,...data].map(row=>row.map(exportCell).join(';')).join('\\r\\n');
+        const csv='\uFEFF'+[head,...data].map(row=>row.map(exportCell).join(';')).join('\r\n');
         const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');
         link.href=url;link.download='YOL-BETON-LAB-Kirim-Raporu.csv';link.click();URL.revokeObjectURL(url);showToast('Excel ile açılabilen rapor indirildi.');
       };
