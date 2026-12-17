@@ -251,6 +251,11 @@
             </button>
           </div>
 
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" id="delete-all-crushing-btn" class="w-full h-10 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-800 text-red-200 text-xs font-extrabold flex items-center justify-center gap-2">
+              <i class="fa-solid fa-trash-can"></i> Tüm Kırım Kayıtlarını Sil
+            </button>
+          </div>
           <div>
             <input id="crushing-search" type="search" placeholder="Lab no / tarih / döküm yeri ara..." class="w-full h-10 px-3 rounded-lg bg-asphalt-900 border border-asphalt-700 text-white text-xs focus:border-safety-500 focus:outline-none" />
             <p class="text-[10px] text-slate-400 mt-2">Her kaydın kendi Excel ve grafik PDF düğmesi aşağıda bulunur.</p>
@@ -857,6 +862,20 @@
         localStorage.setItem('yb_crushing_records', JSON.stringify(crushingRecords));
         renderCrushingList();
         showToast('Kırım sonucu listeye kaydedildi!');
+      });
+
+      // Tum kirim kayitlarini guvenli sekilde sil
+      document.getElementById('delete-all-crushing-btn').addEventListener('click', () => {
+        if (crushingRecords.length === 0) {
+          showToast('Silinecek kırım kaydı bulunmuyor.', 'error');
+          return;
+        }
+        const approved = window.confirm('DİKKAT! ' + crushingRecords.length + ' adet kırım kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musun?');
+        if (!approved) return;
+        crushingRecords = [];
+        localStorage.setItem('yb_crushing_records', JSON.stringify(crushingRecords));
+        renderCrushingList();
+        showToast('Tüm kırım kayıtları silindi.');
       });
 
       // Tekil ve Toplu Kırım Raporu Kopyalama
