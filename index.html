@@ -75,6 +75,14 @@
 
     <!-- Ana İçerik Alanı (Alt bar için alttan boşluk bırakıldı) -->
     <main class="flex-1 px-4 pt-4 pb-28 space-y-5 overflow-x-hidden">
+      <section id="crushing-reminders" class="bg-asphalt-800 rounded-2xl p-4 border border-safety-500/50 shadow-lg space-y-3">
+        <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold uppercase text-safety-400"><i class="fa-solid fa-bell mr-2"></i>Kırım Tarihi Hatırlatmaları</h2><span id="reminder-count" class="text-xs font-bold bg-safety-500 text-asphalt-950 px-2 py-1 rounded-full">0</span></div>
+        <p class="text-[11px] text-slate-400">Kaydettiğin dökümlerin 7 ve 28 günlük kırım günleri burada takip edilir.</p>
+        <div id="reminder-list" class="space-y-2"></div>
+        <button type="button" id="enable-notifications" class="w-full h-11 rounded-xl bg-safety-500 text-asphalt-950 text-xs font-extrabold"><i class="fa-solid fa-bell mr-1"></i> Bildirim İznini Aç</button>
+        <p class="text-[10px] text-slate-400">Bildirimler, uygulama açıkken veya tarayıcı oturumu etkin olduğunda kontrol edilir.</p>
+      </section>
+
       <div class="grid grid-cols-2 gap-2">
         <button type="button" id="backup-data" class="h-10 rounded-xl bg-asphalt-800 border border-asphalt-700 text-slate-200 text-xs font-bold"><i class="fa-solid fa-download text-safety-400 mr-1"></i> Tüm Verileri Yedekle</button>
         <button type="button" id="restore-data" class="h-10 rounded-xl bg-asphalt-800 border border-asphalt-700 text-slate-200 text-xs font-bold"><i class="fa-solid fa-upload text-safety-400 mr-1"></i> Yedekten Geri Yükle</button>
@@ -849,6 +857,7 @@
         crushingRecords.unshift(newRecord);
         localStorage.setItem('yb_crushing_records', JSON.stringify(crushingRecords));
         renderCrushingList();
+        renderCrushingReminders();
         showToast('Kırım sonucu listeye kaydedildi!');
       });
 
@@ -1127,6 +1136,48 @@
       document.getElementById('print-field').addEventListener('click', () => printRecords('Günlük Saha ve Laboratuvar Raporları',fieldRecords,rs=>`<table><tr><th>Tarih</th><th>Hava</th><th>İmalat</th><th>Miktar</th><th>Slump</th><th>Nemler</th><th>Not</th></tr>${rs.map(r=>`<tr><td>${formatDateTR(r.date)}</td><td>${r.weather}</td><td>${r.pourElement}</td><td>${r.pourVolume}</td><td>${r.slumpVal} (${r.slumpClass})</td><td>${r.moistFine}/${r.moistMed}/${r.moistCoarse}</td><td>${r.notes||''}</td></tr>`).join('')}</table>`));
 
       // =========================================================================
+      // 7 ve 28 günlük kırım hatırlatmaları
+      const getDueCrushingReminders = () => {
+        const today = getTodayISO();
+        return crushingRecords.flatMap(rec => {
+          if (!rec.castDate) return [];
+          return [7, 28].map(age => ({ id: String(rec.id) + '-' + age, age, date: addDaysISO(rec.castDate, age), lab: rec.labNumber || '-', label: rec.label || 'Etiketsiz döküm' })).filter(item => item.date <= today);
+        }).sort((a,b) => a.date.localeCompare(b.date) || a.age-b.age);
+      };
+      const renderCrushingReminders = () => {
+        const due = getDueCrushingReminders();
+        document.getElementById('reminder-count').textContent = due.length;
+        const list = document.getElementById('reminder-list');
+        if (!due.length) { list.innerHTML = '<p class="text-xs text-emerald-300 bg-asphalt-900 rounded-lg p-3">Şu an tarihi gelen veya geçmiş kırım hatırlatması yok.</p>'; return; }
+        list.innerHTML = due.map(item => {
+          const today = item.date === getTodayISO();
+          return '<div class="bg-asphalt-900 border border-asphalt-700 rounded-xl p-3 flex items-center justify-between gap-2"><div><p class="text-xs font-extrabold ' + (today ? 'text-emerald-300' : 'text-amber-300') + '">' + (today ? 'BUGÜN KIRIM' : 'KIRIM TARİHİ GEÇTİ') + ' • ' + item.age + ' GÜN</p><p class="text-[11px] text-slate-300 mt-1">Lab: ' + item.lab + ' • ' + item.label + '</p></div><span class="text-xs font-mono font-bold text-white whitespace-nowrap">' + formatDateTR(item.date) + '</span></div>';
+        }).join('');
+      };
+      const checkCrushingNotifications = () => {
+        renderCrushingReminders();
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const today = getTodayISO();
+        const key = 'yb_notified_crushing_' + today;
+        let sent = [];
+        try { sent = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) {}
+        const due = getDueCrushingReminders().filter(item => item.date === today && !sent.includes(item.id));
+        due.forEach(item => {
+          const title = item.age + ' günlük beton kırım zamanı!';
+          const options = { body: 'Lab: ' + item.lab + ' • ' + item.label, icon: './icon-192.png', tag: item.id };
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(reg => reg.showNotification(title, options));
+          else new Notification(title, options);
+          sent.push(item.id);
+        });
+        if (due.length) localStorage.setItem(key, JSON.stringify(sent));
+      };
+      document.getElementById('enable-notifications').addEventListener('click', async () => {
+        if (!('Notification' in window)) { showToast('Bu tarayıcı bildirimleri desteklemiyor.', 'error'); return; }
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') { showToast('Bildirim izni açıldı!'); document.getElementById('enable-notifications').textContent = 'Bildirimler Açık'; checkCrushingNotifications(); }
+        else showToast('Bildirim izni verilmedi. Tarayıcı ayarlarından açabilirsin.', 'error');
+      });
+
       // 6. BAŞLANGIÇ DEĞERLERİ (INITIALIZATION)
       // =========================================================================
       const todayIso = getTodayISO();
@@ -1139,6 +1190,8 @@
       checkSlumpStatus();
       renderCrushingList();
       renderFieldList();
+      checkCrushingNotifications();
+      if ('Notification' in window && Notification.permission === 'granted') document.getElementById('enable-notifications').textContent = 'Bildirimler Açık';
     });
   </script>
   <script>
