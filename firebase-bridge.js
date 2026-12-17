@@ -20,7 +20,7 @@
   const loginForm = document.getElementById("yb-login-form");
   const loginError = document.getElementById("yb-login-error");
   const loginButton = document.getElementById("yb-login-button");
-  let auth, db, currentUser = null, syncing = false, readyResolve;
+  let auth, db, currentUser = null, syncing = false, readyResolve, stopListening = null;
   const previousRecords = {};
   const ready = new Promise(resolve => { readyResolve = resolve; });
   window.ybFirebaseReady = ready;
@@ -117,7 +117,7 @@
     auth = firebase.auth();
     db = firebase.firestore();
     auth.onAuthStateChanged(async user => {
-      if (!user) { currentUser = null; showGate(); return; }
+      if (!user) { currentUser = null; if (stopListening) { stopListening(); stopListening = null; } showGate(); return; }
       if (![ADMIN_UID, STAFF_UID].includes(user.uid)) {
         setMessage("Bu hesap için uygulama yetkisi tanımlı değil.");
         await auth.signOut(); showGate(); return;
@@ -126,7 +126,8 @@
       try {
         await syncInitialData();
         Object.values(keys).forEach(key => { previousRecords[key] = parseLocal(key); });
-        db.collection("sharedRecords").onSnapshot(snapshot => {
+        if (stopListening) stopListening();
+        stopListening = db.collection("sharedRecords").onSnapshot(snapshot => {
           const latest = { crushing: [], field: [], pours: [] };
           snapshot.forEach(doc => {
             const data = doc.data();
