@@ -75,7 +75,7 @@
 
     <!-- Ana İçerik Alanı (Alt bar için alttan boşluk bırakıldı) -->
     <main class="flex-1 px-4 pt-4 pb-28 space-y-5 overflow-x-hidden">
-      <section id="crushing-reminders" class="bg-asphalt-800 rounded-2xl p-4 border border-safety-500/50 shadow-lg space-y-3">
+      <section id="crushing-reminders" class="hidden bg-asphalt-800 rounded-2xl p-4 border border-safety-500/50 shadow-lg space-y-3">
         <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold uppercase text-safety-400"><i class="fa-solid fa-bell mr-2"></i>Kırım Tarihi Hatırlatmaları</h2><span id="reminder-count" class="text-xs font-bold bg-safety-500 text-asphalt-950 px-2 py-1 rounded-full">0</span></div>
         <p class="text-[11px] text-slate-400">Kaydettiğin dökümlerin 7 ve 28 günlük kırım günleri burada takip edilir.</p>
         <div id="reminder-list" class="space-y-2"></div>
@@ -89,10 +89,43 @@
         <input type="file" id="restore-file" accept="application/json,.json" class="hidden" />
       </div>
 
+
+      <!-- YENİ BETON DÖKÜM / KIRIM AKIŞI -->
+      <section id="tab-pours" class="space-y-5">
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-safety-500/50 shadow-lg space-y-4">
+          <div class="border-b border-asphalt-700 pb-3">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400"><i class="fa-solid fa-truck-monster mr-2"></i>1. Yeni Beton Döküm Kaydı</h2>
+            <p class="text-xs text-slate-400 mt-1">Önce yalnızca döküm bilgilerini kaydet. Kırım sonuçlarını zamanı gelince aynı kayıttan gir.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-slate-300 mb-1.5">Döküm Tarihi</label><input id="pour-date-new" type="date" class="w-full h-12 px-3 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold"/></div>
+            <div><label class="block text-xs font-bold text-slate-300 mb-1.5">Döküm Miktarı (m³)</label><input id="pour-volume-new" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Örn. 25" class="w-full h-12 px-3 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white font-mono font-bold"/></div>
+          </div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1.5">Nerede Döküldü?</label><input id="pour-location-new" type="text" placeholder="Örn. Hopa - KM 12+400 menfez" class="w-full h-12 px-3 rounded-xl bg-asphalt-900 border-2 border-asphalt-700 text-white"/></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-asphalt-900 border border-asphalt-700 p-3"><span class="text-[10px] text-slate-400 uppercase font-bold">Beton sınıfı</span><p class="text-lg font-extrabold text-white mt-1">C30/37</p></div>
+            <div class="rounded-xl bg-asphalt-900 border border-asphalt-700 p-3"><span class="text-[10px] text-slate-400 uppercase font-bold">Numune tipi</span><p class="text-lg font-extrabold text-white mt-1">150 mm Küp</p></div>
+          </div>
+          <button id="save-pour-new" type="button" class="w-full h-14 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold uppercase"><i class="fa-solid fa-floppy-disk mr-2"></i>Döküm Kaydını Kaydet</button>
+        </div>
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 space-y-3">
+          <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold text-white"><i class="fa-solid fa-clipboard-list text-safety-400 mr-2"></i>Son Döküm Kayıtları</h3><span id="pour-count-home" class="text-xs bg-safety-500 text-asphalt-950 font-extrabold px-2 py-1 rounded-full">0</span></div>
+          <div id="pour-list-home" class="space-y-2"></div>
+          <button type="button" id="go-pour-records" class="w-full h-11 rounded-xl bg-asphalt-700 text-safety-400 font-bold text-xs">Tüm Döküm ve Kırım Kayıtlarını Gör</button>
+        </div>
+      </section>
+      <section id="tab-pour-records" class="hidden space-y-4">
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 space-y-3">
+          <div class="flex items-center justify-between border-b border-asphalt-700 pb-3"><div><h2 class="text-sm font-extrabold text-safety-400 uppercase">Döküm + Kırım Takip Listesi</h2><p class="text-[11px] text-slate-400 mt-1">Her döküm ve ona ait 7 / 28 günlük kırım aynı laboratuvar numarasıyla saklanır.</p></div><span id="pour-count-all" class="text-xs bg-safety-500 text-asphalt-950 font-extrabold px-2 py-1 rounded-full">0</span></div>
+          <input id="pour-search-new" type="search" placeholder="Lab no / döküm yeri ara..." class="w-full h-10 px-3 rounded-lg bg-asphalt-900 border border-asphalt-700 text-white text-xs"/>
+          <div id="pour-list-all" class="space-y-3"></div>
+        </div>
+      </section>
+
       <!-- ===================================================================== -->
-      <!-- SEKME 1: BASINÇ DAYANIMI & KIRIM HESAPLAYICI (TS EN 12390-3)          -->
+      <!-- ESKİ KIRIM EKRANI (GERİYE DÖNÜK VERİLER İÇİN SAKLANDI) -->
       <!-- ===================================================================== -->
-      <section id="tab-crushing" class="space-y-5">
+      <section id="tab-crushing" class="hidden space-y-5">
 
         <!-- Kart 1: Numune Bilgileri -->
         <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-4">
@@ -494,12 +527,12 @@
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 bg-asphalt-900/95 backdrop-blur-md border-t-2 border-asphalt-800 px-3 py-2 flex items-center justify-around gap-2 shadow-[0_-10px_25px_rgba(0,0,0,0.5)]">
       <button type="button" id="nav-crushing" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20">
         <i class="fa-solid fa-compress text-lg"></i>
-        <span class="text-xs tracking-tight">Basınç & Kırım</span>
+        <span class="text-xs tracking-tight">Döküm Kaydı</span>
       </button>
 
       <button type="button" id="nav-records" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold">
         <i class="fa-solid fa-list-check text-lg"></i>
-        <span class="text-xs tracking-tight">Kırım Kayıtları</span>
+        <span class="text-xs tracking-tight">Kırım Takibi</span>
       </button>
 
       <button type="button" id="nav-field" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold">
@@ -625,16 +658,20 @@
       const tabRecords = document.getElementById('tab-records');
       const tabField = document.getElementById('tab-field');
 
+      const tabPours = document.getElementById('tab-pours');
+      const tabPourRecords = document.getElementById('tab-pour-records');
       const switchTab = (tabName) => {
-        tabCrushing.classList.toggle('hidden', tabName !== 'crushing');
-        tabRecords.classList.toggle('hidden', tabName !== 'records');
+        tabCrushing.classList.add('hidden');
+        tabRecords.classList.add('hidden');
+        tabPours.classList.toggle('hidden', tabName !== 'crushing');
+        tabPourRecords.classList.toggle('hidden', tabName !== 'records');
         tabField.classList.toggle('hidden', tabName !== 'field');
         const activeClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
         const inactiveClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
         navCrushing.className = tabName === 'crushing' ? activeClass : inactiveClass;
         navRecords.className = tabName === 'records' ? activeClass : inactiveClass;
         navField.className = tabName === 'field' ? activeClass : inactiveClass;
-        if (tabName === 'records') renderCrushingList();
+        if (tabName === 'records') renderPourRecords();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
 
@@ -1099,7 +1136,7 @@
       // 6. ARAMA, EXCEL/CSV, PDF VE YEDEKLEME
       // =========================================================================
       document.getElementById('backup-data').addEventListener('click', () => {
-        const backup = {app:'YOL & BETON LAB',version:2,createdAt:new Date().toISOString(),crushingRecords,fieldRecords};
+        const backup = {app:'YOL & BETON LAB',version:3,createdAt:new Date().toISOString(),crushingRecords,fieldRecords,pourRecords};
         downloadFile('YOL_BETON_Tam_Yedek.json',JSON.stringify(backup,null,2),'application/json;charset=utf-8');
         showToast('Tüm kayıtların yedeği indirildi.');
       });
@@ -1110,9 +1147,10 @@
           const backup = JSON.parse(await file.text());
           if (!Array.isArray(backup.crushingRecords) || !Array.isArray(backup.fieldRecords)) throw new Error('Geçersiz yedek');
           if (!confirm('Mevcut kayıtların yerine yedekteki kayıtlar yüklenecek. Devam edilsin mi?')) return;
-          crushingRecords = backup.crushingRecords; fieldRecords = backup.fieldRecords;
+          crushingRecords = backup.crushingRecords; fieldRecords = backup.fieldRecords; pourRecords = Array.isArray(backup.pourRecords) ? backup.pourRecords : pourRecords;
           localStorage.setItem('yb_crushing_records',JSON.stringify(crushingRecords));
           localStorage.setItem('yb_field_records',JSON.stringify(fieldRecords));
+          localStorage.setItem('yb_pour_records',JSON.stringify(pourRecords));
           renderCrushingList(); renderFieldList(); showToast('Yedek başarıyla geri yüklendi.');
         } catch(err) { showToast('Yedek dosyası okunamadı veya geçersiz.', 'error'); }
         event.target.value = '';
@@ -1190,7 +1228,89 @@
         else showToast('Bildirim izni verilmedi. Tarayıcı ayarlarından açabilirsin.', 'error');
       });
 
-      // 6. BAŞLANGIÇ DEĞERLERİ (INITIALIZATION)
+
+      // =========================================================================
+      // YENİ İKİ AŞAMALI BETON DÖKÜM / KIRIM KAYIT SİSTEMİ
+      // =========================================================================
+      let pourRecords = JSON.parse(localStorage.getItem('yb_pour_records') || '[]');
+      let activePourEditor = null;
+      const savePourRecords = () => localStorage.setItem('yb_pour_records', JSON.stringify(pourRecords));
+      const escPour = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const nextLabNumber = () => {
+        const nums = pourRecords.map(r => parseInt(String(r.labNumber || '').replace(/\\D/g,''),10)).filter(Number.isFinite);
+        return String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3,'0');
+      };
+      const pourDates = date => {
+        const d = new Date(date + 'T12:00:00');
+        const a = new Date(d); a.setDate(a.getDate()+7);
+        const b = new Date(d); b.setDate(b.getDate()+28);
+        const iso = x => x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+        return {d7:iso(a),d28:iso(b)};
+      };
+      const dateTR = iso => iso ? formatDateTR(iso) : '-';
+      const mpaForLoad = load => Number(((Number(load)*1000)/22500).toFixed(2));
+      const statusFor = result => result ? result.average.toFixed(2)+' MPa' : 'Kırım bekliyor';
+      const pourCard = rec => {
+        const dates = pourDates(rec.date);
+        const resultBox = age => {
+          const x = rec.crushings?.[age];
+          return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+dateTR(age===7?dates.d7:dates.d28)+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>v.toFixed(2)).join(' / ')+' MPa • Ort. '+x.average.toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p></div>';
+        };
+        const editor = activePourEditor===rec.id ? [7,28].map(age => {
+          const x = rec.crushings?.[age];
+          return '<div class="rounded-xl bg-asphalt-950 border border-asphalt-700 p-3 space-y-2"><div class="flex justify-between"><b class="text-xs text-safety-400">'+age+' GÜNLÜK KIRIM</b><span class="text-[10px] text-slate-400">'+dateTR(age===7?dates.d7:dates.d28)+'</span></div><p class="text-[10px] text-slate-400">Üç numunenin kırma yükünü kN olarak gir. MPa otomatik hesaplanır.</p><div class="grid grid-cols-3 gap-2">'+[1,2,3].map((n,i)=>'<label class="text-[10px] text-slate-400">'+n+'. Numune<input id="pour-'+age+'-'+rec.id+'-'+n+'" type="number" min="0" step="0.1" inputmode="decimal" value="'+(x?x.loads[i]:'')+'" placeholder="kN" class="mt-1 w-full h-11 px-2 rounded-lg bg-asphalt-800 border border-asphalt-700 text-white font-mono"/></label>').join('')+'</div><div class="text-xs text-slate-300">MPa: '+(x?x.mpas.map(v=>v.toFixed(2)).join(' / ')+' • Ortalama '+x.average.toFixed(2):'Yükleri girince hesaplanır')+'</div><button type="button" onclick="savePourCrushing(\''+rec.id+'\','+age+')" class="w-full h-10 rounded-lg bg-safety-500 text-asphalt-950 text-xs font-extrabold"> '+(x?'Kırım Sonucunu Güncelle':'Kırım Sonucunu Kaydet')+'</button></div>';
+        }).join('')+'<button type="button" onclick="closePourCrushing()" class="w-full h-9 rounded-lg bg-asphalt-700 text-slate-300 text-xs font-bold">Kapat</button>' : '';
+        return '<article class="bg-asphalt-900 rounded-xl p-3.5 border border-asphalt-700 space-y-3"><div class="flex flex-wrap items-center gap-2"><span class="font-mono font-extrabold text-xs px-2 py-1 rounded bg-safety-500 text-asphalt-950">LAB '+escPour(rec.labNumber)+'</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">C30/37</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">150 mm Küp</span></div><div><p class="text-sm font-extrabold text-white">'+escPour(rec.location)+'</p><p class="text-[11px] text-slate-400 mt-1">Döküm: '+dateTR(rec.date)+' • Miktar: '+escPour(rec.volume)+' m³</p></div><div class="grid grid-cols-2 gap-2">'+resultBox(7)+resultBox(28)+'</div><button type="button" onclick="openPourCrushing(\''+rec.id+'\')" class="w-full h-11 rounded-lg '+(activePourEditor===rec.id?'bg-asphalt-700 text-slate-200':'bg-safety-500 text-asphalt-950')+' text-xs font-extrabold">'+(activePourEditor===rec.id?'KIRIM GİRİŞİ AÇIK':'KIRIMLARI GİR / KAYDI AÇ')+'</button>'+editor+'</article>';
+      };
+      const renderPourRecords = () => {
+        const q = (document.getElementById('pour-search-new')?.value || '').toLocaleLowerCase('tr-TR');
+        const rows = pourRecords.filter(r => [r.labNumber,r.location,r.date].join(' ').toLocaleLowerCase('tr-TR').includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+        const html = rows.length ? rows.map(pourCard).join('') : '<p class="text-center text-xs text-slate-400 py-6">Henüz döküm kaydı yok. İlk dökümünü kaydedebilirsin.</p>';
+        document.getElementById('pour-list-all').innerHTML = html;
+        document.getElementById('pour-count-all').textContent = pourRecords.length;
+        document.getElementById('pour-list-home').innerHTML = rows.slice(0,3).map(pourCard).join('') || '<p class="text-xs text-slate-400 py-3">Henüz döküm kaydı yok.</p>';
+        document.getElementById('pour-count-home').textContent = pourRecords.length;
+      };
+      window.openPourCrushing = id => { activePourEditor=id; renderPourRecords(); };
+      window.closePourCrushing = () => { activePourEditor=null; renderPourRecords(); };
+      window.savePourCrushing = (id,age) => {
+        const rec = pourRecords.find(r=>r.id===id); if(!rec) return;
+        const loads = [1,2,3].map(n=>Number(document.getElementById('pour-'+age+'-'+id+'-'+n)?.value));
+        if(loads.some(v=>!Number.isFinite(v)||v<=0)){ showToast('Üç numunenin kN değerini de gir.', 'error'); return; }
+        const mpas = loads.map(mpaForLoad);
+        rec.crushings = rec.crushings || {};
+        rec.crushings[age] = {loads,mpas,average:Number((mpas.reduce((a,b)=>a+b,0)/3).toFixed(2)),savedAt:new Date().toISOString()};
+        savePourRecords(); activePourEditor=id; renderPourRecords(); renderCrushingReminders();
+        showToast(age+' günlük kırım sonucu LAB '+rec.labNumber+' kaydına eklendi.');
+      };
+      document.getElementById('save-pour-new').addEventListener('click', () => {
+        const date=document.getElementById('pour-date-new').value;
+        const location=document.getElementById('pour-location-new').value.trim();
+        const volume=Number(document.getElementById('pour-volume-new').value);
+        if(!date||!location||!Number.isFinite(volume)||volume<=0){showToast('Döküm tarihi, döküm yeri ve m³ miktarını eksiksiz gir.','error');return;}
+        const rec={id:Date.now().toString(),labNumber:nextLabNumber(),date,location,volume,concreteClass:'C30/37',specimen:'150 mm Küp',crushings:{},createdAt:new Date().toISOString()};
+        pourRecords.unshift(rec); savePourRecords(); renderPourRecords();
+        document.getElementById('pour-location-new').value=''; document.getElementById('pour-volume-new').value='';
+        showToast('LAB '+rec.labNumber+' döküm kaydı oluşturuldu.');
+        switchTab('records');
+      });
+      document.getElementById('go-pour-records').addEventListener('click',()=>switchTab('records'));
+      document.getElementById('pour-search-new').addEventListener('input',renderPourRecords);
+      // Eski kırım kayıtları varsa, silmeden yeni birleşik listeye aktar.
+      if(!localStorage.getItem('yb_pour_records') && crushingRecords.length){
+        const grouped=new Map();
+        crushingRecords.forEach(old=>{
+          const key=String(old.labNumber||old.id);
+          if(!grouped.has(key)) grouped.set(key,{id:'legacy-'+key,labNumber:key,date:old.castDate||getTodayISO(),location:old.label||'Eski kayıt',volume:'',concreteClass:'C30/37',specimen:'150 mm Küp',crushings:{}});
+          const r=grouped.get(key); const age=Number(old.age);
+          if([7,28].includes(age)) r.crushings[age]={loads:old.specimenLoads||[old.loadKn,old.loadKn,old.loadKn],mpas:old.specimenMpas||[old.mpa,old.mpa,old.mpa],average:Number(old.mpa)||0};
+        });
+        pourRecords=Array.from(grouped.values()); savePourRecords();
+      }
+      document.getElementById('pour-date-new').value=getTodayISO();
+      renderPourRecords();
+
+            // 6. BAŞLANGIÇ DEĞERLERİ (INITIALIZATION)
       // =========================================================================
       const todayIso = getTodayISO();
       document.getElementById('header-date').textContent = formatDateTR(todayIso);
