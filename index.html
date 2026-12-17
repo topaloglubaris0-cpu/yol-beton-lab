@@ -1642,6 +1642,7 @@
           fieldRecords = JSON.parse(localStorage.getItem('yb_field_records') || '[]');
           pourRecords = JSON.parse(localStorage.getItem('yb_pour_records') || '[]');
           renderCrushingList(); renderFieldList(); renderPourRecords(); renderCrushingReminders();
+          renderLogistics('transport'); renderLogistics('asphalt'); renderFleet();
         } catch (error) { console.error('Ortak kayıtlar ekrana aktarılamadı:', error); }
       });
       window.__mainAppReady = true;
