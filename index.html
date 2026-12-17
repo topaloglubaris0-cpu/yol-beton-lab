@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
  <title>AÇILIM YAZICIOĞLU</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
@@ -1466,8 +1467,7 @@
         const rec=readPours().find(r=>String(r.id)===String(id));
         const result=rec && rec.crushings && rec.crushings[age];
         if(!rec || !result){alert('Bu yaş için kayıtlı kırım sonucu bulunamadı.');return;}
-        const win=window.open('','_blank');
-        if(!win){alert('PDF raporu için açılır pencereye izin ver.');return;}
+        if(typeof window.html2pdf!=='function'){alert('PDF oluşturma kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.');return;}
         const colors=['#dc2626','#2563eb','#059669'];
         const vals=(result.mpas||[]).slice(0,3).map(Number);
         const max=Math.max(10,...vals)*1.18;
@@ -1479,8 +1479,12 @@
         }).join('');
         const rows=vals.map((v,i)=>'<tr><td>Numune '+(i+1)+'</td><td>'+Number(result.loads[i]).toFixed(1)+' kN</td><td>'+v.toFixed(2)+' MPa</td></tr>').join('');
         const due=fallbackDate(rec.date,age);
-        win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>LAB '+esc(rec.labNumber)+' - '+age+' Günlük Kırım</title><style>@page{size:A4;margin:16mm}body{font:13px Arial;color:#172033;padding:12px}h1{color:#a66a12;margin-bottom:4px}h2{margin-top:24px} .meta{line-height:1.8;background:#f1f5f9;padding:12px;border-radius:8px}svg{width:100%;height:auto;margin-top:10px}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border:1px solid #cbd5e1;padding:9px;text-align:left}th{background:#e2e8f0}.avg{font-size:18px;font-weight:bold;margin-top:14px}</style></head><body><h1>YOL &amp; BETON LAB</h1><h2>'+age+' GÜNLÜK KIRIM SONUÇ RAPORU</h2><div class="meta"><b>Laboratuvar No:</b> '+esc(rec.labNumber)+'<br><b>Döküm yeri:</b> '+esc(rec.location)+'<br><b>Döküm tarihi:</b> '+dateTR(rec.date)+'<br><b>Kırım tarihi:</b> '+dateTR(due)+'<br><b>Beton sınıfı:</b> C30/37 • <b>Numune:</b> 150 mm küp</div><h2>Numune Dayanım Grafiği</h2><svg viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg"><line x1="55" y1="330" x2="55" y2="35" stroke="#475569" stroke-width="1.5"/><line x1="55" y1="330" x2="710" y2="330" stroke="#475569" stroke-width="1.5"/>'+[0,1,2,3,4].map(i=>'<line x1="55" y1="'+(330-i*65)+'" x2="700" y2="'+(330-i*65)+'" stroke="#cbd5e1" stroke-dasharray="3 5"/><text x="45" y="'+(334-i*65)+'" text-anchor="end" font-size="10" fill="#475569">'+(max*i/4).toFixed(1)+'</text>').join('')+lines+'<text x="380" y="382" text-anchor="middle" font-size="12" fill="#334155">Numunelerin dayanım karşılaştırması • MPa</text><text x="15" y="20" font-size="11" fill="#334155">MPa</text></svg><table><tr><th>Numune</th><th>Kırma yükü</th><th>Basınç dayanımı</th></tr>'+rows+'</table><p class="avg">3 numune ortalaması: '+Number(result.average).toFixed(2)+' MPa</p><p style="color:#64748b;font-size:10px;margin-top:35px">Rapor YOL &amp; BETON LAB uygulaması tarafından oluşturulmuştur.</p></body></html>');
-        win.document.close();win.focus();setTimeout(()=>win.print(),500);
+        const report=document.createElement('div');
+        report.style.cssText='position:fixed;left:-10000px;top:0;width:760px;background:#fff;color:#172033;padding:32px;font-family:Arial,sans-serif;box-sizing:border-box';
+        report.innerHTML='<h1 style="color:#a66a12;margin:0 0 5px;font-size:25px">YOL &amp; BETON LAB</h1><h2 style="font-size:19px;margin:18px 0"> '+age+' GÜNLÜK KIRIM SONUÇ RAPORU</h2><div style="line-height:1.9;background:#f1f5f9;padding:14px;border-radius:8px;font-size:13px"><b>Laboratuvar No:</b> '+esc(rec.labNumber)+'<br><b>Döküm yeri:</b> '+esc(rec.location)+'<br><b>Döküm tarihi:</b> '+dateTR(rec.date)+'<br><b>Kırım tarihi:</b> '+dateTR(due)+'<br><b>Beton sınıfı:</b> C30/37 &nbsp; <b>Numune:</b> 150 mm küp</div><h2 style="font-size:17px;margin:22px 0 8px">Numune Dayanım Grafiği (MPa)</h2><svg viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto"><line x1="55" y1="330" x2="55" y2="35" stroke="#475569" stroke-width="1.5"/><line x1="55" y1="330" x2="710" y2="330" stroke="#475569" stroke-width="1.5"/>'+[0,1,2,3,4].map(i=>'<line x1="55" y1="'+(330-i*65)+'" x2="700" y2="'+(330-i*65)+'" stroke="#cbd5e1" stroke-dasharray="3 5"/><text x="45" y="'+(334-i*65)+'" text-anchor="end" font-size="10" fill="#475569">'+(max*i/4).toFixed(1)+'</text>').join('')+lines+'<text x="380" y="382" text-anchor="middle" font-size="12" fill="#334155">Numunelerin dayanım karşılaştırması • MPa</text><text x="15" y="20" font-size="11" fill="#334155">MPa</text></svg><table style="border-collapse:collapse;width:100%;margin-top:20px;font-size:13px"><tr style="background:#e2e8f0"><th style="border:1px solid #cbd5e1;padding:10px;text-align:left">Numune</th><th style="border:1px solid #cbd5e1;padding:10px;text-align:left">Kırma yükü</th><th style="border:1px solid #cbd5e1;padding:10px;text-align:left">Basınç dayanımı</th></tr>'+rows.replace(/<td>/g,'<td style="border:1px solid #cbd5e1;padding:10px">')+'</table><p style="font-size:19px;font-weight:bold;margin-top:18px">3 numune ortalaması: '+Number(result.average).toFixed(2)+' MPa</p><p style="color:#64748b;font-size:10px;margin-top:30px">Rapor YOL &amp; BETON LAB uygulaması tarafından oluşturulmuştur.</p>';
+        document.body.appendChild(report);
+        const filename='YOL-BETON-LAB_'+String(rec.labNumber||'LAB')+'_'+age+'-Gun_Kirim_Raporu.pdf';
+        window.html2pdf().set({margin:8,filename,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(report).save().then(()=>{report.remove();}).catch(error=>{report.remove();console.error(error);alert('PDF indirilemedi. Tekrar dener misin?');});
       };
       const fallbackExportRows=()=>readPours().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
       const fallbackDate=(date,days)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+days);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
