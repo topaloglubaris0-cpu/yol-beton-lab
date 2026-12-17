@@ -85,8 +85,10 @@
           <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">TS EN 12390-3 • Saha & Kalite Kontrol</p>
         </div>
       </div>
-      <div class="text-right">
+      <div class="text-right flex flex-col items-end gap-1">
         <span id="header-date" class="inline-block text-xs font-mono font-bold bg-asphalt-800 text-safety-400 px-2.5 py-1 rounded-lg border border-asphalt-700"></span>
+        <span id="yb-current-user" class="text-[9px] text-slate-400"></span>
+        <button id="yb-logout-button" type="button" class="text-[10px] font-bold text-rose-300">Çıkış Yap</button>
       </div>
     </header>
 
@@ -952,6 +954,7 @@
       };
 
       window.deleteCrushing = (id) => {
+        if (!window.ybCanDelete?.()) { showToast('Kayıt silme yetkisi yalnızca yöneticide.', 'error'); return; }
         crushingRecords = crushingRecords.filter(r => r.id !== id);
         localStorage.setItem('yb_crushing_records', JSON.stringify(crushingRecords));
         renderCrushingList();
@@ -1151,6 +1154,7 @@
       };
 
       window.deleteField = (id) => {
+        if (!window.ybCanDelete?.()) { showToast('Kayıt silme yetkisi yalnızca yöneticide.', 'error'); return; }
         fieldRecords = fieldRecords.filter(r => r.id !== id);
         localStorage.setItem('yb_field_records', JSON.stringify(fieldRecords));
         renderFieldList();
