@@ -16,6 +16,10 @@ service cloud.firestore {
       allow read, create, update: if signedInAllowed();
       allow delete: if isAdmin();
     }
+    match /sharedMeta/{metaId} {
+      allow read, create, update: if signedInAllowed();
+      allow delete: if isAdmin();
+    }
     match /{document=**} {
       allow read, write: if false;
     }
