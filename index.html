@@ -998,3 +998,197 @@
           if (rec.tests.sieve) testBadges.push('Elek');
           if (rec.tests.methylene) testBadges.push('Metilen');
           if (rec.tests.proctor) testBadges.push('Proctor');
+
+          return `
+            <div class="bg-asphalt-900 rounded-xl p-3.5 border border-asphalt-700 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono font-extrabold text-xs px-2 py-0.5 rounded bg-safety-500 text-asphalt-950">${formatDateTR(rec.date)}</span>
+                    <span class="text-xs font-semibold text-slate-300">${rec.weather}</span>
+                  </div>
+                  <p class="text-sm font-bold text-white mt-1.5">${rec.pourElement}</p>
+                </div>
+                <div class="text-right font-mono">
+                  <span class="block text-sm font-extrabold text-safety-400">${rec.pourVolume ? rec.pourVolume + ' m³' : '- m³'}</span>
+                  <span class="block text-[11px] text-slate-400">Slump: ${rec.slumpVal || '-'} cm (${rec.slumpClass})</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 bg-asphalt-950/70 p-2 rounded-lg text-[11px] font-mono text-slate-300">
+                <div>Ortam: <b class="text-white">${rec.ambientTemp || '-'}°C</b></div>
+                <div>Beton: <b class="text-white">${rec.concreteTemp || '-'}°C</b></div>
+                <div>Nem: <b class="text-white">%${rec.moistFine || '-'}/${rec.moistMed || '-'}/${rec.moistCoarse || '-'}</b></div>
+              </div>
+
+              ${testBadges.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${testBadges.map(t => `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ ${t}</span>`).join('')}
+                </div>
+              ` : ''}
+
+              ${rec.notes ? `<p class="text-xs text-slate-300 bg-asphalt-800/60 p-2 rounded-lg italic">"${rec.notes}"</p>` : ''}
+
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-asphalt-800">
+                <button type="button" onclick="copySingleField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-asphalt-800 hover:bg-asphalt-700 text-slate-200 flex items-center gap-1.5">
+                  <i class="fa-brands fa-whatsapp text-emerald-400"></i> Raporu Kopyala
+                </button>
+                <button type="button" onclick="deleteField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1">
+                  <i class="fa-solid fa-trash-can"></i> Sil
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      // Saha Kaydını Sakla
+      document.getElementById('save-field-btn').addEventListener('click', () => {
+        const data = getFieldFormData();
+        const newFieldRec = {
+          id: Date.now().toString(),
+          ...data
+        };
+        fieldRecords.unshift(newFieldRec);
+        localStorage.setItem('yb_field_records', JSON.stringify(fieldRecords));
+        renderFieldList();
+        showToast('Günlük saha ve lab kaydı saklandı!');
+      });
+
+      // Ekrandaki Güncel Raporu Kopyala
+      document.getElementById('copy-current-field-btn').addEventListener('click', () => {
+        const data = getFieldFormData();
+        const reportText = buildFieldReportText(data);
+        copyTextToClipboard(reportText, 'Saha raporu WhatsApp/E-posta için kopyalandı!');
+      });
+
+      window.copySingleField = (id) => {
+        const rec = fieldRecords.find(r => r.id === id);
+        if (!rec) return;
+        copyTextToClipboard(buildFieldReportText(rec), 'Geçmiş saha raporu kopyalandı!');
+      };
+
+      window.deleteField = (id) => {
+        fieldRecords = fieldRecords.filter(r => r.id !== id);
+        localStorage.setItem('yb_field_records', JSON.stringify(fieldRecords));
+        renderFieldList();
+        showToast('Saha kaydı silindi.');
+      };
+
+      // =========================================================================
+      // 6. ARAMA, EXCEL/CSV, PDF VE YEDEKLEME
+      // =========================================================================
+      document.getElementById('backup-data').addEventListener('click', () => {
+        const backup = {app:'YOL & BETON LAB',version:2,createdAt:new Date().toISOString(),crushingRecords,fieldRecords};
+        downloadFile('YOL_BETON_Tam_Yedek.json',JSON.stringify(backup,null,2),'application/json;charset=utf-8');
+        showToast('Tüm kayıtların yedeği indirildi.');
+      });
+      document.getElementById('restore-data').addEventListener('click', () => document.getElementById('restore-file').click());
+      document.getElementById('restore-file').addEventListener('change', async event => {
+        const file = event.target.files[0]; if (!file) return;
+        try {
+          const backup = JSON.parse(await file.text());
+          if (!Array.isArray(backup.crushingRecords) || !Array.isArray(backup.fieldRecords)) throw new Error('Geçersiz yedek');
+          if (!confirm('Mevcut kayıtların yerine yedekteki kayıtlar yüklenecek. Devam edilsin mi?')) return;
+          crushingRecords = backup.crushingRecords; fieldRecords = backup.fieldRecords;
+          localStorage.setItem('yb_crushing_records',JSON.stringify(crushingRecords));
+          localStorage.setItem('yb_field_records',JSON.stringify(fieldRecords));
+          renderCrushingList(); renderFieldList(); showToast('Yedek başarıyla geri yüklendi.');
+        } catch(err) { showToast('Yedek dosyası okunamadı veya geçersiz.', 'error'); }
+        event.target.value = '';
+      });
+      document.getElementById('crushing-search').addEventListener('input', renderCrushingList);
+      document.getElementById('field-search').addEventListener('input', renderFieldList);
+
+      const downloadFile = (name, content, type) => {
+        const blob = new Blob([content], {type});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = name; a.click();
+        URL.revokeObjectURL(url);
+      };
+      const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+      document.getElementById('export-crushing-csv').addEventListener('click', () => {
+        const rows = [['Lab No','Beton Sınıfı','Numune','Döküm Tarihi','Kırım Yaşı','Etiket','1. Yük kN','2. Yük kN','3. Yük kN','1. MPa','2. MPa','3. MPa','Ortalama MPa','Hedef MPa','Durum']];
+        crushingRecords.forEach(r => rows.push([r.labNumber,r.concreteClass,r.specimenShort,formatDateTR(r.castDate),r.age,r.label,...(r.specimenLoads||[r.loadKn]),...(r.specimenMpas||[r.mpa]),r.mpa,r.targetMpa,r.isPassed?'UYGUN':'DÜŞÜK']));
+        downloadFile('Beton_Kirim_Raporlari.csv','\\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\\n'),'text/csv;charset=utf-8');
+      });
+      document.getElementById('export-field-csv').addEventListener('click', () => {
+        const rows = [['Tarih','Hava','Ortam °C','Beton °C','İmalat','Miktar m3','Slump cm','Slump Sınıfı','Kum Nem %','Orta Agrega Nem %','Kaba Agrega Nem %','Not']];
+        fieldRecords.forEach(r => rows.push([formatDateTR(r.date),r.weather,r.ambientTemp,r.concreteTemp,r.pourElement,r.pourVolume,r.slumpVal,r.slumpClass,r.moistFine,r.moistMed,r.moistCoarse,r.notes]));
+        downloadFile('Gunluk_Saha_Lab_Raporlari.csv','\\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\\n'),'text/csv;charset=utf-8');
+      });
+      const printRecords = (title, records, formatter) => {
+        const w = window.open('', '_blank');
+        if (!w) { showToast('Yazdırma penceresi açılamadı.', 'error'); return; }
+        w.document.write(`<html><head><meta charset="utf-8"><title>${title}</title><style>body{font:12px Arial;padding:24px;color:#111}h1{font-size:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:7px;text-align:left}th{background:#eee}</style></head><body><h1>${title}</h1>${formatter(records)}  </body></html>`);
+        w.document.close(); w.focus(); w.print();
+      };
+      document.getElementById('print-crushing').addEventListener('click', () => printRecords('Beton Kırım Raporları',crushingRecords,rs=>`<table><tr><th>Lab No</th><th>Tarih</th><th>Sınıf</th><th>Etiket</th><th>Yükler (kN)</th><th>Numune MPa</th><th>Ortalama</th><th>Yaş</th></tr>${rs.map(r=>`<tr><td>${r.labNumber||'-'}</td><td>${formatDateTR(r.castDate)}</td><td>${r.concreteClass}</td><td>${r.label}</td><td>${(r.specimenLoads||[r.loadKn]).join(' / ')}</td><td>${(r.specimenMpas||[r.mpa]).join(' / ')}</td><td>${r.mpa}</td><td>${r.age}</td></tr>`).join('')}</table>`));
+      // Üç numunenin 7 ve 28 günlük dayanımlarını yumuşak çizgilerle PDF'e aktar
+      document.getElementById('export-crushing-graphs-pdf').addEventListener('click', () => {
+        if (!crushingRecords.length) { showToast('Grafiğe aktarılacak kırım kaydı bulunamadı.', 'error'); return; }
+        const groups = new Map();
+        crushingRecords.forEach(r => {
+          const key = [r.labNumber, r.castDate, r.label, r.concreteClass, r.specimenShort].join('|');
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(r);
+        });
+        const palette = ['#2563eb','#dc2626','#059669'];
+        const charts = [...groups.values()].map(records => {
+          const first = records[0];
+          const byAge = age => records.find(r => Number(r.age) === age);
+          const r7 = byAge(7), r28 = byAge(28);
+          const vals = [r7, r28].flatMap(r => r ? (r.specimenMpas || [r.mpa]) : []).map(Number).filter(Number.isFinite);
+          if (!vals.length) return '';
+          const min = Math.max(0, Math.floor((Math.min(...vals) - 2) / 5) * 5);
+          const max = Math.ceil((Math.max(...vals) + 2) / 5) * 5 || 5;
+          const lo = Math.min(min, Math.max(0, max - 5));
+          const hi = max <= lo ? lo + 5 : max;
+          const x1=150, x2=700, top=55, bottom=390;
+          const y = v => bottom - ((v-lo)/(hi-lo))*(bottom-top);
+          const grid = Array.from({length:6},(_,i)=>{const v=lo+(hi-lo)*i/5, yy=y(v);return `<line x1="${x1}" y1="${yy}" x2="${x2}" y2="${yy}" stroke="#e5e7eb"/><text x="132" y="${yy+5}" text-anchor="end" font-size="13" fill="#374151">${v.toFixed(1)}</text>`}).join('');
+          const series = [0,1,2].map(i => {
+            const a = r7 ? Number((r7.specimenMpas||[r7.mpa])[i]) : null;
+            const b = r28 ? Number((r28.specimenMpas||[r28.mpa])[i]) : null;
+            const pts=[]; if(Number.isFinite(a)) pts.push({x:x1,v:a}); if(Number.isFinite(b)) pts.push({x:x2,v:b});
+            const dots=pts.map(pt=>`<circle cx="${pt.x}" cy="${y(pt.v)}" r="6" fill="${palette[i]}" stroke="white" stroke-width="2"/><text x="${pt.x}" y="${y(pt.v)-13}" text-anchor="middle" font-size="13" font-weight="700" fill="${palette[i]}">${pt.v.toFixed(2)}</text>`).join('');
+            let path=''; if(pts.length===2){const mid=(x1+x2)/2; path=`<path d="M ${x1} ${y(a)} C ${mid-90} ${y(a)}, ${mid+90} ${y(b)}, ${x2} ${y(b)}" fill="none" stroke="${palette[i]}" stroke-width="4" stroke-linecap="round"/>`;} else if(pts.length===1){path=`<path d="M ${pts[0].x-18} ${y(pts[0].v)} Q ${pts[0].x} ${y(pts[0].v)-18} ${pts[0].x+18} ${y(pts[0].v)}" fill="none" stroke="${palette[i]}" stroke-width="3"/>`;}
+            return path+dots;
+          }).join('');
+          const legend=[0,1,2].map(i=>`<span style="color:${palette[i]};font-weight:700;margin-right:28px">● Numune ${i+1}</span>`).join('');
+          return `<section class="chart-page"><h2>Lab ${first.labNumber||'-'} — ${first.label||'Etiketsiz Numune'}</h2><p>${first.concreteClass} • ${first.specimenShort} • Döküm tarihi: ${formatDateTR(first.castDate)}</p><div class="legend">${legend}</div><svg viewBox="0 0 820 460" role="img" aria-label="7 ve 28 günlük üç numune dayanım grafiği">${grid}<line x1="${x1}" y1="${top}" x2="${x1}" y2="${bottom}" stroke="#111827" stroke-width="2"/><line x1="${x1}" y1="${bottom}" x2="${x2}" y2="${bottom}" stroke="#111827" stroke-width="2"/><text x="${x1}" y="${bottom+32}" text-anchor="middle" font-size="16" fill="#111827">7 Gün</text><text x="${x2}" y="${bottom+32}" text-anchor="middle" font-size="16" fill="#111827">28 Gün</text><text x="28" y="225" transform="rotate(-90 28 225)" text-anchor="middle" font-size="15" fill="#111827">Basınç dayanımı (MPa)</text>${series}</svg><p class="note">Her renk ayrı bir numuneyi gösterir. Noktaların üzerindeki değerler MPa cinsindendir.</p></section>`;
+        }).filter(Boolean).join('');
+        if (!charts) { showToast('Grafik oluşturmak için geçerli MPa sonucu bulunamadı.', 'error'); return; }
+        const w = window.open('', '_blank');
+        if (!w) { showToast('PDF penceresi açılamadı. Açılır pencere iznini kontrol edin.', 'error'); return; }
+        w.onload = () => setTimeout(() => { w.focus(); w.print(); }, 500);
+        w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Beton Kırım Grafikleri</title><style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font:14px Arial;color:#111827;margin:0}.chart-page{page-break-after:always;padding:8px 12px}.chart-page:last-child{page-break-after:auto}h1{font-size:22px}h2{font-size:20px;margin:0 0 6px}p{margin:4px 0 12px;color:#4b5563}.legend{margin:12px 0 2px}svg{width:100%;height:auto;max-height:150mm}.note{font-size:11px;margin-top:4px}</style></head><body><h1>YOL &amp; BETON LAB — Kırım Dayanım Grafikleri</h1>${charts}</body></html>`);
+        w.document.close();
+      });
+      document.getElementById('print-field').addEventListener('click', () => printRecords('Günlük Saha ve Laboratuvar Raporları',fieldRecords,rs=>`<table><tr><th>Tarih</th><th>Hava</th><th>İmalat</th><th>Miktar</th><th>Slump</th><th>Nemler</th><th>Not</th></tr>${rs.map(r=>`<tr><td>${formatDateTR(r.date)}</td><td>${r.weather}</td><td>${r.pourElement}</td><td>${r.pourVolume}</td><td>${r.slumpVal} (${r.slumpClass})</td><td>${r.moistFine}/${r.moistMed}/${r.moistCoarse}</td><td>${r.notes||''}</td></tr>`).join('')}</table>`));
+
+      // =========================================================================
+      // 6. BAŞLANGIÇ DEĞERLERİ (INITIALIZATION)
+      // =========================================================================
+      const todayIso = getTodayISO();
+      document.getElementById('header-date').textContent = formatDateTR(todayIso);
+      elCastDate.value = todayIso;
+      elFieldDate.value = todayIso;
+
+      updateCrushingDates();
+      calculateStrength();
+      checkSlumpStatus();
+      renderCrushingList();
+      renderFieldList();
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker kaydı başarısız:', err));
+      });
+    }
+  </script>
+</body>
+</html>
