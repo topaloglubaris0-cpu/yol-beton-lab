@@ -1470,7 +1470,7 @@
         if(excel)excel.addEventListener('click',()=>{
           const rows=fallbackExportRows(),head=['Lab No','Döküm Tarihi','Döküm Yeri','Miktar m3','7 Gün Tarihi','7 Gün Durumu','7 Gün Ort MPa','28 Gün Tarihi','28 Gün Durumu','28 Gün Ort MPa'];
           const data=rows.map(r=>[r.labNumber,r.date,r.location,r.volume,fallbackDate(r.date,7),fallbackStatus(r,7),r.crushings?.[7]?.average??'',fallbackDate(r.date,28),fallbackStatus(r,28),r.crushings?.[28]?.average??'']);
-          const csv='\\uFEFF'+[head,...data].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
+          const csv='\uFEFF'+[head,...data].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
           const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='YOL-BETON-LAB-Raporu.csv';a.click();URL.revokeObjectURL(url);alert('Excel raporu indirildi. Dosyayı Excel ile açabilirsin.');
         });
         if(pdf)pdf.addEventListener('click',()=>{
