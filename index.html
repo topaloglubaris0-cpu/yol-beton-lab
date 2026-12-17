@@ -578,7 +578,35 @@
           <p id="as-editing" class="hidden text-xs text-amber-300">Düzenleme modu açık.</p>
           <div class="border-t border-asphalt-700 pt-3"><h3 class="text-xs font-extrabold text-white mb-2">Geçmiş Asfalt Kayıtları</h3><div id="as-list" class="space-y-2"></div></div>
         </div>
-      </section>
+      
+        <div class="bg-asphalt-800 rounded-2xl p-4 border border-safety-500/50 shadow-lg space-y-4">
+          <div><h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400"><i class="fa-solid fa-truck-pickup mr-2"></i>Araç Filosu</h2><p class="text-[11px] text-slate-400 mt-1">Araçları tanımla; kilometre, yakıt, bakım ve arıza geçmişini takip et.</p></div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs font-bold text-slate-300">Plaka<input id="fleet-plate" placeholder="35 ABC 123" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Araç tipi<input id="fleet-type" placeholder="Kamyon, iş makinesi..." class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Marka / Model<input id="fleet-model" placeholder="Marka model" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Şoför / Operatör<input id="fleet-driver" placeholder="Ad soyad" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Güncel kilometre<input id="fleet-km" type="number" min="0" step="1" placeholder="0" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Yakıt türü<input id="fleet-fuel" placeholder="Motorin, benzin..." class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+          </div>
+          <button id="fleet-save-vehicle" type="button" class="w-full h-12 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold">Aracı Kaydet</button>
+          <p id="fleet-editing" class="hidden text-xs text-amber-300">Araç düzenleme modu açık.</p>
+          <div class="border-t border-asphalt-700 pt-3"><h3 class="text-xs font-extrabold text-white mb-2">Kayıtlı Araçlar</h3><div id="fleet-vehicle-list" class="space-y-2"></div></div>
+          <div class="border-t border-asphalt-700 pt-3 space-y-3">
+            <h3 class="text-xs font-extrabold text-white">Araç İşlem / Geçmiş Kaydı</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-xs font-bold text-slate-300 col-span-2">Araç<select id="fleet-log-vehicle" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"><option value="">Önce araç ekle</option></select></label>
+              <label class="text-xs font-bold text-slate-300">Tarih<input id="fleet-log-date" type="date" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+              <label class="text-xs font-bold text-slate-300">İşlem türü<select id="fleet-log-kind" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"><option>Yakıt</option><option>Bakım</option><option>Arıza</option><option>Muayene</option><option>Sigorta</option><option>Diğer</option></select></label>
+              <label class="text-xs font-bold text-slate-300">Kilometre<input id="fleet-log-km" type="number" min="0" step="1" placeholder="Km" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+              <label class="text-xs font-bold text-slate-300">Tutar (₺)<input id="fleet-log-cost" type="number" min="0" step="0.01" placeholder="0" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+              <label class="text-xs font-bold text-slate-300 col-span-2">Açıklama<input id="fleet-log-note" placeholder="Yakıt litresi, bakım detayı, arıza..." class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            </div>
+            <button id="fleet-save-log" type="button" class="w-full h-11 rounded-xl bg-asphalt-700 text-safety-400 font-extrabold">İşlem Kaydını Ekle</button>
+            <div id="fleet-log-list" class="space-y-2"></div>
+          </div>
+        </div>
+</section>
     </main>
 
     <!-- Sabit Alt Navigasyon Çubuğu (Bottom Navigation Bar) -->
@@ -809,6 +837,46 @@
         }
       });
       ['transport','asphalt'].forEach(type => { clearLogisticsForm(type); renderLogistics(type); });
+
+
+      // ARAÇ FİLOSU: araçlar ve araç geçmişi Firebase ile ortak tutulur.
+      const fleetRead = key => { try { const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; } catch(_) { return []; } };
+      const fleetWrite = (key, rows) => localStorage.setItem(key, JSON.stringify(rows));
+      const fleetEsc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      let fleetEditingId = null;
+      function renderFleet() {
+        const vehicles=fleetRead('yb_fleet_vehicles'), logs=fleetRead('yb_fleet_logs');
+        const list=document.getElementById('fleet-vehicle-list'), select=document.getElementById('fleet-log-vehicle');
+        if(!list||!select)return;
+        list.innerHTML=vehicles.length?vehicles.map(v=>'<article class="rounded-xl bg-asphalt-900 border border-asphalt-700 p-3 space-y-2"><div class="flex justify-between gap-2"><div><b class="text-sm text-white">'+fleetEsc(v.plate)+'</b><p class="text-[11px] text-slate-400">'+fleetEsc(v.type)+' • '+fleetEsc(v.model||'')+'</p></div><span class="text-xs text-safety-400">'+Number(v.km||0).toLocaleString('tr-TR')+' km</span></div><p class="text-[11px] text-slate-300">Şoför: '+fleetEsc(v.driver||'-')+' • Yakıt: '+fleetEsc(v.fuel||'-')+'</p><div class="flex gap-2"><button type="button" data-fleet-edit="'+fleetEsc(v.id)+'" class="px-3 py-1.5 rounded-lg bg-asphalt-700 text-sky-300 text-xs font-bold">Düzenle</button>'+(window.ybCanDelete&&window.ybCanDelete()?'<button type="button" data-fleet-delete="'+fleetEsc(v.id)+'" class="px-3 py-1.5 rounded-lg bg-rose-900/60 text-rose-200 text-xs font-bold">Sil</button>':'')+'</div></article>').join(''):'<p class="text-xs text-slate-500">Henüz araç eklenmedi.</p>';
+        const selected=select.value;
+        select.innerHTML='<option value="">Araç seç</option>'+vehicles.map(v=>'<option value="'+fleetEsc(v.id)+'">'+fleetEsc(v.plate)+' • '+fleetEsc(v.type)+'</option>').join('');
+        if(vehicles.some(v=>v.id===selected))select.value=selected;
+        const recent=logs.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,30);
+        document.getElementById('fleet-log-list').innerHTML=recent.length?recent.map(l=>{const v=vehicles.find(x=>x.id===l.vehicleId);return '<article class="rounded-lg bg-asphalt-900 border border-asphalt-700 p-3"><div class="flex justify-between text-xs"><b>'+fleetEsc(v?v.plate:'Silinmiş araç')+' • '+fleetEsc(l.kind)+'</b><span class="text-slate-400">'+fleetEsc(l.date)+'</span></div><p class="text-[11px] text-slate-300 mt-1">'+fleetEsc(l.note||'')+' • '+(l.km?fleetEsc(l.km)+' km':'Km yok')+' • '+(l.cost?fleetEsc(l.cost)+' ₺':'Tutar yok')+'</p></article>';}).join(''):'<p class="text-xs text-slate-500">Henüz araç işlem kaydı yok.</p>';
+      }
+      function clearFleetForm(){['plate','type','model','driver','km','fuel'].forEach(k=>document.getElementById('fleet-'+k).value='');fleetEditingId=null;document.getElementById('fleet-editing').classList.add('hidden');document.getElementById('fleet-save-vehicle').textContent='Aracı Kaydet';}
+      document.getElementById('fleet-save-vehicle').addEventListener('click',()=>{
+        const v={plate:document.getElementById('fleet-plate').value.trim().toUpperCase(),type:document.getElementById('fleet-type').value.trim(),model:document.getElementById('fleet-model').value.trim(),driver:document.getElementById('fleet-driver').value.trim(),km:document.getElementById('fleet-km').value.trim(),fuel:document.getElementById('fleet-fuel').value.trim()};
+        if(!v.plate||!v.type){showToast('Plaka ve araç tipi zorunludur.','error');return;}
+        const rows=fleetRead('yb_fleet_vehicles'),id=fleetEditingId||('fleet_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)),at=rows.findIndex(x=>x.id===id),record={...v,id,updatedAt:new Date().toISOString()};
+        if(at>=0)rows[at]=record;else rows.unshift(record);
+        fleetWrite('yb_fleet_vehicles',rows);clearFleetForm();renderFleet();showToast('Araç kaydedildi.','success');
+      });
+      document.getElementById('fleet-save-log').addEventListener('click',()=>{
+        const vehicleId=document.getElementById('fleet-log-vehicle').value,date=document.getElementById('fleet-log-date').value,kind=document.getElementById('fleet-log-kind').value,km=document.getElementById('fleet-log-km').value,cost=document.getElementById('fleet-log-cost').value,note=document.getElementById('fleet-log-note').value.trim();
+        if(!vehicleId||!date){showToast('Araç ve tarih seçmelisin.','error');return;}
+        const logs=fleetRead('yb_fleet_logs');logs.unshift({id:'fleetlog_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),vehicleId,date,kind,km,cost,note,createdAt:new Date().toISOString()});fleetWrite('yb_fleet_logs',logs);
+        if(km){const vehicles=fleetRead('yb_fleet_vehicles'),v=vehicles.find(x=>x.id===vehicleId);if(v&&Number(km)>Number(v.km||0)){v.km=km;fleetWrite('yb_fleet_vehicles',vehicles);}}
+        document.getElementById('fleet-log-km').value='';document.getElementById('fleet-log-cost').value='';document.getElementById('fleet-log-note').value='';renderFleet();showToast('Araç işlem kaydı eklendi.','success');
+      });
+      document.getElementById('tab-logistics').addEventListener('click',event=>{
+        const edit=event.target.closest('[data-fleet-edit]'),del=event.target.closest('[data-fleet-delete]');
+        if(edit){const v=fleetRead('yb_fleet_vehicles').find(x=>x.id===edit.dataset.fleetEdit);if(!v)return;fleetEditingId=v.id;['plate','type','model','driver','km','fuel'].forEach(k=>document.getElementById('fleet-'+k).value=v[k]??'');document.getElementById('fleet-editing').classList.remove('hidden');document.getElementById('fleet-save-vehicle').textContent='Değişiklikleri Kaydet';document.getElementById('fleet-plate').scrollIntoView({behavior:'smooth',block:'center'});}
+        if(del){if(!window.ybCanDelete||!window.ybCanDelete())return;if(!confirm('Bu aracı ve yalnızca araç tanımını silmek istediğine emin misin? İşlem geçmişi korunur.'))return;fleetWrite('yb_fleet_vehicles',fleetRead('yb_fleet_vehicles').filter(v=>v.id!==del.dataset.fleetDelete));renderFleet();showToast('Araç silindi.','success');}
+      });
+      document.getElementById('fleet-log-date').value=getTodayISO();
+      renderFleet();
 
       // =========================================================================
       // 4. SEKME 1: BASINÇ DAYANIMI & KIRIM HESAPLAYICI MANTIĞI
