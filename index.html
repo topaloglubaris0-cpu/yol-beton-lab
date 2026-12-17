@@ -1161,7 +1161,7 @@
         downloadFile('YOL_BETON_Tam_Yedek.json',JSON.stringify(backup,null,2),'application/json;charset=utf-8');
         showToast('Tüm kayıtların yedeği indirildi.');
       });
-      document.getElementById('restore-data').addEventListener('click', () => document.getElementById('restore-file').click());
+      document.getElementById('restore-data').addEventListener('click', () => { if (!window.ybCanDelete?.()) { showToast('Yedek geri yükleme yalnızca yönetici tarafından yapılabilir.', 'error'); return; } document.getElementById('restore-file').click(); });
       document.getElementById('restore-file').addEventListener('change', async event => {
         const file = event.target.files[0]; if (!file) return;
         try {
