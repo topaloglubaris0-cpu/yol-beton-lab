@@ -564,9 +564,13 @@
 
   </div>
 
+  <!-- Firebase ortak kayıt sistemi -->
+  <script src="./firebase-bridge.js"></script>
+
   <!-- Uygulama Mantığı -->
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
+      await window.ybFirebaseReady;
       // =========================================================================
       // 1. SABİTLER VE STANDART VERİ TABLOLARI (TS EN 206 & TS EN 12390-3)
       // =========================================================================
