@@ -21,6 +21,7 @@
   const loginError = document.getElementById("yb-login-error");
   const loginButton = document.getElementById("yb-login-button");
   let auth, db, currentUser = null, syncing = false, readyResolve;
+  const previousRecords = {};
   const ready = new Promise(resolve => { readyResolve = resolve; });
   window.ybFirebaseReady = ready;
   window.ybCanDelete = () => !!currentUser && currentUser.uid === ADMIN_UID;
@@ -64,11 +65,10 @@
     let next;
     try { next = JSON.parse(value); } catch (_) { return; }
     if (!Array.isArray(next)) return;
-    const previous = this.__ybPrevious && this.__ybPrevious[key] ? this.__ybPrevious[key] : [];
+    const previous = previousRecords[key] || [];
     const prevMap = new Map(previous.map(r => [String(r.id), r]));
     const nextMap = new Map(next.filter(r => r && r.id != null).map(r => [String(r.id), r]));
-    this.__ybPrevious = this.__ybPrevious || {};
-    this.__ybPrevious[key] = next;
+    previousRecords[key] = next;
     (async () => {
       for (const [id, rec] of nextMap) {
         if (JSON.stringify(prevMap.get(id)) !== JSON.stringify(rec)) {
@@ -117,7 +117,21 @@
       currentUser = user;
       try {
         await syncInitialData();
-        Object.values(keys).forEach(key => { localStorage.__ybPrevious = localStorage.__ybPrevious || {}; localStorage.__ybPrevious[key] = parseLocal(key); });
+        Object.values(keys).forEach(key => { previousRecords[key] = parseLocal(key); });
+        db.collection("sharedRecords").onSnapshot(snapshot => {
+          const latest = { crushing: [], field: [], pours: [] };
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            if (latest[data.type] && data.record && data.record.id != null) latest[data.type].push(data.record);
+          });
+          syncing = true;
+          for (const [type, key] of Object.entries(keys)) {
+            localStorage.setItem(key, JSON.stringify(latest[type]));
+            previousRecords[key] = latest[type];
+          }
+          syncing = false;
+          if (window.__mainAppReady) window.dispatchEvent(new CustomEvent("yb:remote-updated"));
+        }, err => console.error("Canlı kayıt dinleme hatası:", err));
         const who = document.getElementById("yb-current-user");
         if (who) who.textContent = (user.uid === ADMIN_UID ? "YÖNETİCİ" : "ŞEF") + " • " + (user.email || "");
         showApp();
