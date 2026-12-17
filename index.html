@@ -118,6 +118,10 @@
         <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 space-y-3">
           <div class="flex items-center justify-between border-b border-asphalt-700 pb-3"><div><h2 class="text-sm font-extrabold text-safety-400 uppercase">Döküm + Kırım Takip Listesi</h2><p class="text-[11px] text-slate-400 mt-1">Her döküm ve ona ait 7 / 28 günlük kırım aynı laboratuvar numarasıyla saklanır.</p></div><span id="pour-count-all" class="text-xs bg-safety-500 text-asphalt-950 font-extrabold px-2 py-1 rounded-full">0</span></div>
           <input id="pour-search-new" type="search" placeholder="Lab no / döküm yeri ara..." class="w-full h-10 px-3 rounded-lg bg-asphalt-900 border border-asphalt-700 text-white text-xs"/>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="export-pours-excel" class="h-11 rounded-lg bg-emerald-700 text-white text-xs font-extrabold"><i class="fa-solid fa-file-excel mr-1"></i> Excel Raporu</button>
+            <button type="button" id="export-pours-pdf" class="h-11 rounded-lg bg-rose-700 text-white text-xs font-extrabold"><i class="fa-solid fa-file-pdf mr-1"></i> PDF / Grafik</button>
+          </div>
           <div id="pour-list-all" class="space-y-3"></div>
         </div>
       </section>
@@ -1254,7 +1258,12 @@
         const dates = pourDates(rec.date);
         const resultBox = age => {
           const x = rec.crushings?.[age];
-          return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+dateTR(age===7?dates.d7:dates.d28)+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>v.toFixed(2)).join(' / ')+' MPa • Ort. '+x.average.toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p></div>';
+          const dueDate = age===7 ? dates.d7 : dates.d28;
+          const today = new Date(); today.setHours(0,0,0,0);
+          const due = new Date(dueDate+'T00:00:00');
+          const state = x ? 'Kırım yapıldı' : (today.getTime()>due.getTime() ? 'Kırım tarihi geçti' : (today.getTime()===due.getTime() ? 'Kırım tarihi geldi' : 'Kırım tarihi bekleniyor'));
+          const stateClass = x ? 'text-emerald-300' : (state==='Kırım tarihi geçti' ? 'text-rose-300' : (state==='Kırım tarihi geldi' ? 'text-amber-300' : 'text-slate-400'));
+          return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+dateTR(dueDate)+'</p><p class="text-[10px] font-extrabold '+stateClass+' mt-1">'+state+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>v.toFixed(2)).join(' / ')+' MPa • Ort. '+x.average.toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p></div>';
         };
         const editor = activePourEditor===rec.id ? [7,28].map(age => {
           const x = rec.crushings?.[age];
@@ -1311,6 +1320,27 @@
       document.getElementById('save-pour-new').addEventListener('click', window.saveNewPour);
       document.getElementById('go-pour-records').addEventListener('click',()=>switchTab('records'));
       document.getElementById('pour-search-new').addEventListener('input',renderPourRecords);
+      const exportRows = () => pourRecords.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+      const exportCell = value => '"'+String(value ?? '').replace(/"/g,'""')+'"';
+      window.exportPourExcel = () => {
+        const rows=exportRows(), head=['Lab No','Döküm Tarihi','Döküm Yeri','Miktar (m3)','7 Gün Kırım Tarihi','7 Gün Durumu','7 Gün Ortalama (MPa)','28 Gün Kırım Tarihi','28 Gün Durumu','28 Gün Ortalama (MPa)'];
+        const today=new Date(); today.setHours(0,0,0,0);
+        const data=rows.map(r=>{const d=pourDates(r.date),status=(age,date)=>{if(r.crushings?.[age])return 'Kırım yapıldı';const due=new Date(date+'T00:00:00');return today>due?'Kırım tarihi geçti':(today.getTime()===due.getTime()?'Kırım tarihi geldi':'Kırım tarihi bekleniyor');};return [r.labNumber,r.date,r.location,r.volume,d.d7,status(7,d.d7),r.crushings?.[7]?.average??'',d.d28,status(28,d.d28),r.crushings?.[28]?.average??''];});
+        const csv='\\uFEFF'+[head,...data].map(row=>row.map(exportCell).join(';')).join('\\r\\n');
+        const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+        link.href=url;link.download='YOL-BETON-LAB-Kirim-Raporu.csv';link.click();URL.revokeObjectURL(url);showToast('Excel ile açılabilen rapor indirildi.');
+      };
+      window.exportPourPdf = () => {
+        const rows=exportRows(),avgs=rows.map(r=>[r.crushings?.[7]?.average??null,r.crushings?.[28]?.average??null]),max=Math.max(40,...avgs.flat().filter(v=>v!==null)),w=760,h=260,pad=42,plotH=170;
+        const bars=avgs.map((pair,i)=>pair.map((v,j)=>{if(v===null)return '';const x=pad+i*Math.max(48,650/Math.max(1,rows.length))+j*15,bh=v/max*plotH;return '<rect x="'+x+'" y="'+(h-pad-bh)+'" width="12" height="'+bh+'" rx="3" fill="'+(j?'#2563eb':'#d97706')+'"/><text x="'+(x+6)+'" y="'+(h-pad-bh-5)+'" font-size="9" text-anchor="middle">'+v.toFixed(1)+'</text>';}).join('')).join('');
+        const table=rows.map(r=>'<tr><td>'+escPour(r.labNumber)+'</td><td>'+dateTR(r.date)+'</td><td>'+escPour(r.location)+'</td><td>'+escPour(r.volume)+'</td><td>'+(r.crushings?.[7]?.average?.toFixed(2)??'-')+'</td><td>'+(r.crushings?.[28]?.average?.toFixed(2)??'-')+'</td></tr>').join('');
+        const win=window.open('','_blank');if(!win){showToast('PDF için açılır pencereye izin ver.','error');return;}
+        win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>YOL & BETON LAB Raporu</title><style>body{font:12px Arial;color:#172033;padding:24px}h1{color:#b7791f}table{border-collapse:collapse;width:100%;margin-top:22px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#e2e8f0}.chart{width:100%;height:auto}</style></head><body><h1>YOL & BETON LAB</h1><h2>Döküm ve Kırım Sonuç Raporu</h2><p>Rapor tarihi: '+new Date().toLocaleDateString('tr-TR')+' • Toplam kayıt: '+rows.length+'</p><h3>Dayanım Grafiği (MPa)</h3><svg class="chart" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg"><line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="#64748b"/>'+bars+'</svg><p>Turuncu: 7 günlük • Mavi: 28 günlük</p><table><thead><tr><th>Lab No</th><th>Döküm Tarihi</th><th>Döküm Yeri</th><th>Miktar m³</th><th>7 Gün Ort. MPa</th><th>28 Gün Ort. MPa</th></tr></thead><tbody>'+table+'</tbody></table><p>PDF oluşturmak için yazdır penceresinde “PDF olarak kaydet” seçeneğini kullan.</p></body></html>');
+        win.document.close();win.focus();showToast('Rapor açıldı. Yazdır menüsünden PDF olarak kaydedebilirsin.');
+      };
+      document.getElementById('export-pours-excel').addEventListener('click',window.exportPourExcel);
+      document.getElementById('export-pours-pdf').addEventListener('click',window.exportPourPdf);
+
       // Eski kırım kayıtları varsa, silmeden yeni birleşik listeye aktar.
       if(!localStorage.getItem('yb_pour_records') && crushingRecords.length){
         const grouped=new Map();
