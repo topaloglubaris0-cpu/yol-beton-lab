@@ -245,6 +245,13 @@
           </button>
         </div>
 
+
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SEKME 2: KAYITLI NUMUNE KIRIMLARI                                  -->
+      <!-- ===================================================================== -->
+      <section id="tab-records" class="hidden space-y-5">
         <!-- Kart 3: Kayıtlı Numune Kırım Listesi -->
         <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-3">
           <div class="flex items-center justify-between border-b border-asphalt-700 pb-2.5">
@@ -490,6 +497,11 @@
         <span class="text-xs tracking-tight">Basınç & Kırım</span>
       </button>
 
+      <button type="button" id="nav-records" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold">
+        <i class="fa-solid fa-list-check text-lg"></i>
+        <span class="text-xs tracking-tight">Kırım Kayıtları</span>
+      </button>
+
       <button type="button" id="nav-field" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold">
         <i class="fa-solid fa-helmet-safety text-lg"></i>
         <span class="text-xs tracking-tight">Saha & Lab Kaydı</span>
@@ -608,27 +620,26 @@
       // =========================================================================
       const navCrushing = document.getElementById('nav-crushing');
       const navField = document.getElementById('nav-field');
+      const navRecords = document.getElementById('nav-records');
       const tabCrushing = document.getElementById('tab-crushing');
+      const tabRecords = document.getElementById('tab-records');
       const tabField = document.getElementById('tab-field');
 
       const switchTab = (tabName) => {
-        if (tabName === 'crushing') {
-          tabCrushing.classList.remove('hidden');
-          tabField.classList.add('hidden');
-
-          navCrushing.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
-          navField.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
-        } else {
-          tabField.classList.remove('hidden');
-          tabCrushing.classList.add('hidden');
-
-          navField.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
-          navCrushing.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
-        }
+        tabCrushing.classList.toggle('hidden', tabName !== 'crushing');
+        tabRecords.classList.toggle('hidden', tabName !== 'records');
+        tabField.classList.toggle('hidden', tabName !== 'field');
+        const activeClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
+        const inactiveClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
+        navCrushing.className = tabName === 'crushing' ? activeClass : inactiveClass;
+        navRecords.className = tabName === 'records' ? activeClass : inactiveClass;
+        navField.className = tabName === 'field' ? activeClass : inactiveClass;
+        if (tabName === 'records') renderCrushingList();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
 
       navCrushing.addEventListener('click', () => switchTab('crushing'));
+      navRecords.addEventListener('click', () => switchTab('records'));
       navField.addEventListener('click', () => switchTab('field'));
 
       // =========================================================================
@@ -858,7 +869,8 @@
         localStorage.setItem('yb_crushing_records', JSON.stringify(crushingRecords));
         renderCrushingList();
         renderCrushingReminders();
-        showToast('Kırım sonucu listeye kaydedildi!');
+        showToast('Kırım sonucu kaydedildi. Kayıt listesi açılıyor!');
+        switchTab('records');
       });
 
       // Tekil ve Toplu Kırım Raporu Kopyalama
