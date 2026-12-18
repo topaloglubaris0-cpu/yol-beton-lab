@@ -1535,7 +1535,7 @@ serviceWorkerParam: { scope: "/yol-beton-lab/" }
         crushingRecords.forEach(r => rows.push([r.labNumber,r.concreteClass,r.specimenShort,formatDateTR(r.castDate),r.age,r.label,...(r.specimenLoads||[r.loadKn]),...(r.specimenMpas||[r.mpa]),r.mpa,r.targetMpa,r.isPassed?'UYGUN':'DÜŞÜK']));
         downloadFile('Beton_Kirim_Raporlari.csv','\\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\\n'),'text/csv;charset=utf-8');
       });
-      document.getElementById('export-field-csv').addEventListener('click', () => {
+     document.getElementById('export-field-csv')?.addEventListener('click', () => {
         const rows = [['Tarih','Hava','Ortam °C','Beton °C','İmalat','Miktar m3','Slump cm','Slump Sınıfı','Kum Nem %','Orta Agrega Nem %','Kaba Agrega Nem %','Not']];
         fieldRecords.forEach(r => rows.push([formatDateTR(r.date),r.weather,r.ambientTemp,r.concreteTemp,r.pourElement,r.pourVolume,r.slumpVal,r.slumpClass,r.moistFine,r.moistMed,r.moistCoarse,r.notes]));
         downloadFile('Gunluk_Saha_Lab_Raporlari.csv','\\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\\n'),'text/csv;charset=utf-8');
