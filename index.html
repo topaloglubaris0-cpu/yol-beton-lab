@@ -1520,7 +1520,7 @@ serviceWorkerParam: { scope: "/yol-beton-lab/" }
         event.target.value = '';
       });
       document.getElementById('crushing-search').addEventListener('input', renderCrushingList);
-      document.getElementById('field-search').addEventListener('input', renderFieldList);
+     document.getElementById('field-search')?.addEventListener('input', renderFieldList);
 
       const downloadFile = (name, content, type) => {
         const blob = new Blob([content], {type});
