@@ -1595,12 +1595,38 @@ serviceWorkerParam: { scope: "/yol-beton-lab/" }
         });
         if (due.length) localStorage.setItem(key, JSON.stringify(sent));
       };
-      document.getElementById('enable-notifications').addEventListener('click', async () => {
-        if (!('Notification' in window)) { showToast('Bu tarayıcı bildirimleri desteklemiyor.', 'error'); return; }
-        const permission = await Notification.requestPermission();
-        if (permission === 'granted') { showToast('Bildirim izni açıldı!'); document.getElementById('enable-notifications').textContent = 'Bildirimler Açık'; checkCrushingNotifications(); }
-        else showToast('Bildirim izni verilmedi. Tarayıcı ayarlarından açabilirsin.', 'error');
-      });
+     document.getElementById('enable-notifications').addEventListener('click', async () => {
+  try {
+    if (!('Notification' in window)) {
+      showToast('Bu tarayıcı bildirimleri desteklemiyor.', 'error');
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== 'granted') {
+      showToast('Bildirim izni verilmedi.', 'error');
+      return;
+    }
+
+    const oneSignal = window.OneSignalInstance;
+
+    if (!oneSignal) {
+      showToast('OneSignal henüz hazır değil. Sayfayı yenile.', 'error');
+      return;
+    }
+
+    await oneSignal.User.PushSubscription.optIn();
+
+    showToast('OneSignal bildirim aboneliği başlatıldı!');
+    document.getElementById('enable-notifications').textContent = 'Bildirimler Açık';
+    checkCrushingNotifications();
+
+  } catch (error) {
+    console.error('OneSignal abonelik hatası:', error);
+    showToast('Abonelik başlatılamadı. Konsolu kontrol et.', 'error');
+  }
+});
 
 
       // =========================================================================
