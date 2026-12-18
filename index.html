@@ -1548,7 +1548,7 @@ serviceWorkerParam: { scope: "/yol-beton-lab/" }
         w.document.close(); w.focus(); w.print();
       };
       document.getElementById('print-crushing').addEventListener('click', () => printRecords('Beton Kırım Raporları',crushingRecords,rs=>`<table><tr><th>Lab No</th><th>Tarih</th><th>Sınıf</th><th>Etiket</th><th>Yükler (kN)</th><th>Numune MPa</th><th>Ortalama</th><th>Yaş</th></tr>${rs.map(r=>`<tr><td>${r.labNumber||'-'}</td><td>${formatDateTR(r.castDate)}</td><td>${r.concreteClass}</td><td>${r.label}</td><td>${(r.specimenLoads||[r.loadKn]).join(' / ')}</td><td>${(r.specimenMpas||[r.mpa]).join(' / ')}</td><td>${r.mpa}</td><td>${r.age}</td></tr>`).join('')}</table>`));
-     document.getElementById('print-field')?.addEventListener('click',
+     document.getElementById('print-field')?.addEventListener('click', () => printRecords('Günlük Saha / Lab Raporları', fieldRecords, rs => `<table><tr><th>Tarih</th><th>Hava</th><th>İmalat</th><th>Miktar</th><th>Not</th></tr>${rs.map(r => `<tr><td>${formatDateTR(r.date)}</td><td>${r.weather || '-'}</td><td>${r.pourElement || '-'}</td><td>${r.pourVolume || '-'}</td><td>${r.notes || '-'}</td></tr>`).join('')}</table>`));
 
       // =========================================================================
       // 7 ve 28 günlük kırım hatırlatmaları
