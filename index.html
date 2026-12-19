@@ -1438,9 +1438,7 @@
               <button type="button" onclick="copySingleCrushing('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-asphalt-800 hover:bg-asphalt-700 text-slate-300 flex items-center gap-1.5">
                 <i class="fa-regular fa-copy text-safety-400"></i> Kopyala
               </button>
-              <button type="button" onclick="deleteCrushing('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1">
-                <i class="fa-solid fa-trash-can"></i> Sil
-              </button>
+              ${window.ybCanDelete && window.ybCanDelete() ? `<button type="button" onclick="deleteCrushing('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1"><i class="fa-solid fa-trash-can"></i> Sil</button>` : ''}
             </div>
           </div>
         `).join('');
@@ -1650,9 +1648,7 @@
                 <button type="button" onclick="copySingleField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-asphalt-800 hover:bg-asphalt-700 text-slate-200 flex items-center gap-1.5">
                   <i class="fa-brands fa-whatsapp text-emerald-400"></i> Raporu Kopyala
                 </button>
-                <button type="button" onclick="deleteField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1">
-                  <i class="fa-solid fa-trash-can"></i> Sil
-                </button>
+                ${window.ybCanDelete && window.ybCanDelete() ? `<button type="button" onclick="deleteField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1"><i class="fa-solid fa-trash-can"></i> Sil</button>` : ''}
               </div>
             </div>
           `;
