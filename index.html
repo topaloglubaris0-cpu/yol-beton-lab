@@ -131,6 +131,75 @@
     @media(max-width:899px){#yb-app-shell{box-shadow:0 0 50px rgba(0,0,0,.35)}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
+
+  <!-- YOL & BETON LAB: açık ve renkli arayüz teması (iş mantığına dokunmaz) -->
+  <style id="yb-colorful-light-theme">
+    :root{color-scheme:light;--yb-orange:#f97316;--yb-blue:#2563eb;--yb-green:#16a34a;--yb-ink:#172554;--yb-muted:#64748b}
+    html,body{background:#f1f5f9!important;color:#1e293b!important}
+    body{background:radial-gradient(ellipse at 8% 0%,rgba(249,115,22,.10),transparent 32%),radial-gradient(ellipse at 95% 8%,rgba(37,99,235,.09),transparent 30%),#f1f5f9!important}
+    #yb-app-shell{background:#f8fafc!important;color:#1e293b!important;border:1px solid #e2e8f0}
+    #yb-app-shell>header{background:linear-gradient(110deg,#ffffff 0%,#eff6ff 58%,#fff7ed 100%)!important;border-bottom:3px solid #f97316!important;box-shadow:0 8px 24px rgba(15,23,42,.07)}
+    #yb-app-shell>header h1{color:#172554!important}
+    #yb-app-shell>header p,#yb-current-user{color:#64748b!important}
+    #yb-app-shell main{background:#f8fafc!important}
+    #yb-app-shell nav{background:rgba(255,255,255,.97)!important;border:1px solid #dbeafe!important;box-shadow:0 12px 34px rgba(15,23,42,.13)!important;backdrop-filter:blur(16px)}
+    #yb-app-shell nav button{color:#475569!important}
+    #yb-app-shell nav button.text-safety-400,#yb-app-shell nav button.text-amber-400{color:#ea580c!important}
+    #yb-app-shell nav button i{filter:saturate(1.2)}
+    .bg-asphalt-950{background-color:#f1f5f9!important}
+    .bg-asphalt-900{background-color:#ffffff!important}
+    .bg-asphalt-800{background-color:#ffffff!important}
+    .bg-asphalt-700{background-color:#e2e8f0!important}
+    .border-asphalt-800,.border-asphalt-700,.border-asphalt-600{border-color:#dbe3ee!important}
+    .text-white{color:#172554!important}
+    .text-slate-100,.text-slate-200{color:#1e293b!important}
+    .text-slate-300{color:#334155!important}
+    .text-slate-400{color:#64748b!important}
+    .text-slate-500{color:#64748b!important}
+    .text-slate-600{color:#475569!important}
+    .text-safety-400,.text-safety-500{color:#ea580c!important}
+    .bg-safety-500{background-color:#f97316!important;color:#fff!important}
+    .border-safety-500{border-color:#fb923c!important}
+    .bg-gradient-to-br.from-asphalt-800{background:linear-gradient(135deg,#dbeafe 0%,#ffedd5 55%,#dcfce7 100%)!important}
+    #tab-dashboard>div:first-child{background:linear-gradient(125deg,#dbeafe 0%,#ffedd5 58%,#fef3c7 100%)!important;border:1px solid #fdba74!important;box-shadow:0 14px 34px rgba(30,64,175,.09)!important}
+    #tab-dashboard>div:first-child h2{color:#172554!important}
+    #tab-dashboard>div:first-child p{color:#475569!important}
+    #tab-dashboard>div:first-child .bg-asphalt-950{background:rgba(255,255,255,.82)!important;border-color:#ffffff!important}
+    #tab-dashboard article,#tab-dashboard .rounded-2xl,#tab-dashboard .rounded-xl{border-color:#dbeafe!important;box-shadow:0 5px 18px rgba(15,23,42,.055)!important}
+    #tab-dashboard article:nth-child(1){border-top:3px solid #f97316!important}
+    #tab-dashboard article:nth-child(2){border-top:3px solid #eab308!important}
+    #tab-dashboard article:nth-child(3){border-top:3px solid #0ea5e9!important}
+    #tab-dashboard article:nth-child(4){border-top:3px solid #8b5cf6!important}
+    #tab-dashboard article:nth-child(5){border-top:3px solid #16a34a!important}
+    #tab-dashboard article:nth-child(6){border-top:3px solid #06b6d4!important}
+    #yb-app-shell .bg-asphalt-950.rounded-xl,#yb-app-shell .bg-asphalt-950.rounded-2xl{background:#f8fafc!important;border-color:#e2e8f0!important}
+    #yb-app-shell input,#yb-app-shell select,#yb-app-shell textarea{background:#fff!important;color:#1e293b!important;border-color:#cbd5e1!important}
+    #yb-app-shell input::placeholder,#yb-app-shell textarea::placeholder{color:#94a3b8!important}
+    #yb-app-shell label{color:#334155!important}
+    #yb-app-shell button.bg-asphalt-700,#yb-app-shell button.bg-asphalt-800{background:#eaf1fb!important;color:#1e3a8a!important;border:1px solid #cbdcf5}
+    #yb-app-shell button.bg-safety-500{background:linear-gradient(135deg,#fb923c,#f97316)!important;color:#fff!important;box-shadow:0 5px 14px rgba(249,115,22,.22)}
+    #yb-auth-gate{background:linear-gradient(135deg,#dbeafe 0%,#f8fafc 48%,#ffedd5 100%)!important}
+    #yb-auth-gate form{background:rgba(255,255,255,.97)!important;border:1px solid #dbeafe!important;box-shadow:0 24px 70px rgba(30,64,175,.13)!important}
+    #yb-auth-gate h1{color:#172554!important}
+    #yb-auth-gate p,#yb-auth-gate label{color:#475569!important}
+    #yb-auth-gate input{background:#f8fafc!important;color:#1e293b!important;border-color:#cbd5e1!important}
+    #yb-auth-gate #yb-show-register{color:#ea580c!important;border-color:#fdba74!important;background:#fff7ed!important}
+    #yb-app-shell article{background-color:#fff!important}
+    #yb-app-shell .bg-rose-950,#yb-app-shell .bg-red-950{background:#fff1f2!important;color:#be123c!important}
+    #yb-app-shell .bg-emerald-500\/10{background:#dcfce7!important}
+    #yb-app-shell .text-emerald-300,#yb-app-shell .text-emerald-400{color:#15803d!important}
+    #yb-app-shell .text-rose-300,#yb-app-shell .text-red-300{color:#be123c!important}
+    #yb-app-shell .text-sky-400{color:#0284c7!important}
+    #yb-app-shell .text-violet-400{color:#7c3aed!important}
+    #yb-app-shell .text-amber-400{color:#ca8a04!important}
+    #yb-app-shell .text-orange-400{color:#ea580c!important}
+    #yb-app-shell .text-emerald-400{color:#16a34a!important}
+    #yb-app-shell .shadow-2xl{box-shadow:0 12px 32px rgba(15,23,42,.08)!important}
+    #yb-app-shell .rounded-xl,#yb-app-shell .rounded-2xl{border-radius:16px}
+    @media(min-width:900px){#yb-app-shell{background:#f8fafc!important;border-color:#dbeafe!important;box-shadow:0 24px 70px rgba(15,23,42,.12)!important}#yb-app-shell nav{border-radius:20px!important}}
+    @media(prefers-reduced-motion:no-preference){#yb-app-shell article{transition:transform .2s ease,box-shadow .2s ease}#yb-app-shell article:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(15,23,42,.09)!important}}
+  </style>
+
 </head>
 <body class="bg-asphalt-950 text-slate-100 font-sans antialiased selection:bg-safety-500 selection:text-asphalt-950 min-h-screen flex flex-col">
 
