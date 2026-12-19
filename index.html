@@ -1339,6 +1339,7 @@
       };
 
       // Kesit Alanı ve MPa Hesaplama
+      const readCrushingLoads = () => [1,2,3].map(n => { const el=document.getElementById('load-'+n); const raw=String(el?.value ?? '').trim().replace(',', '.'); return raw === '' ? NaN : Number(raw); });
       const calculateStrength = () => {
         const cClass = elConcreteClass.value;
         const specKey = elSpecimenSize.value;
@@ -1359,7 +1360,7 @@
           ? `${targetStrength.toFixed(1)} MPa (%70 Ref.)`
           : `${targetStrength.toFixed(1)} MPa (fck)`;
 
-        const loads = elLoads.map(el => parseFloat(el.value));
+        const loads = readCrushingLoads();
         const complete = loads.every(v => Number.isFinite(v) && v > 0);
         if (!complete) {
           elMpaEach.forEach(el => el.textContent = '-- MPa');
@@ -1509,10 +1510,16 @@
 
       // Kaydet Butonu
       document.getElementById('save-crushing-btn').addEventListener('click', () => {
+        const enteredLoads = readCrushingLoads();
+        const missingIndex = enteredLoads.findIndex(v => !Number.isFinite(v) || v <= 0);
+        if (missingIndex !== -1) {
+          showToast((missingIndex+1)+'. numunenin kN değerini kontrol et. Üç değerin de sıfırdan büyük olması gerekiyor.', 'error');
+          document.getElementById('load-'+(missingIndex+1))?.focus();
+          return;
+        }
         const result = calculateStrength();
         if (!result) {
-          showToast('Lab numarası için üç numunenin kN değerini de girin!', 'error');
-          elLoads.find(el => !el.value || Number(el.value) <= 0)?.focus();
+          showToast('Kırım hesabı oluşturulamadı. Beton sınıfı ve numune tipini kontrol et.', 'error');
           return;
         }
 
