@@ -25,8 +25,8 @@
   let pendingRegistration=false,finishRegistration=null,resolveReady;
   const previous={};
   window.ybFirebaseReady=new Promise(resolve=>resolveReady=resolve);
-  window.ybCanDelete=()=>userProfile?.role==="owner";
-  window.ybCurrentRole=()=>userProfile?.role==="owner"?"Firma Yöneticisi":"Personel";
+  window.ybCanDelete=()=>!!currentUser&&!!companyId&&!!userProfile?.companyId;
+  window.ybCurrentRole=()=>"Firma Hesabı";
   const msg=(el,s)=>{if(el)el.textContent=s||"";};
   const showGate=()=>{gate?.classList.remove("hidden");shell?.classList.add("hidden");};
   const showApp=()=>{gate?.classList.add("hidden");shell?.classList.remove("hidden");};
@@ -107,7 +107,7 @@
       if(window.__mainAppReady)window.dispatchEvent(new CustomEvent("yb:remote-updated"));
     },e=>console.error("Firma kayıtları dinlenemedi:",e));
     const who=document.getElementById("yb-current-user");
-    if(who)who.textContent=companyName+" • "+(userProfile.role==="owner"?"FİRMA YÖNETİCİSİ":"PERSONEL")+" • "+(user.email||"");
+    if(who)who.textContent=companyName+" • "+"FİRMA HESABI"+" • "+(user.email||"");
     showApp();resolveReady(true);
   }
   login?.addEventListener("submit",async e=>{
