@@ -202,7 +202,7 @@
           <div class="mt-3 grid grid-cols-2 gap-2 text-[10px]">
             <div class="rounded-lg bg-asphalt-950/70 p-2.5"><i class="fa-solid fa-wallet mr-1 text-slate-500"></i> Finans & hakediş</div>
             <button type="button" data-dash-go="stock" class="rounded-lg bg-asphalt-950/70 p-2.5 text-left"><i class="fa-solid fa-boxes-stacked mr-1 text-safety-400"></i> Depo & stok <span class="text-slate-500">Aç</span></button>
-            <div class="rounded-lg bg-asphalt-950/70 p-2.5"><i class="fa-solid fa-users mr-1 text-slate-500"></i> Personel yönetimi</div>
+            <button type="button" data-dash-go="personnel" class="rounded-lg bg-asphalt-950/70 p-2.5 text-left"><i class="fa-solid fa-users mr-1 text-safety-400"></i> Personel & puantaj</button>
             <div class="rounded-lg bg-asphalt-950/70 p-2.5"><i class="fa-solid fa-screwdriver-wrench mr-1 text-slate-500"></i> Bakım & arıza</div>
           </div>
           <p class="mt-2 text-[9px] leading-relaxed text-slate-500">Bu alanlar planlanan modüllerdir; henüz kayıt veya tutar göstermez.</p>
@@ -2055,7 +2055,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const stockTab=document.getElementById('tab-stock'),stockNav=document.getElementById('nav-stock');
   const openStock=()=>{document.querySelectorAll('#yb-app-shell main > section').forEach(x=>x.classList.add('hidden'));stockTab.classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(x=>x.className='nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold');stockNav.className='nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';render();window.scrollTo({top:0,behavior:'smooth'})};
   stockNav.addEventListener('click',openStock);
-  ['nav-dashboard','nav-crushing','nav-records','nav-field','nav-finance','nav-logistics'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',()=>{stockTab.classList.add('hidden');stockNav.className='nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold'})});
+  ['nav-dashboard','nav-crushing','nav-records','nav-field','nav-finance','nav-logistics','nav-personnel'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',()=>{stockTab.classList.add('hidden');stockNav.className='nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold'})});
   document.querySelectorAll('[data-dash-go]:not([data-dash-go="stock"])').forEach(el=>el.addEventListener('click',()=>stockTab.classList.add('hidden')));
 
   document.querySelectorAll('[data-dash-go="stock"]').forEach(x=>x.addEventListener('click',openStock));
