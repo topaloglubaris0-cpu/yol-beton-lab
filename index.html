@@ -1926,6 +1926,14 @@
       };
       const dateTR = iso => iso ? formatDateTR(iso) : '-';
       const mpaForLoad = load => Number(((Number(load)*1000)/22500).toFixed(2));
+      const pourAgeGraph = (age, loads) => {
+        if(!loads || loads.length!==3) return '';
+        const vals=loads.map(v=>Math.max(0,Number(v)||0)), max=Math.max(1,...vals)*1.15;
+        const colors=['#38bdf8','#fb923c','#34d399'];
+        let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150" class="w-full" role="img" aria-label="'+age+' günlük üç numune kırılma grafiği"><rect width="320" height="150" rx="10" fill="#0b1220"/><text x="12" y="16" fill="#e2e8f0" font-size="11" font-weight="bold" font-family="Arial">'+age+' GÜNLÜK KIRIM GRAFİĞİ</text><path d="M28 27V119H306" fill="none" stroke="#64748b"/><path d="M28 58H306M28 88H306" stroke="#334155" stroke-dasharray="3 4"/>';
+        vals.forEach((v,i)=>{const px=105+i*88, py=112-(v/max)*76;const d='M 30 112 L '+(px-17)+' '+(py+9).toFixed(1)+' Q '+(px-5)+' '+py.toFixed(1)+' '+px+' '+py.toFixed(1)+' Q '+(px+15)+' '+py.toFixed(1)+' '+(px+24)+' '+(py+22).toFixed(1)+' L 292 '+Math.min(116,py+38).toFixed(1);svg+='<path d="'+d+'" fill="none" stroke="'+colors[i]+'" stroke-width="2.8" stroke-linecap="round"/><circle cx="'+px+'" cy="'+py.toFixed(1)+'" r="3.5" fill="'+colors[i]+'"/><text x="'+(px-20)+'" y="137" fill="'+colors[i]+'" font-size="9" font-family="Arial">'+(i+1)+'. Numune</text><text x="'+(px-15)+'" y="'+Math.max(28,py-7).toFixed(1)+'" fill="'+colors[i]+'" font-size="9" font-family="Arial">'+v+' kN</text>';});
+        return svg+'</svg>';
+      };
       const statusFor = result => result ? result.average.toFixed(2)+' MPa' : 'Kırım bekliyor';
       const pourCard = rec => {
         const dates = pourDates(rec.date);
@@ -1936,7 +1944,7 @@
           const due = new Date(dueDate+'T00:00:00');
           const state = x ? 'Kırım yapıldı' : (today.getTime()>due.getTime() ? 'Kırım tarihi geçti' : (today.getTime()===due.getTime() ? 'Kırım tarihi geldi' : 'Kırım tarihi bekleniyor'));
           const stateClass = x ? 'text-emerald-300' : (state==='Kırım tarihi geçti' ? 'text-rose-300' : (state==='Kırım tarihi geldi' ? 'text-amber-300' : 'text-slate-400'));
-          return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+dateTR(dueDate)+'</p><p class="text-[10px] font-extrabold '+stateClass+' mt-1">'+state+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>v.toFixed(2)).join(' / ')+' MPa • Ort. '+x.average.toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p></div>';
+          return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+dateTR(dueDate)+'</p><p class="text-[10px] font-extrabold '+stateClass+' mt-1">'+state+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>v.toFixed(2)).join(' / ')+' MPa • Ort. '+x.average.toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p>'+(x?'<div class="mt-2 rounded-lg border border-asphalt-700 overflow-hidden">'+pourAgeGraph(age,x.loads)+'</div>':'')+'</div>';
         };
         const editor = activePourEditor===rec.id ? [7,28].map(age => {
           const x = rec.crushings?.[age];
@@ -2179,6 +2187,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       };
       const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const dateTR = value => value ? value.split('-').reverse().join('.') : '-';
+      const fallbackAgeGraph = (age,loads) => {
+        if(!loads || loads.length!==3) return '';
+        const vals=loads.map(v=>Math.max(0,Number(v)||0)),max=Math.max(1,...vals)*1.15,colors=['#38bdf8','#fb923c','#34d399'];
+        let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150" class="w-full" role="img" aria-label="'+age+' günlük kırım grafiği"><rect width="320" height="150" rx="10" fill="#0b1220"/><text x="12" y="16" fill="#e2e8f0" font-size="11" font-weight="bold" font-family="Arial">'+age+' GÜNLÜK KIRIM GRAFİĞİ</text><path d="M28 27V119H306" fill="none" stroke="#64748b"/><path d="M28 58H306M28 88H306" stroke="#334155" stroke-dasharray="3 4"/>';
+        vals.forEach((v,i)=>{const px=105+i*88,py=112-(v/max)*76,d='M 30 112 L '+(px-17)+' '+(py+9).toFixed(1)+' Q '+(px-5)+' '+py.toFixed(1)+' '+px+' '+py.toFixed(1)+' Q '+(px+15)+' '+py.toFixed(1)+' '+(px+24)+' '+(py+22).toFixed(1)+' L 292 '+Math.min(116,py+38).toFixed(1);svg+='<path d="'+d+'" fill="none" stroke="'+colors[i]+'" stroke-width="2.8" stroke-linecap="round"/><circle cx="'+px+'" cy="'+py.toFixed(1)+'" r="3.5" fill="'+colors[i]+'"/><text x="'+(px-20)+'" y="137" fill="'+colors[i]+'" font-size="9" font-family="Arial">'+(i+1)+'. Numune</text><text x="'+(px-15)+'" y="'+Math.max(28,py-7).toFixed(1)+'" fill="'+colors[i]+'" font-size="9" font-family="Arial">'+v+' kN</text>';});
+        return svg+'</svg>';
+      };
       let fallbackActiveId = null;
       const fallbackDates = date => {
         const d = new Date(date + 'T12:00:00');
@@ -2196,7 +2211,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const due=dueDate?new Date(dueDate+'T00:00:00'):today;
             const state=x?'Kırım yapıldı':(today>due?'Kırım tarihi geçti':(today.getTime()===due.getTime()?'Kırım tarihi geldi':'Kırım tarihi bekleniyor'));
             const cls=x?'text-emerald-300':(state==='Kırım tarihi geçti'?'text-rose-300':(state==='Kırım tarihi geldi'?'text-amber-300':'text-slate-400'));
-            return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+(dueDate?dateTR(dueDate):'-')+'</p><p class="text-[10px] font-extrabold '+cls+' mt-1">'+state+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>Number(v).toFixed(2)).join(' / ')+' MPa • Ort. '+Number(x.average).toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p></div>';
+            return '<div class="rounded-lg bg-asphalt-950 p-2"><p class="text-[10px] font-bold text-slate-400">'+age+' GÜNLÜK • '+(dueDate?dateTR(dueDate):'-')+'</p><p class="text-[10px] font-extrabold '+cls+' mt-1">'+state+'</p><p class="text-xs font-extrabold '+(x?'text-emerald-300':'text-amber-300')+' mt-1">'+(x?x.loads.join(' / ')+' kN':'Kırım bekliyor')+'</p><p class="text-[11px] text-slate-300">'+(x?x.mpas.map(v=>Number(v).toFixed(2)).join(' / ')+' MPa • Ort. '+Number(x.average).toFixed(2)+' MPa':'Sonuç henüz girilmedi')+'</p>'+(x?'<div class="mt-2 rounded-lg border border-asphalt-700 overflow-hidden">'+fallbackAgeGraph(age,x.loads)+'</div>':'')+'</div>';
           };
           const editor = fallbackActiveId===r.id ? [7,28].map(age => {
             const x=r.crushings && r.crushings[age];
