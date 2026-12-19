@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function member(companyId) {
+      return signedIn() && myProfile().companyId == companyId;
+    }
+    function owner(companyId) {
+      return member(companyId) && myProfile().role == 'owner';
+    }
+    function legacyUser() {
+      return signedIn() && request.auth.uid in [
+        'rBr7GmBMUKh4lX9gHjh3JE7C54k2',
+        '7xON7ngXqjQYo8Iwp5blxFJvJQd2'
+      ];
+    }
+    match /companies/{companyId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2;
+      allow read: if member(companyId);
+      allow update: if owner(companyId)
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if false;
+      match /records/{recordId} {
+        allow read, create, update: if member(companyId);
+        allow delete: if owner(companyId);
+      }
+    }
+    match /users/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.companyId is string
+        && (
+          (request.resource.data.role == 'owner'
+            && getAfter(/databases/$(database)/documents/companies/$(request.resource.data.companyId)).data.ownerUid == request.auth.uid)
+          ||
+          (legacyUser()
+            && request.resource.data.companyId == 'legacy-yol-beton'
+            && ((request.auth.uid == 'rBr7GmBMUKh4lX9gHjh3JE7C54k2' && request.resource.data.role == 'owner')
+              || (request.auth.uid == '7xON7ngXqjQYo8Iwp5blxFJvJQd2' && request.resource.data.role == 'staff'))
+            && get(/databases/$(database)/documents/companies/legacy-yol-beton).data.ownerUid == 'rBr7GmBMUKh4lX9gHjh3JE7C54k2')
+        );
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.companyId == resource.data.companyId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
+    }
+    match /sharedRecords/{recordId} {
+      allow read: if legacyUser();
+      allow write: if false;
+    }
+    match /sharedMeta/{metaId} {
+      allow read: if legacyUser();
+      allow write: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

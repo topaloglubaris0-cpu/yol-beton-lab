@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function memberOf(companyId) {
+      return signedIn() && profile().companyId == companyId;
+    }
+    function ownerOf(companyId) {
+      return memberOf(companyId) && profile().role == 'owner';
+    }
+    match /companies/{companyId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2;
+      allow read: if ownerOf(companyId) || memberOf(companyId);
+      allow update: if ownerOf(companyId)
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if false;
+      match /records/{recordId} {
+        allow read, create, update: if memberOf(companyId);
+        allow delete: if ownerOf(companyId);
+      }
+    }
+    match /users/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'owner'
+        && request.resource.data.companyId is string
+        && get(/databases/$(database)/documents/companies/$(request.resource.data.companyId)).data.ownerUid == request.auth.uid;
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.companyId == resource.data.companyId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
+    }
+    match /sharedRecords/{recordId} {
+      allow read: if signedIn() && request.auth.uid in [
+        'rBr7GmBMUKh4lX9gHjh3JE7C54k2',
+        '7xON7ngXqjQYo8Iwp5blxFJvJQd2'
+      ];
+      allow write: if false;
+    }
+    match /sharedMeta/{metaId} {
+      allow read: if signedIn() && request.auth.uid in [
+        'rBr7GmBMUKh4lX9gHjh3JE7C54k2',
+        '7xON7ngXqjQYo8Iwp5blxFJvJQd2'
+      ];
+      allow write: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
