@@ -1147,7 +1147,7 @@
         const selected=select.value;
         select.innerHTML='<option value="">Araç seç</option>'+vehicles.map(v=>'<option value="'+fleetEsc(v.id)+'">'+fleetEsc(v.plate)+' • '+fleetEsc(v.type)+'</option>').join('');
         if(vehicles.some(v=>v.id===selected))select.value=selected;
-        const recent=logs.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,30);
+        const activeVehicleIds=new Set(vehicles.map(v=>String(v.id)));const recent=logs.filter(l=>activeVehicleIds.has(String(l.vehicleId))).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,30);
         document.getElementById('fleet-log-list').innerHTML=recent.length?recent.map(l=>{const v=vehicles.find(x=>x.id===l.vehicleId);return '<article class="rounded-lg bg-asphalt-900 border border-asphalt-700 p-3"><div class="flex justify-between text-xs"><b>'+fleetEsc(v?v.plate:'Silinmiş araç')+' • '+fleetEsc(l.kind)+'</b><span class="text-slate-400">'+fleetEsc(l.date)+'</span></div><p class="text-[11px] text-slate-300 mt-1">'+fleetEsc(l.note||'')+' • '+(l.km?fleetEsc(l.km)+' km':'Km yok')+' • '+(l.cost?fleetEsc(l.cost)+' ₺':'Tutar yok')+'</p></article>';}).join(''):'<p class="text-xs text-slate-500">Henüz araç işlem kaydı yok.</p>';
       }
       function clearFleetForm(){['plate','type','model','driver','km','fuel'].forEach(k=>document.getElementById('fleet-'+k).value='');fleetEditingId=null;document.getElementById('fleet-editing').classList.add('hidden');document.getElementById('fleet-save-vehicle').textContent='Aracı Kaydet';}
@@ -1168,7 +1168,7 @@
       document.getElementById('tab-logistics').addEventListener('click',event=>{
         const edit=event.target.closest('[data-fleet-edit]'),del=event.target.closest('[data-fleet-delete]');
         if(edit){const v=fleetRead('yb_fleet_vehicles').find(x=>x.id===edit.dataset.fleetEdit);if(!v)return;fleetEditingId=v.id;['plate','type','model','driver','km','fuel'].forEach(k=>document.getElementById('fleet-'+k).value=v[k]??'');document.getElementById('fleet-editing').classList.remove('hidden');document.getElementById('fleet-save-vehicle').textContent='Değişiklikleri Kaydet';document.getElementById('fleet-plate').scrollIntoView({behavior:'smooth',block:'center'});}
-        if(del){if(!window.ybCanDelete||!window.ybCanDelete())return;if(!confirm('Bu aracı ve yalnızca araç tanımını silmek istediğine emin misin? İşlem geçmişi korunur.'))return;fleetWrite('yb_fleet_vehicles',fleetRead('yb_fleet_vehicles').filter(v=>v.id!==del.dataset.fleetDelete));renderFleet();showToast('Araç silindi.','success');}
+        if(del){if(!window.ybCanDelete||!window.ybCanDelete())return;if(!confirm('Bu aracı ve ona bağlı tüm yakıt, bakım ve işlem geçmişini silmek istediğine emin misin? Bu işlem geri alınamaz.'))return;const deletedId=String(del.dataset.fleetDelete);const remainingLogs=fleetRead('yb_fleet_logs').filter(l=>String(l.vehicleId)!==deletedId);const remainingVehicles=fleetRead('yb_fleet_vehicles').filter(v=>String(v.id)!==deletedId);fleetWrite('yb_fleet_logs',remainingLogs);fleetWrite('yb_fleet_vehicles',remainingVehicles);renderFleet();renderFleetCostReport();showToast('Araç ve bağlı tüm işlem geçmişi silindi.','success');}
       });
       document.getElementById('fleet-log-date').value=getTodayISO();
       renderFleet();
@@ -1182,7 +1182,7 @@
         const vehicles=fleetRead('yb_fleet_vehicles'),logs=fleetRead('yb_fleet_logs'),selected=vehicleEl.value,month=monthEl.value;
         vehicleEl.innerHTML='<option value="">Tüm araçlar</option>'+vehicles.map(v=>'<option value="'+fleetEsc(v.id)+'">'+fleetEsc(v.plate)+' • '+fleetEsc(v.type)+'</option>').join('');
         if(vehicles.some(v=>String(v.id)===selected))vehicleEl.value=selected;
-        const filtered=logs.filter(l=>(!month||String(l.date||'').startsWith(month))&&(!vehicleEl.value||String(l.vehicleId)===vehicleEl.value)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+        const activeVehicleIds=new Set(vehicles.map(v=>String(v.id)));const filtered=logs.filter(l=>activeVehicleIds.has(String(l.vehicleId))&&(!month||String(l.date||'').startsWith(month))&&(!vehicleEl.value||String(l.vehicleId)===vehicleEl.value)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
         const total=filtered.reduce((n,l)=>n+fleetMoney(l.cost),0),fuel=filtered.filter(l=>l.kind==='Yakıt').reduce((n,l)=>n+fleetMoney(l.cost),0),maintenance=filtered.filter(l=>['Bakım','Arıza'].includes(l.kind)).reduce((n,l)=>n+fleetMoney(l.cost),0);
         document.getElementById('fleet-report-total').textContent=fleetMoneyTR(total);
         document.getElementById('fleet-report-count').textContent=filtered.length;
