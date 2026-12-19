@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "YOL & BETON",
-  "short_name": "YOL & BETON",
+  "name": "YOL & BETON LAB",
+  "short_name": "YOL & BETON LAB",
   "description": "Beton döküm, numune kırım, saha ve laboratuvar takip uygulaması.",
   "lang": "tr-TR",
   "start_url": "./index.html",
