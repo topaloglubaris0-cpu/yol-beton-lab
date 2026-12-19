@@ -168,7 +168,7 @@
         Object.values(keys).forEach(key => { previousRecords[key] = parseLocal(key); });
         if (stopListening) stopListening();
         stopListening = db.collection("sharedRecords").onSnapshot(snapshot => {
-          const latest = { crushing: [], field: [], pours: [], transport: [], asphalt: [], fleetVehicles: [], fleetLogs: [], finance: [], stock: [] };
+          const latest = { crushing: [], field: [], pours: [], transport: [], asphalt: [], fleetVehicles: [], fleetLogs: [], finance: [], stock: [], personnel: [], attendance: [], purchase: [], safety: [], documents: [] };
           snapshot.forEach(doc => {
             const data = doc.data();
             if (latest[data.type] && data.record && data.record.id != null) latest[data.type].push(data.record);
