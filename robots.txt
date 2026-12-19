@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://topaloglubaris0-cpu.github.io/yol-beton-lab/sitemap.xml

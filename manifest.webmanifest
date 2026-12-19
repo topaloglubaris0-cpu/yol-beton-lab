@@ -1,9 +1,8 @@
-
 {
   "id": "./",
-  "name": "Açılım Yazıcıoğlu",
-"short_name": "Açılım",
-  "description": "Yol, beton saha ve laboratuvar kayıt uygulaması",
+  "name": "YOL & BETON",
+  "short_name": "YOL & BETON",
+  "description": "Beton döküm, numune kırım, saha ve laboratuvar takip uygulaması.",
   "lang": "tr-TR",
   "start_url": "./index.html",
   "scope": "./",
