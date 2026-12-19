@@ -1443,6 +1443,18 @@
       elLoads.forEach(el => el.addEventListener('input', calculateStrength));
 
       // Kırım Listesini Render Et
+      const crushingCurveSvg = rec => {
+        const loads=(rec.specimenLoads||[rec.loadKn,rec.loadKn,rec.loadKn]).slice(0,3).map(v=>Math.max(0,Number(v)||0));
+        while(loads.length<3)loads.push(loads[loads.length-1]||0);
+        const max=Math.max(1,...loads)*1.12, colors=['#38bdf8','#fb923c','#34d399'];
+        let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 184" role="img" aria-label="Üç numunenin şematik kırılma eğrisi"><rect width="340" height="184" rx="12" fill="#0b1220"/><text x="16" y="18" fill="#cbd5e1" font-size="10" font-family="Arial">YÜK (kN) • ŞEMATİK KIRILMA EĞRİSİ</text><path d="M30 30V148H322" fill="none" stroke="#64748b" stroke-width="1.2"/><path d="M30 88H322M30 118H322" stroke="#334155" stroke-dasharray="3 4"/>';
+        loads.forEach((load,i)=>{
+          const peakY=145-(load/max)*105, peakX=210+i*5, endY=Math.min(151,peakY+34);
+          const d='M 32 145 C 78 145, 112 '+(peakY+18).toFixed(1)+', '+(peakX-28)+' '+(peakY+5).toFixed(1)+' C '+(peakX-10)+' '+(peakY-2).toFixed(1)+', '+(peakX-5)+' '+peakY.toFixed(1)+', '+peakX+' '+peakY.toFixed(1)+' C '+(peakX+15)+' '+peakY.toFixed(1)+', '+(peakX+16)+' '+(peakY+18).toFixed(1)+', 292 '+endY.toFixed(1);
+          svg+='<path d="'+d+'" fill="none" stroke="'+colors[i]+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+peakX+'" cy="'+peakY.toFixed(1)+'" r="4" fill="'+colors[i]+'"/><text x="'+(peakX+7)+'" y="'+(peakY-7).toFixed(1)+'" fill="'+colors[i]+'" font-size="10" font-weight="bold" font-family="Arial">'+load.toFixed(1)+' kN</text><text x="'+(18+i*105)+'" y="170" fill="'+colors[i]+'" font-size="10" font-family="Arial">'+(i+1)+'. Numune</text>';
+        });
+        return svg+'</svg>';
+      };
       const renderCrushingList = () => {
         const listEl = document.getElementById('crushing-list');
         const countEl = document.getElementById('crushing-count');
@@ -1483,6 +1495,8 @@
               </div>
             </div>
 
+            <div class="rounded-xl border border-asphalt-700 overflow-hidden bg-asphalt-950 p-2">${crushingCurveSvg(rec)}</div>
+            <p class="text-[9px] text-slate-500 -mt-1">Eğri, girilen üç numunenin maksimum kırma yüküne göre şematik gösterimdir; cihazın ham yük-zaman verisi değildir.</p>
             <div class="flex items-center justify-end gap-2 pt-2 border-t border-asphalt-800">
               <button type="button" onclick="copySingleCrushing('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-asphalt-800 hover:bg-asphalt-700 text-slate-300 flex items-center gap-1.5">
                 <i class="fa-regular fa-copy text-safety-400"></i> Kopyala
@@ -1773,10 +1787,28 @@
         URL.revokeObjectURL(url);
       };
       const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
-      document.getElementById('export-crushing-csv').addEventListener('click', () => {
-        const rows = [['Lab No','Beton Sınıfı','Numune','Döküm Tarihi','Kırım Yaşı','Etiket','1. Yük kN','2. Yük kN','3. Yük kN','1. MPa','2. MPa','3. MPa','Ortalama MPa','Hedef MPa','Durum']];
-        crushingRecords.forEach(r => rows.push([r.labNumber,r.concreteClass,r.specimenShort,formatDateTR(r.castDate),r.age,r.label,...(r.specimenLoads||[r.loadKn]),...(r.specimenMpas||[r.mpa]),r.mpa,r.targetMpa,r.isPassed?'UYGUN':'DÜŞÜK']));
-        downloadFile('Beton_Kirim_Raporlari.csv','\\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\\n'),'text/csv;charset=utf-8');
+      document.getElementById('export-crushing-csv').addEventListener('click', async () => {
+        try {
+          if(!crushingRecords.length){showToast('Aktarılacak kırım kaydı bulunamadı.','error');return;}
+          if(!window.ExcelJS){showToast('Excel bileşeni yüklenemedi. Sayfayı yenileyip tekrar dene.','error');return;}
+          const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Kırım Sonuçları');
+          ws.columns=[{header:'Lab No',key:'lab',width:14},{header:'Beton Sınıfı',key:'grade',width:15},{header:'Numune',key:'specimen',width:18},{header:'Döküm Tarihi',key:'cast',width:16},{header:'Kırım Yaşı',key:'age',width:12},{header:'Etiket',key:'label',width:24},{header:'1. Yük (kN)',key:'l1',width:14},{header:'2. Yük (kN)',key:'l2',width:14},{header:'3. Yük (kN)',key:'l3',width:14},{header:'1. MPa',key:'m1',width:12},{header:'2. MPa',key:'m2',width:12},{header:'3. MPa',key:'m3',width:12},{header:'Ortalama MPa',key:'avg',width:16},{header:'Hedef MPa',key:'target',width:14},{header:'Durum',key:'status',width:14}];
+          ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF334155'}};
+          crushingRecords.forEach(r=>{const loads=r.specimenLoads||[r.loadKn],mpas=r.specimenMpas||[r.mpa];ws.addRow({lab:r.labNumber,grade:r.concreteClass,specimen:r.specimenShort,cast:formatDateTR(r.castDate),age:r.age,label:r.label,l1:loads[0],l2:loads[1],l3:loads[2],m1:mpas[0],m2:mpas[1],m3:mpas[2],avg:r.mpa,target:r.targetMpa,status:r.isPassed?'UYGUN':'DÜŞÜK'});});
+          ws.autoFilter='A1:O1';ws.views=[{state:'frozen',ySplit:1}];
+          const charts=wb.addWorksheet('Kırım Grafikleri');charts.getColumn(1).width=48;charts.getColumn(2).width=24;
+          for(let i=0;i<crushingRecords.length;i++){
+            const rec=crushingRecords[i],img=new Image(),svg=crushingCurveSvg(rec);
+            const png=await new Promise((resolve,reject)=>{img.onload=()=>{try{const c=document.createElement('canvas');c.width=680;c.height=368;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,680,368);resolve(c.toDataURL('image/png').split(',')[1]);}catch(e){reject(e);}};img.onerror=reject;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+            const imageId=wb.addImage({base64:png,extension:'png'}),row=1+i*13;
+            charts.getCell(row,1).value='LAB '+rec.labNumber+' • '+rec.age+' GÜNLÜK • '+(rec.label||'');
+            charts.getCell(row,1).font={bold:true,size:12,color:{argb:'FFF59E0B'}};
+            charts.addImage(imageId,{tl:{col:0,row},ext:{width:510,height:276}});
+          }
+          const buffer=await wb.xlsx.writeBuffer(),blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+          pourDownload(blob,'Beton_Kirim_Raporlari.xlsx');
+          showToast('Kırım sonuçları ve grafikleri Excel dosyasına aktarıldı.');
+        }catch(e){console.error('Kırım Excel aktarım hatası:',e);showToast('Excel aktarımı başarısız: '+(e.message||e),'error');}
       });
      document.getElementById('export-field-csv')?.addEventListener('click', () => {
         const rows = [['Tarih','Hava','Ortam °C','Beton °C','İmalat','Miktar m3','Slump cm','Slump Sınıfı','Kum Nem %','Orta Agrega Nem %','Kaba Agrega Nem %','Not']];
