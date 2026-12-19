@@ -54,19 +54,31 @@
 
   <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- OneSignal Web Push -->
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-  <script>
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
+ 
+<!-- OneSignal Web Push -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+  window.OneSignalReady = new Promise((resolve, reject) => {
     OneSignalDeferred.push(async function (OneSignal) {
-      await OneSignal.init({
-        appId: "b991f1ac-1f00-4cf5-8964-a81fb0483ab4",
-    serviceWorkerPath: "/yol-beton-lab/OneSignalSDKWorker.js",
-serviceWorkerParam: { scope: "/yol-beton-lab/" }
-      });
-            window.OneSignalInstance = OneSignal;
+      try {
+        await OneSignal.init({
+          appId: "b991f1ac-1f00-4cf5-8964-a81fb0483ab4",
+          serviceWorkerPath: "/yol-beton-lab/OneSignalSDKWorker.js",
+          serviceWorkerParam: { scope: "/yol-beton-lab/" }
+        });
+
+        window.OneSignalInstance = OneSignal;
+        resolve(OneSignal);
+      } catch (error) {
+        console.error("OneSignal başlatma hatası:", error);
+        reject(error);
+      }
     });
-  </script>
+  });
+</script>
+
 </head>
 <body class="bg-asphalt-950 text-slate-100 font-sans antialiased selection:bg-safety-500 selection:text-asphalt-950 min-h-screen flex flex-col">
 
@@ -1609,13 +1621,9 @@ serviceWorkerParam: { scope: "/yol-beton-lab/" }
       return;
     }
 
-    const oneSignal = window.OneSignalInstance;
+ const oneSignal = await window.OneSignalReady;
 
-    if (!oneSignal) {
-      showToast('OneSignal henüz hazır değil. Sayfayı yenile.', 'error');
-      return;
-    }
-
+  
     await oneSignal.User.PushSubscription.optIn();
 
     showToast('OneSignal bildirim aboneliği başlatıldı!');
