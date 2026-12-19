@@ -1012,7 +1012,7 @@
           const typeName=r.type==='income'?'GELİR':r.type==='expense'?'GİDER':'HAKEDİŞ';
           const tone=r.type==='income'?'text-emerald-400':r.type==='expense'?'text-rose-400':'text-amber-300';
           const del=window.ybCanDelete&&window.ybCanDelete()?'<button type="button" data-fin-delete="'+financeEsc(r.id)+'" class="rounded-lg bg-rose-900/60 px-3 py-2 text-xs font-bold text-rose-200">Sil</button>':'';
-          return '<article class="rounded-xl border border-asphalt-700 bg-asphalt-900 p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div><p class="text-[10px] font-extrabold '+tone+'">'+typeName+' • '+financeEsc(r.status)+'</p><p class="mt-1 text-sm font-bold text-white">'+financeEsc(r.title)+'</p><p class="text-[10px] text-slate-400">'+financeEsc(r.party||'Firma belirtilmedi')+' • '+financeEsc(r.date)+'</p></div><strong class="whitespace-nowrap text-sm '+tone+'">'+financeMoney(r.amount)+'</strong></div>'+(r.note?'<p class="text-[11px] text-slate-400">'+financeEsc(r.note)+'</p>':'')+'<div class="flex gap-2"><button type="button" data-fin-edit="'+financeEsc(r.id)+'" class="rounded-lg bg-asphalt-700 px-3 py-2 text-xs font-bold text-sky-300">Düzenle</button>'+del+'</div></article>';
+          return '<article data-fin-record-id="'+financeEsc(r.id)+'" class="rounded-xl border border-asphalt-700 bg-asphalt-900 p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div><p class="text-[10px] font-extrabold '+tone+'">'+typeName+' • '+financeEsc(r.status)+'</p><p class="mt-1 text-sm font-bold text-white">'+financeEsc(r.title)+'</p><p class="text-[10px] text-slate-400">'+financeEsc(r.party||'Firma belirtilmedi')+' • '+financeEsc(r.date)+'</p></div><strong class="whitespace-nowrap text-sm '+tone+'">'+financeMoney(r.amount)+'</strong></div>'+(r.note?'<p class="text-[11px] text-slate-400">'+financeEsc(r.note)+'</p>':'')+'<div class="flex gap-2"><button type="button" data-fin-edit="'+financeEsc(r.id)+'" class="rounded-lg bg-asphalt-700 px-3 py-2 text-xs font-bold text-sky-300">Düzenle</button>'+del+'</div></article>';
         }).join('');
       }
       function clearFinanceForm(){
@@ -1043,7 +1043,9 @@
       document.getElementById('fin-filter').addEventListener('change',renderFinance);
       document.getElementById('fin-status-filter').addEventListener('change',renderFinance);
       document.getElementById('fin-export-pdf').addEventListener('click',()=>{
-        const rows=financeRead().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+        const allRows=financeRead();
+        const visibleIds=new Set(Array.from(document.querySelectorAll('#fin-list [data-fin-record-id]')).map(el=>el.getAttribute('data-fin-record-id')));
+        const rows=allRows.filter(r=>visibleIds.has(String(r.id))).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
         const money=v=>(Number(v)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
         const sum=type=>rows.filter(r=>r.type===type).reduce((n,r)=>n+(Number(r.amount)||0),0);
         const body=rows.map(r=>'<tr><td>'+financeEsc(r.date)+'</td><td>'+(r.type==='income'?'GELİR':r.type==='expense'?'GİDER':'HAKEDİŞ')+'</td><td>'+financeEsc(r.title)+'</td><td>'+financeEsc(r.party||'-')+'</td><td>'+financeEsc(r.status||'-')+'</td><td class="num">'+money(r.amount)+'</td></tr>').join('');
