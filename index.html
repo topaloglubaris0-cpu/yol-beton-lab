@@ -1632,7 +1632,7 @@
 
   } catch (error) {
     console.error('OneSignal abonelik hatası:', error);
-    showToast('Abonelik başlatılamadı. Konsolu kontrol et.', 'error');
+   showToast('HATA: ' + (error.message || error), 'error');
   }
 });
 
