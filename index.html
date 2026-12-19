@@ -1881,8 +1881,8 @@
         try { sent = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) {}
         const due = getDueCrushingReminders().filter(item => item.date === today && !sent.includes(item.id));
         due.forEach(item => {
-          const title = item.age + ' günlük beton kırım zamanı!';
-          const options = { body: 'Lab: ' + item.lab + ' • ' + item.label, icon: './icon-192.png', tag: item.id };
+          const title = 'Hey Şef! Kırım Tarihin Geldi! 🔔';
+          const options = { body: item.age + ' günlük kırım zamanı geldi. Lab: ' + item.lab + ' • ' + item.label, icon: './icon-192.png', tag: item.id };
           if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(reg => reg.showNotification(title, options));
           else new Notification(title, options);
           sent.push(item.id);
