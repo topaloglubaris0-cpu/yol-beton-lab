@@ -128,7 +128,19 @@
       <label class="block text-xs font-bold text-slate-300">Şifre<input id="yb-login-password" type="password" autocomplete="current-password" required class="mt-1 w-full h-12 rounded-xl border border-asphalt-700 bg-asphalt-950 px-3 text-white" placeholder="Şifren"></label>
       <p id="yb-login-error" class="min-h-5 text-xs text-rose-300" role="alert"></p>
       <button id="yb-login-button" type="submit" class="w-full h-12 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold">Giriş Yap</button>
-      <p class="text-[10px] text-center text-slate-500">Yalnızca yetkili yönetici ve şef hesapları giriş yapabilir.</p>
+      <p class="text-[10px] text-center text-slate-500">Mevcut firma hesabınla giriş yap.</p>
+      <button id="yb-show-register" type="button" class="w-full h-11 rounded-xl border border-safety-500/60 text-safety-400 font-bold">Yeni Firma Hesabı Oluştur</button>
+    </form>
+    <form id="yb-register-form" class="hidden w-full max-w-sm rounded-2xl border border-asphalt-700 bg-asphalt-900 p-6 space-y-3 shadow-2xl">
+      <div class="text-center"><div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-safety-500 text-asphalt-950"><i class="fa-solid fa-building text-2xl"></i></div><h1 class="text-xl font-extrabold text-white">YENİ FİRMA HESABI</h1><p class="text-xs text-slate-400 mt-1">YOL & BETON'a ücretsiz katıl</p></div>
+      <label class="block text-xs font-bold text-slate-300">Firma adı<input id="yb-register-company" required minlength="2" maxlength="100" class="mt-1 w-full h-11 rounded-xl border border-asphalt-700 bg-asphalt-950 px-3 text-white" placeholder="Örn. ABC İnşaat"></label>
+      <label class="block text-xs font-bold text-slate-300">Ad soyad<input id="yb-register-name" required minlength="2" maxlength="80" autocomplete="name" class="mt-1 w-full h-11 rounded-xl border border-asphalt-700 bg-asphalt-950 px-3 text-white" placeholder="Firma yetkilisinin adı"></label>
+      <label class="block text-xs font-bold text-slate-300">E-posta<input id="yb-register-email" type="email" required autocomplete="email" class="mt-1 w-full h-11 rounded-xl border border-asphalt-700 bg-asphalt-950 px-3 text-white" placeholder="ornek@firma.com"></label>
+      <label class="block text-xs font-bold text-slate-300">Şifre<input id="yb-register-password" type="password" required minlength="8" autocomplete="new-password" class="mt-1 w-full h-11 rounded-xl border border-asphalt-700 bg-asphalt-950 px-3 text-white" placeholder="En az 8 karakter"></label>
+      <p id="yb-register-error" class="min-h-5 text-xs text-rose-300" role="alert"></p>
+      <button id="yb-register-button" type="submit" class="w-full h-12 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold">Ücretsiz Firma Hesabı Oluştur</button>
+      <button id="yb-show-login" type="button" class="w-full h-10 text-xs font-bold text-slate-400">Zaten hesabım var · Giriş yap</button>
+      <p class="text-[10px] text-center text-slate-500">Kayıt olarak firma çalışma alanı oluşturursun. Firma verilerin diğer firmalardan ayrı tutulur.</p>
     </form>
   </section>
 
