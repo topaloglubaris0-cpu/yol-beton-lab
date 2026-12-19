@@ -86,6 +86,37 @@
        
  
       
+  <style id="yb-premium-theme">
+    :root{color-scheme:dark;--yb-orange:#f59e0b;--yb-orange-soft:rgba(245,158,11,.13);--yb-line:rgba(148,163,184,.16)}
+    body{background:radial-gradient(ellipse at 12% 0%,rgba(245,158,11,.09),transparent 34%),radial-gradient(ellipse at 90% 18%,rgba(30,64,175,.12),transparent 30%),#080b10!important}
+    #yb-app-shell{background:linear-gradient(145deg,rgba(18,24,33,.98),rgba(9,13,19,.99));}
+    #yb-app-shell header{border-bottom:1px solid rgba(245,158,11,.55);box-shadow:0 8px 28px rgba(0,0,0,.2)}
+    #tab-dashboard>div:first-child{box-shadow:0 18px 48px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.05)}
+    #tab-dashboard article,.bg-asphalt-800.rounded-2xl,.bg-asphalt-800.rounded-xl{box-shadow:0 8px 24px rgba(0,0,0,.14);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+    #tab-dashboard article:hover,.bg-asphalt-800.rounded-2xl:hover,.bg-asphalt-800.rounded-xl:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.48);box-shadow:0 14px 30px rgba(0,0,0,.24)}
+    button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+    button:active{transform:scale(.975)}
+    button:hover{filter:brightness(1.09)}
+    input,select,textarea{transition:border-color .18s ease,box-shadow .18s ease}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(245,158,11,.8)!important;box-shadow:0 0 0 3px rgba(245,158,11,.12)}
+    #yb-app-shell nav{border:1px solid rgba(245,158,11,.2);border-bottom:0}
+    @keyframes yb-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+    #tab-dashboard>*,#tab-crushing>*,#tab-records>*,#tab-field>*{animation:yb-rise .38s ease both}
+    @media(min-width:900px){
+      #yb-app-shell{max-width:1440px!important;min-height:100vh;margin:24px auto;border:1px solid rgba(148,163,184,.14);border-radius:24px;overflow:visible;box-shadow:0 28px 90px rgba(0,0,0,.48)}
+      #yb-app-shell>header{border-radius:24px 24px 0 0;padding:18px 30px}
+      #yb-app-shell>main{padding:30px 34px 120px;overflow:visible}
+      #tab-dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+      #tab-dashboard>div:first-child{grid-column:1/-1;padding:28px}
+      #tab-dashboard>div:nth-child(2){grid-column:1/-1}
+      #tab-dashboard>div:nth-child(3){grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+      #yb-app-shell nav{width:calc(100% - 64px)!important;max-width:1376px!important;left:50%;bottom:18px;border:1px solid rgba(245,158,11,.24);border-radius:20px;padding:10px 14px;box-shadow:0 16px 44px rgba(0,0,0,.55)}
+      #yb-app-shell nav button{min-width:0;height:58px;border-radius:13px}
+      #yb-app-shell nav button span{font-size:11px;white-space:nowrap}
+    }
+    @media(max-width:899px){#yb-app-shell{box-shadow:0 0 50px rgba(0,0,0,.35)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
 </head>
 <body class="bg-asphalt-950 text-slate-100 font-sans antialiased selection:bg-safety-500 selection:text-asphalt-950 min-h-screen flex flex-col">
 
@@ -824,7 +855,7 @@
   </div>
 
   <!-- Firebase ortak kayıt sistemi -->
-  <script src="./firebase-bridge.js?v=29"></script>
+  <script src="./firebase-bridge.js?v=30"></script>
 
   <!-- Uygulama Mantığı -->
   <script>
