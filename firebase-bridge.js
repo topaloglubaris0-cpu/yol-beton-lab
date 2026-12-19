@@ -54,6 +54,14 @@
       batch.set(ref(v.type,v.record.id),{type:v.type,record:v.record,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
       if(++n%400===0){await batch.commit();batch=db.batch();}
     }
+    // Also carry across any unsynced records still present on the original admin device.
+    for(const [type,key] of Object.entries(keys)){
+      for(const record of local(key)){
+        if(!record||record.id==null)continue;
+        batch.set(ref(type,record.id),{type,record,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        if(++n%400===0){await batch.commit();batch=db.batch();}
+      }
+    }
     if(n%400)await batch.commit();
     await company.set({legacyImported:true},{merge:true});
   }
@@ -116,13 +124,20 @@
     if(company.length<2||name.length<2||password.length<8){msg(regError,"Firma adı, ad soyad ve en az 8 karakterli şifre gerekli.");return;}
     const button=document.getElementById("yb-register-button");button.disabled=true;
     pendingRegistration=true;
+    let newAccount=null;
     try{
       const credential=await auth.createUserWithEmailAndPassword(email,password);
+      newAccount=credential.user;
       const companyRef=db.collection("companies").doc(),batch=db.batch();
       batch.set(companyRef,{name:company,ownerUid:credential.user.uid,ownerName:name,plan:"free",status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       batch.set(db.collection("users").doc(credential.user.uid),{uid:credential.user.uid,companyId:companyRef.id,role:"owner",name,email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       await batch.commit();msg(regError,"Hesabın oluşturuldu, uygulama açılıyor.");
-    }catch(err){console.error(err);msg(regError,err.code==="auth/email-already-in-use"?"Bu e-posta zaten kayıtlı.":"Üyelik oluşturulamadı: "+(err.message||err));try{await auth.signOut();}catch(_){}}
+    }catch(err){
+      console.error(err);
+      if(newAccount){try{await newAccount.delete();}catch(_){}}
+      msg(regError,err.code==="auth/email-already-in-use"?"Bu e-posta zaten kayıtlı.":"Üyelik oluşturulamadı: "+(err.message||err));
+      try{await auth.signOut();}catch(_){}
+    }
     finally{pendingRegistration=false;if(finishRegistration)finishRegistration();button.disabled=false;}
   });
   document.getElementById("yb-show-register")?.addEventListener("click",()=>{login.classList.add("hidden");reg.classList.remove("hidden");});
