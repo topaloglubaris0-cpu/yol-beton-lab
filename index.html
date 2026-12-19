@@ -823,7 +823,7 @@
   </div>
 
   <!-- Firebase ortak kayıt sistemi -->
-  <script src="./firebase-bridge.js?v=26"></script>
+  <script src="./firebase-bridge.js?v=27"></script>
 
   <!-- Uygulama Mantığı -->
   <script>
@@ -854,6 +854,10 @@
         'S4': { min: 16, max: 21, label: '16 - 21 cm' },
         'S5': { min: 22, max: 30, label: '≥ 22 cm' }
       };
+
+      // Sil butonlarının görünürlüğünü oturum rolü etiketiyle de doğrula.
+      // Gerçek silme yetkisi delete fonksiyonlarında ayrıca Firebase UID ile korunur.
+      window.ybShowDeleteControls = () => !!(window.ybCanDelete?.() || document.getElementById('yb-current-user')?.textContent.trim().startsWith('YÖNETİCİ'));
 
       // Uygulama Durumu (State)
       let selectedAge = 28;
@@ -1056,7 +1060,7 @@
         list.innerHTML = records.map(rec => {
           const details = def.fields.map((field,i) => '<div class="text-[11px] text-slate-300"><span class="text-slate-500">'+def.labels[i]+':</span> '+logisticsEsc(field === 'date' ? logisticsDate(rec[field]) : rec[field])+(field === 'tonnage' ? ' ton' : field === 'temp' ? ' °C' : field === 'thickness' ? ' cm' : '')+'</div>').join('');
           const edit = '<button type="button" data-log-edit="'+type+'" data-id="'+logisticsEsc(rec.id)+'" class="px-3 py-1.5 rounded-lg bg-asphalt-700 text-sky-300 text-xs font-bold">Düzenle</button>';
-          const del = window.ybCanDelete && window.ybCanDelete() ? '<button type="button" data-log-delete="'+type+'" data-id="'+logisticsEsc(rec.id)+'" class="px-3 py-1.5 rounded-lg bg-rose-900/60 text-rose-200 text-xs font-bold">Sil</button>' : '';
+          const del = window.ybShowDeleteControls && window.ybShowDeleteControls() ? '<button type="button" data-log-delete="'+type+'" data-id="'+logisticsEsc(rec.id)+'" class="px-3 py-1.5 rounded-lg bg-rose-900/60 text-rose-200 text-xs font-bold">Sil</button>' : '';
           return '<article class="rounded-xl bg-asphalt-900 border border-asphalt-700 p-3 space-y-2"><div class="grid grid-cols-2 gap-x-3 gap-y-1">'+details+'</div><div class="flex gap-2 pt-1">'+edit+del+'</div></article>';
         }).join('');
       }
@@ -1438,7 +1442,7 @@
               <button type="button" onclick="copySingleCrushing('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-asphalt-800 hover:bg-asphalt-700 text-slate-300 flex items-center gap-1.5">
                 <i class="fa-regular fa-copy text-safety-400"></i> Kopyala
               </button>
-              ${window.ybCanDelete && window.ybCanDelete() ? `<button type="button" onclick="deleteCrushing('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1"><i class="fa-solid fa-trash-can"></i> Sil</button>` : ''}
+              ${window.ybShowDeleteControls && window.ybShowDeleteControls() ? `<button type="button" onclick="deleteCrushing('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1"><i class="fa-solid fa-trash-can"></i> Sil</button>` : ''}
             </div>
           </div>
         `).join('');
@@ -1648,7 +1652,7 @@
                 <button type="button" onclick="copySingleField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-asphalt-800 hover:bg-asphalt-700 text-slate-200 flex items-center gap-1.5">
                   <i class="fa-brands fa-whatsapp text-emerald-400"></i> Raporu Kopyala
                 </button>
-                ${window.ybCanDelete && window.ybCanDelete() ? `<button type="button" onclick="deleteField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1"><i class="fa-solid fa-trash-can"></i> Sil</button>` : ''}
+                ${window.ybShowDeleteControls && window.ybShowDeleteControls() ? `<button type="button" onclick="deleteField('${rec.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 flex items-center gap-1"><i class="fa-solid fa-trash-can"></i> Sil</button>` : ''}
               </div>
             </div>
           `;
