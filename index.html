@@ -819,7 +819,7 @@
   </div>
 
   <!-- Firebase ortak kayıt sistemi -->
-  <script src="./firebase-bridge.js?v=23"></script>
+  <script src="./firebase-bridge.js?v=24"></script>
 
   <!-- Uygulama Mantığı -->
   <script>
@@ -2047,6 +2047,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const stockTab=document.getElementById('tab-stock'),stockNav=document.getElementById('nav-stock');
   const openStock=()=>{document.querySelectorAll('#yb-app-shell main > section').forEach(x=>x.classList.add('hidden'));stockTab.classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(x=>x.className='nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold');stockNav.className='nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';render();window.scrollTo({top:0,behavior:'smooth'})};
   stockNav.addEventListener('click',openStock);
+  ['nav-dashboard','nav-crushing','nav-records','nav-field','nav-finance','nav-logistics'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',()=>{stockTab.classList.add('hidden');stockNav.className='nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold'})});
+  document.querySelectorAll('[data-dash-go]:not([data-dash-go="stock"])').forEach(el=>el.addEventListener('click',()=>stockTab.classList.add('hidden')));
+
   document.querySelectorAll('[data-dash-go="stock"]').forEach(x=>x.addEventListener('click',openStock));
   window.addEventListener('yb:remote-updated',()=>{if(!stockTab.classList.contains('hidden'))render()});
   clear();render();
