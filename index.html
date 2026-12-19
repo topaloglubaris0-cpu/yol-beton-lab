@@ -823,7 +823,7 @@
   </div>
 
   <!-- Firebase ortak kayıt sistemi -->
-  <script src="./firebase-bridge.js?v=27"></script>
+  <script src="./firebase-bridge.js?v=28"></script>
 
   <!-- Uygulama Mantığı -->
   <script>
@@ -1858,7 +1858,19 @@
           const x = rec.crushings?.[age];
           return '<div class="rounded-xl bg-asphalt-950 border border-asphalt-700 p-3 space-y-2"><div class="flex justify-between"><b class="text-xs text-safety-400">'+age+' GÜNLÜK KIRIM</b><span class="text-[10px] text-slate-400">'+dateTR(age===7?dates.d7:dates.d28)+'</span></div><p class="text-[10px] text-slate-400">Üç numunenin kırma yükünü kN olarak gir. MPa otomatik hesaplanır.</p><div class="grid grid-cols-3 gap-2">'+[1,2,3].map((n,i)=>'<label class="text-[10px] text-slate-400">'+n+'. Numune<input id="pour-'+age+'-'+rec.id+'-'+n+'" type="number" min="0" step="0.1" inputmode="decimal" value="'+(x?x.loads[i]:'')+'" placeholder="kN" class="mt-1 w-full h-11 px-2 rounded-lg bg-asphalt-800 border border-asphalt-700 text-white font-mono"/></label>').join('')+'</div><div class="text-xs text-slate-300">MPa: '+(x?x.mpas.map(v=>v.toFixed(2)).join(' / ')+' • Ortalama '+x.average.toFixed(2):'Yükleri girince hesaplanır')+'</div><button type="button" onclick="savePourCrushing(\''+rec.id+'\','+age+')" class="w-full h-10 rounded-lg bg-safety-500 text-asphalt-950 text-xs font-extrabold"> '+(x?'Kırım Sonucunu Güncelle':'Kırım Sonucunu Kaydet')+'</button></div>';
         }).join('')+'<button type="button" onclick="closePourCrushing()" class="w-full h-9 rounded-lg bg-asphalt-700 text-slate-300 text-xs font-bold">Kapat</button>' : '';
-        return '<article class="bg-asphalt-900 rounded-xl p-3.5 border border-asphalt-700 space-y-3"><div class="flex flex-wrap items-center gap-2"><span class="font-mono font-extrabold text-xs px-2 py-1 rounded bg-safety-500 text-asphalt-950">LAB '+escPour(rec.labNumber)+'</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">C30/37</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">150 mm Küp</span></div><div><p class="text-sm font-extrabold text-white">'+escPour(rec.location)+'</p><p class="text-[11px] text-slate-400 mt-1">Döküm: '+dateTR(rec.date)+' • Miktar: '+escPour(rec.volume)+' m³</p></div><div class="grid grid-cols-2 gap-2">'+resultBox(7)+resultBox(28)+'</div><button type="button" onclick="openPourCrushing(\''+rec.id+'\')" class="w-full h-11 rounded-lg '+(activePourEditor===rec.id?'bg-asphalt-700 text-slate-200':'bg-safety-500 text-asphalt-950')+' text-xs font-extrabold">'+(activePourEditor===rec.id?'KIRIM GİRİŞİ AÇIK':'KIRIMLARI GİR / KAYDI AÇ')+'</button>'+editor+'<div class="grid grid-cols-2 gap-2"><button type="button" onclick="window.exportSinglePourExcel(\''+rec.id+'\')" class="h-10 rounded-lg bg-emerald-900/70 text-emerald-200 text-xs font-extrabold"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button><button type="button" onclick="window.exportSinglePourPdf(\''+rec.id+'\')" class="h-10 rounded-lg bg-rose-900/70 text-rose-200 text-xs font-extrabold"><i class="fa-solid fa-file-pdf mr-1"></i> Grafik PDF</button></div></article>';
+        return '<article class="bg-asphalt-900 rounded-xl p-3.5 border border-asphalt-700 space-y-3"><div class="flex flex-wrap items-center gap-2"><span class="font-mono font-extrabold text-xs px-2 py-1 rounded bg-safety-500 text-asphalt-950">LAB '+escPour(rec.labNumber)+'</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">C30/37</span><span class="text-xs bg-asphalt-700 px-2 py-1 rounded text-slate-200">150 mm Küp</span></div><div><p class="text-sm font-extrabold text-white">'+escPour(rec.location)+'</p><p class="text-[11px] text-slate-400 mt-1">Döküm: '+dateTR(rec.date)+' • Miktar: '+escPour(rec.volume)+' m³</p></div><div class="grid grid-cols-2 gap-2">'+resultBox(7)+resultBox(28)+'</div><button type="button" onclick="openPourCrushing(\''+rec.id+'\')" class="w-full h-11 rounded-lg '+(activePourEditor===rec.id?'bg-asphalt-700 text-slate-200':'bg-safety-500 text-asphalt-950')+' text-xs font-extrabold">'+(activePourEditor===rec.id?'KIRIM GİRİŞİ AÇIK':'KIRIMLARI GİR / KAYDI AÇ')+'</button>'+editor+'<div class="grid grid-cols-2 gap-2"><button type="button" onclick="window.exportSinglePourExcel(\''+rec.id+'\')" class="h-10 rounded-lg bg-emerald-900/70 text-emerald-200 text-xs font-extrabold"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button><button type="button" onclick="window.exportSinglePourPdf(\''+rec.id+'\')" class="h-10 rounded-lg bg-rose-900/70 text-rose-200 text-xs font-extrabold"><i class="fa-solid fa-file-pdf mr-1"></i> Grafik PDF</button></div>'+(window.ybCanDelete?.()?'<button type="button" onclick="window.deletePourRecord(\''+rec.id+'\')" class="w-full h-10 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-200 text-xs font-extrabold"><i class="fa-solid fa-trash-can mr-1"></i> DÖKÜM + KIRIM KAYDINI SİL</button>':'')+'</article>';
+      };
+      window.deletePourRecord = id => {
+        if (!window.ybCanDelete?.()) { showToast('Döküm ve kırım kayıtlarını silme yetkisi yalnızca yöneticide.', 'error'); return; }
+        const rec = pourRecords.find(r => String(r.id) === String(id));
+        if (!rec) { showToast('Kayıt bulunamadı.', 'error'); return; }
+        if (!window.confirm('LAB ' + rec.labNumber + ' döküm kaydı ve bağlı 7 / 28 günlük kırım sonuçları kalıcı olarak silinsin mi?')) return;
+        pourRecords = pourRecords.filter(r => String(r.id) !== String(id));
+        if (activePourEditor === id) activePourEditor = null;
+        savePourRecords();
+        renderPourRecords();
+        renderCrushingReminders();
+        showToast('LAB ' + rec.labNumber + ' döküm ve kırım kaydı silindi.');
       };
       const renderPourRecords = () => {
         const q = (document.getElementById('pour-search-new')?.value || '').toLocaleLowerCase('tr-TR');
