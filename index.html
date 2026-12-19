@@ -692,6 +692,7 @@
         <div class="rounded-2xl border border-asphalt-700 bg-asphalt-800 p-4 space-y-3">
           <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold text-white">Finans hareketleri</h3><span id="fin-count" class="text-xs text-slate-400">0 kayıt</span></div>
           <div class="grid grid-cols-2 gap-2"><select id="fin-filter" class="h-10 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-xs text-white"><option value="all">Tüm kayıtlar</option><option value="income">Gelir</option><option value="expense">Gider</option><option value="hakediş">Hakediş</option></select><select id="fin-status-filter" class="h-10 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-xs text-white"><option value="all">Tüm durumlar</option><option value="Bekliyor">Bekliyor</option><option value="Ödendi">Ödendi</option><option value="Kısmi ödendi">Kısmi ödendi</option></select></div>
+          <button type="button" id="fin-export-pdf" class="w-full h-10 rounded-lg bg-rose-700 text-white text-xs font-extrabold"><i class="fa-solid fa-file-pdf mr-1"></i> Güncel Gelir / Gider PDF Raporu</button>
           <div id="fin-list" class="space-y-2"><p class="text-xs text-slate-500">Henüz finans kaydı yok.</p></div>
         </div>
       </section>
@@ -823,7 +824,7 @@
   </div>
 
   <!-- Firebase ortak kayıt sistemi -->
-  <script src="./firebase-bridge.js?v=28"></script>
+  <script src="./firebase-bridge.js?v=29"></script>
 
   <!-- Uygulama Mantığı -->
   <script>
@@ -1041,6 +1042,16 @@
       });
       document.getElementById('fin-filter').addEventListener('change',renderFinance);
       document.getElementById('fin-status-filter').addEventListener('change',renderFinance);
+      document.getElementById('fin-export-pdf').addEventListener('click',()=>{
+        const rows=financeRead().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+        const money=v=>(Number(v)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
+        const sum=type=>rows.filter(r=>r.type===type).reduce((n,r)=>n+(Number(r.amount)||0),0);
+        const body=rows.map(r=>'<tr><td>'+financeEsc(r.date)+'</td><td>'+(r.type==='income'?'GELİR':r.type==='expense'?'GİDER':'HAKEDİŞ')+'</td><td>'+financeEsc(r.title)+'</td><td>'+financeEsc(r.party||'-')+'</td><td>'+financeEsc(r.status||'-')+'</td><td class="num">'+money(r.amount)+'</td></tr>').join('');
+        const win=window.open('','_blank');
+        if(!win){showToast('PDF penceresi açılamadı. Açılır pencerelere izin ver.','error');return;}
+        win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Gelir Gider Raporu</title><style>body{font:12px Arial,sans-serif;color:#172033;margin:24px}h1{margin:0 0 6px}p{color:#475569}table{border-collapse:collapse;width:100%;margin-top:18px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#e2e8f0}.num{text-align:right;white-space:nowrap}.totals{display:flex;gap:24px;margin-top:16px;font-weight:bold}.empty{padding:18px;text-align:center}</style></head><body><h1>YOL & BETON – Gelir / Gider Raporu</h1><p>Rapor tarihi: '+new Date().toLocaleString('tr-TR')+' • Güncel kayıtlar</p><div class="totals"><span>Toplam gelir: '+money(sum('income'))+'</span><span>Toplam gider: '+money(sum('expense'))+'</span><span>Net bakiye: '+money(sum('income')-sum('expense'))+'</span></div><table><thead><tr><th>Tarih</th><th>Tür</th><th>Açıklama</th><th>Firma / Kişi</th><th>Durum</th><th>Tutar</th></tr></thead><tbody>'+(body||'<tr><td colspan="6" class="empty">Kayıt bulunamadı.</td></tr>')+'</tbody></table><script>window.onload=()=>window.print()<\\/script></body></html>');
+        win.document.close();win.focus();
+      });
       window.addEventListener('yb:remote-updated',()=>{if(!tabFinance.classList.contains('hidden'))renderFinance();});
       clearFinanceForm();
 
