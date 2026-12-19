@@ -1969,8 +1969,14 @@
       window.closePourCrushing = () => { activePourEditor=null; renderPourRecords(); };
       window.savePourCrushing = (id,age) => {
         const rec = pourRecords.find(r=>r.id===id); if(!rec) return;
-        const loads = [1,2,3].map(n=>Number(document.getElementById('pour-'+age+'-'+id+'-'+n)?.value));
-        if(loads.some(v=>!Number.isFinite(v)||v<=0)){ showToast('Üç numunenin kN değerini de gir.', 'error'); return; }
+        const loadInputs = [1,2,3].map(n=>document.getElementById('pour-'+age+'-'+id+'-'+n));
+        const loads = loadInputs.map(el=>{const raw=String(el?.value ?? '').trim().replace(',', '.');return raw===''?NaN:Number(raw);});
+        const missingIndex = loads.findIndex(v=>!Number.isFinite(v)||v<=0);
+        if(missingIndex!==-1){
+          showToast((missingIndex+1)+'. numunenin kN değerini kontrol et. Üç değerin de sıfırdan büyük olması gerekiyor.','error');
+          loadInputs[missingIndex]?.focus();
+          return;
+        }
         const mpas = loads.map(mpaForLoad);
         rec.crushings = rec.crushings || {};
         rec.crushings[age] = {loads,mpas,average:Number((mpas.reduce((a,b)=>a+b,0)/3).toFixed(2)),savedAt:new Date().toISOString()};
