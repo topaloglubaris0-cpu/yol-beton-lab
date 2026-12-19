@@ -661,6 +661,39 @@
       </section>
 
 
+      <section id="tab-finance" class="hidden space-y-5">
+        <div class="rounded-2xl border border-safety-500/40 bg-gradient-to-br from-asphalt-800 to-asphalt-950 p-4">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-safety-400">Şirket finansı</span>
+          <h2 class="mt-2 text-xl font-black text-white">Finans & Hakediş</h2>
+          <p class="mt-1 text-xs text-slate-400">Gelir, gider, hakediş ve ödeme takibini tek ekrandan yönet.</p>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-asphalt-950/80 p-3"><p class="text-[10px] text-slate-400">Toplam gelir</p><p id="fin-income-total" class="mt-1 text-lg font-black text-emerald-400">₺0,00</p></div>
+            <div class="rounded-xl bg-asphalt-950/80 p-3"><p class="text-[10px] text-slate-400">Toplam gider</p><p id="fin-expense-total" class="mt-1 text-lg font-black text-rose-400">₺0,00</p></div>
+            <div class="rounded-xl bg-asphalt-950/80 p-3"><p class="text-[10px] text-slate-400">Bekleyen hakediş</p><p id="fin-pending-total" class="mt-1 text-lg font-black text-amber-300">₺0,00</p></div>
+            <div class="rounded-xl bg-asphalt-950/80 p-3"><p class="text-[10px] text-slate-400">Net bakiye</p><p id="fin-balance-total" class="mt-1 text-lg font-black text-white">₺0,00</p></div>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-asphalt-700 bg-asphalt-800 p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">Yeni finans kaydı</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs font-bold text-slate-300">Kayıt türü<select id="fin-type" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"><option value="income">Gelir</option><option value="expense">Gider</option><option value="hakediş">Hakediş</option></select></label>
+            <label class="text-xs font-bold text-slate-300">Tarih<input id="fin-date" type="date" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="col-span-2 text-xs font-bold text-slate-300">İş / açıklama<input id="fin-title" maxlength="120" placeholder="Örn. Yol yapım işi 1. hakediş" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-3 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Firma / kişi<input id="fin-party" maxlength="100" placeholder="Firma veya kişi" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Tutar (₺)<input id="fin-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"></label>
+            <label class="col-span-2 text-xs font-bold text-slate-300">Ödeme durumu<select id="fin-status" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-white"><option value="Bekliyor">Bekliyor</option><option value="Ödendi">Ödendi</option><option value="Kısmi ödendi">Kısmi ödendi</option></select></label>
+            <label class="col-span-2 text-xs font-bold text-slate-300">Not<input id="fin-note" maxlength="250" placeholder="İsteğe bağlı açıklama" class="mt-1 w-full h-11 rounded-lg bg-asphalt-900 border border-asphalt-700 px-3 text-white"></label>
+          </div>
+          <button type="button" id="fin-save" class="w-full h-12 rounded-xl bg-safety-500 text-asphalt-950 font-extrabold">Finans Kaydını Kaydet</button>
+          <p id="fin-editing" class="hidden text-xs text-amber-300">Düzenleme modu açık.</p>
+        </div>
+        <div class="rounded-2xl border border-asphalt-700 bg-asphalt-800 p-4 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold text-white">Finans hareketleri</h3><span id="fin-count" class="text-xs text-slate-400">0 kayıt</span></div>
+          <div class="grid grid-cols-2 gap-2"><select id="fin-filter" class="h-10 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-xs text-white"><option value="all">Tüm kayıtlar</option><option value="income">Gelir</option><option value="expense">Gider</option><option value="hakediş">Hakediş</option></select><select id="fin-status-filter" class="h-10 rounded-lg bg-asphalt-900 border border-asphalt-700 px-2 text-xs text-white"><option value="all">Tüm durumlar</option><option value="Bekliyor">Bekliyor</option><option value="Ödendi">Ödendi</option><option value="Kısmi ödendi">Kısmi ödendi</option></select></div>
+          <div id="fin-list" class="space-y-2"><p class="text-xs text-slate-500">Henüz finans kaydı yok.</p></div>
+        </div>
+      </section>
+
       <section id="tab-logistics" class="hidden space-y-5">
         <div class="bg-asphalt-800 rounded-2xl p-4 border border-asphalt-700 shadow-lg space-y-4">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-safety-400"><i class="fa-solid fa-truck mr-2"></i>Nakliyat Kaydı</h2>
@@ -761,6 +794,7 @@
         <i class="fa-solid fa-helmet-safety text-lg"></i>
         <span class="text-xs tracking-tight">Saha & Lab Kaydı</span>
       </button>
+      <button type="button" id="nav-finance" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-wallet text-lg"></i><span class="text-[10px]">Finans</span></button>
       <button type="button" id="nav-logistics" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-truck-fast text-lg"></i><span class="text-[10px] tracking-tight">Nakliyat / Asfalt</span></button>
     </nav>
 
@@ -884,10 +918,12 @@
       const navField = document.getElementById('nav-field');
       const navRecords = document.getElementById('nav-records');
       const navLogistics = document.getElementById('nav-logistics');
+      const navFinance = document.getElementById('nav-finance');
       const tabCrushing = document.getElementById('tab-crushing');
       const tabRecords = document.getElementById('tab-records');
       const tabField = document.getElementById('tab-field');
       const tabLogistics = document.getElementById('tab-logistics');
+      const tabFinance = document.getElementById('tab-finance');
       const tabPours = document.getElementById('tab-pours');
       const tabPourRecords = document.getElementById('tab-pour-records');
       const switchTab = (tabName) => {
@@ -898,6 +934,7 @@
         tabPourRecords.classList.toggle('hidden', tabName !== 'records');
         tabField.classList.toggle('hidden', tabName !== 'field');
         tabLogistics.classList.toggle('hidden', tabName !== 'logistics');
+        tabFinance.classList.toggle('hidden', tabName !== 'finance');
         const activeClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
         const inactiveClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
         navDashboard.className = tabName === 'dashboard' ? activeClass : inactiveClass;
@@ -905,6 +942,8 @@
         navRecords.className = tabName === 'records' ? activeClass : inactiveClass;
         navField.className = tabName === 'field' ? activeClass : inactiveClass;
         navLogistics.className = tabName === 'logistics' ? activeClass : inactiveClass;
+        navFinance.className = tabName === 'finance' ? activeClass : inactiveClass;
+        if (tabName === 'finance') renderFinance();
         if (tabName === 'records') renderPourRecords();
         if (tabName === 'dashboard') renderDashboard();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -914,6 +953,63 @@
       navRecords.addEventListener('click', () => switchTab('records'));
       navField.addEventListener('click', () => switchTab('field'));
       navLogistics.addEventListener('click', () => switchTab('logistics'));
+      navFinance.addEventListener('click', () => switchTab('finance'));
+
+      // FINANS & HAKEDİŞ - ortak Firebase kayıtları
+      const financeKey = 'yb_finance_records';
+      const financeRead = () => { try { const v = JSON.parse(localStorage.getItem(financeKey) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+      const financeMoney = value => (Number(value)||0).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+      const financeEsc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      let financeEditing = null;
+      function renderFinance() {
+        const rows = financeRead().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+        const total = type => rows.filter(r=>r.type===type).reduce((n,r)=>n+(Number(r.amount)||0),0);
+        const income = total('income'), expense = total('expense'), pending = rows.filter(r=>r.type==='hakediş' && r.status!=='Ödendi').reduce((n,r)=>n+(Number(r.amount)||0),0);
+        document.getElementById('fin-income-total').textContent=financeMoney(income);
+        document.getElementById('fin-expense-total').textContent=financeMoney(expense);
+        document.getElementById('fin-pending-total').textContent=financeMoney(pending);
+        document.getElementById('fin-balance-total').textContent=financeMoney(income-expense);
+        const typeFilter=document.getElementById('fin-filter').value, statusFilter=document.getElementById('fin-status-filter').value;
+        const shown=rows.filter(r=>(typeFilter==='all'||r.type===typeFilter)&&(statusFilter==='all'||r.status===statusFilter));
+        document.getElementById('fin-count').textContent=shown.length+' kayıt';
+        const list=document.getElementById('fin-list');
+        if(!shown.length){list.innerHTML='<p class="text-xs text-slate-500">Bu filtrede kayıt bulunamadı.</p>';return;}
+        list.innerHTML=shown.map(r=>{
+          const typeName=r.type==='income'?'GELİR':r.type==='expense'?'GİDER':'HAKEDİŞ';
+          const tone=r.type==='income'?'text-emerald-400':r.type==='expense'?'text-rose-400':'text-amber-300';
+          const del=window.ybCanDelete&&window.ybCanDelete()?'<button type="button" data-fin-delete="'+financeEsc(r.id)+'" class="rounded-lg bg-rose-900/60 px-3 py-2 text-xs font-bold text-rose-200">Sil</button>':'';
+          return '<article class="rounded-xl border border-asphalt-700 bg-asphalt-900 p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div><p class="text-[10px] font-extrabold '+tone+'">'+typeName+' • '+financeEsc(r.status)+'</p><p class="mt-1 text-sm font-bold text-white">'+financeEsc(r.title)+'</p><p class="text-[10px] text-slate-400">'+financeEsc(r.party||'Firma belirtilmedi')+' • '+financeEsc(r.date)+'</p></div><strong class="whitespace-nowrap text-sm '+tone+'">'+financeMoney(r.amount)+'</strong></div>'+(r.note?'<p class="text-[11px] text-slate-400">'+financeEsc(r.note)+'</p>':'')+'<div class="flex gap-2"><button type="button" data-fin-edit="'+financeEsc(r.id)+'" class="rounded-lg bg-asphalt-700 px-3 py-2 text-xs font-bold text-sky-300">Düzenle</button>'+del+'</div></article>';
+        }).join('');
+      }
+      function clearFinanceForm(){
+        ['type','title','party','amount','status','note'].forEach(k=>document.getElementById('fin-'+k).value=k==='type'?'income':k==='status'?'Bekliyor':'');
+        document.getElementById('fin-date').value=getTodayISO(); financeEditing=null;
+        document.getElementById('fin-editing').classList.add('hidden');
+        document.getElementById('fin-save').textContent='Finans Kaydını Kaydet';
+      }
+      document.getElementById('fin-save').addEventListener('click',()=>{
+        const rec={type:document.getElementById('fin-type').value,date:document.getElementById('fin-date').value,title:document.getElementById('fin-title').value.trim(),party:document.getElementById('fin-party').value.trim(),amount:Number(document.getElementById('fin-amount').value),status:document.getElementById('fin-status').value,note:document.getElementById('fin-note').value.trim()};
+        if(!rec.date||!rec.title||!Number.isFinite(rec.amount)||rec.amount<=0){showToast('Tarih, açıklama ve sıfırdan büyük tutar zorunludur.','error');return;}
+        const rows=financeRead();
+        if(financeEditing){const i=rows.findIndex(r=>String(r.id)===String(financeEditing));if(i>=0)rows[i]={...rows[i],...rec};}
+        else rows.push({...rec,id:'fin_'+Date.now()});
+        localStorage.setItem(financeKey,JSON.stringify(rows));clearFinanceForm();renderFinance();showToast('Finans kaydı kaydedildi.','success');
+      });
+      document.getElementById('fin-list').addEventListener('click',event=>{
+        const edit=event.target.closest('[data-fin-edit]'), del=event.target.closest('[data-fin-delete]');
+        const rows=financeRead();
+        if(edit){const r=rows.find(x=>String(x.id)===edit.dataset.finEdit);if(!r)return;financeEditing=r.id;
+          ['type','date','title','party','amount','status','note'].forEach(k=>document.getElementById('fin-'+k).value=r[k]??'');
+          document.getElementById('fin-editing').classList.remove('hidden');document.getElementById('fin-save').textContent='Değişiklikleri Kaydet';window.scrollTo({top:0,behavior:'smooth'});
+        }
+        if(del){if(!(window.ybCanDelete&&window.ybCanDelete()))return;if(!confirm('Bu finans kaydını silmek istediğine emin misin?'))return;
+          localStorage.setItem(financeKey,JSON.stringify(rows.filter(x=>String(x.id)!==del.dataset.finDelete)));renderFinance();showToast('Finans kaydı silindi.','success');
+        }
+      });
+      document.getElementById('fin-filter').addEventListener('change',renderFinance);
+      document.getElementById('fin-status-filter').addEventListener('change',renderFinance);
+      window.addEventListener('yb:remote-updated',()=>{if(!tabFinance.classList.contains('hidden'))renderFinance();});
+      clearFinanceForm();
 
       const logisticsDefs = {
         transport: { prefix: 'tr', fields: ['date','plate','driver','material','from','to','tonnage','trips'], labels: ['Tarih','Plaka','Şoför','Malzeme','Yükleme','Boşaltma','Tonaj','Sefer'] },
