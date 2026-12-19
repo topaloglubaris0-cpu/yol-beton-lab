@@ -115,6 +115,8 @@
       #yb-app-shell nav button{min-width:0;height:58px;border-radius:13px}
       #yb-app-shell nav button span{font-size:11px;white-space:nowrap}
     }
+    .yb-bottom-nav .nav-btn{flex:0 0 76px;min-width:76px}
+    @media(min-width:900px){.yb-bottom-nav{justify-content:space-around;overflow:visible}.yb-bottom-nav .nav-btn{flex:1 1 0;min-width:0}}
     @media(max-width:899px){#yb-app-shell{box-shadow:0 0 50px rgba(0,0,0,.35)}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
@@ -841,10 +843,24 @@
           <p class="text-[10px] text-slate-500">Rapor, seçilen ay ve araç için kaydedilmiş filo işlem tutarlarını kullanır.</p>
         </div>
       </section>
+      <section id="tab-support" class="hidden space-y-4">
+        <div class="rounded-2xl border border-safety-500/40 bg-gradient-to-br from-asphalt-800 to-asphalt-950 p-5 text-center">
+          <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-safety-500 text-asphalt-950"><i class="fa-solid fa-headset text-3xl"></i></div>
+          <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-safety-400">YOL & BETON</p>
+          <h2 class="mt-2 text-xl font-black text-white">Geliştirici & Yardım</h2>
+          <p class="mt-2 text-xs leading-relaxed text-slate-400">Uygulamayla ilgili soru, öneri veya teknik destek için geliştiriciyle iletişime geçebilirsin.</p>
+        </div>
+        <div class="rounded-2xl border border-asphalt-700 bg-asphalt-800 p-4">
+          <div class="flex items-center gap-3"><div class="flex h-11 w-11 items-center justify-center rounded-xl bg-safety-500/15 text-safety-400"><i class="fa-solid fa-code text-xl"></i></div><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Uygulama geliştiricisi</p><h3 class="text-base font-extrabold text-white">Barış TOPALOĞLU</h3></div></div>
+        </div>
+        <a href="https://wa.me/905445812889?text=Merhaba%20Bar%C4%B1%C5%9F%20Bey%2C%20YOL%20%26%20BETON%20uygulamas%C4%B1yla%20ilgili%20yard%C4%B1m%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" class="flex min-h-16 items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-4"><div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400"><i class="fa-brands fa-whatsapp text-2xl"></i></div><div class="min-w-0 flex-1"><p class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">WhatsApp destek</p><p class="text-sm font-extrabold text-white">0544 581 2889</p></div><i class="fa-solid fa-arrow-up-right-from-square text-emerald-400"></i></a>
+        <a href="mailto:topaloglubaris0@gmail.com?subject=YOL%20%26%20BETON%20Destek" class="flex min-h-16 items-center gap-3 rounded-2xl border border-sky-500/30 bg-sky-950/30 p-4"><div class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400"><i class="fa-solid fa-envelope text-xl"></i></div><div class="min-w-0 flex-1"><p class="text-[10px] font-bold uppercase tracking-wider text-sky-300">E-posta destek</p><p class="break-all text-sm font-extrabold text-white">topaloglubaris0@gmail.com</p></div><i class="fa-solid fa-arrow-up-right-from-square text-sky-400"></i></a>
+        <p class="px-2 text-center text-[10px] text-slate-500">YOL & BETON • Geliştirici destek merkezi</p>
+      </section>
     </main>
 
     <!-- Sabit Alt Navigasyon Çubuğu (Bottom Navigation Bar) -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 bg-asphalt-900/95 backdrop-blur-md border-t-2 border-asphalt-800 px-3 py-2 flex items-center justify-around gap-2 shadow-[0_-10px_25px_rgba(0,0,0,0.5)]">
+    <nav class="yb-bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 bg-asphalt-900/95 backdrop-blur-md border-t-2 border-asphalt-800 px-3 py-2 flex items-center justify-start gap-2 shadow-[0_-10px_25px_rgba(0,0,0,0.5)]">
       <button type="button" id="nav-dashboard" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20"><i class="fa-solid fa-gauge-high text-lg"></i><span class="text-[10px]">Panel</span></button>
       <button type="button" id="nav-crushing" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold">
         <i class="fa-solid fa-compress text-lg"></i>
@@ -863,6 +879,7 @@
       <button type="button" id="nav-finance" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-wallet text-lg"></i><span class="text-[10px]">Finans</span></button>
       <button type="button" id="nav-stock" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-boxes-stacked text-lg"></i><span class="text-[10px]">Stok</span></button><button type="button" id="nav-personnel" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 font-bold"><i class="fa-solid fa-users text-lg"></i><span class="text-[10px]">Personel</span></button>
       <button type="button" id="nav-logistics" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-truck-fast text-lg"></i><span class="text-[10px] tracking-tight">Nakliyat / Asfalt</span></button>
+      <button type="button" id="nav-support" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-circle-question text-lg"></i><span class="text-[10px]">Yardım</span></button>
     </nav>
 
   </div>
@@ -985,6 +1002,8 @@
       // 3. NAVİGASYON (SEKME GEÇİŞLERİ)
       // =========================================================================
       const navDashboard = document.getElementById('nav-dashboard');
+      const navSupport = document.getElementById('nav-support');
+      const tabSupport = document.getElementById('tab-support');
       const tabDashboard = document.getElementById('tab-dashboard');
       const navCrushing = document.getElementById('nav-crushing');
       const navField = document.getElementById('nav-field');
@@ -1010,6 +1029,7 @@
         tabLogistics.classList.toggle('hidden', tabName !== 'logistics');
         tabFinance.classList.toggle('hidden', tabName !== 'finance');
         tabPersonnel.classList.toggle('hidden', tabName !== 'personnel');
+        tabSupport.classList.toggle('hidden', tabName !== 'support');
         const activeClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
         const inactiveClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
         navDashboard.className = tabName === 'dashboard' ? activeClass : inactiveClass;
@@ -1019,6 +1039,7 @@
         navLogistics.className = tabName === 'logistics' ? activeClass : inactiveClass;
         navFinance.className = tabName === 'finance' ? activeClass : inactiveClass;
         navPersonnel.className = tabName === 'personnel' ? activeClass : inactiveClass;
+        navSupport.className = tabName === 'support' ? activeClass : inactiveClass;
         if (tabName === 'finance') renderFinance();
         if (tabName === 'personnel') window.renderPersonnelModule && window.renderPersonnelModule();
         if (tabName === 'records') renderPourRecords();
@@ -1032,6 +1053,7 @@
       navLogistics.addEventListener('click', () => switchTab('logistics'));
       navFinance.addEventListener('click', () => switchTab('finance'));
       navPersonnel.addEventListener('click', () => switchTab('personnel'));
+      navSupport.addEventListener('click', () => switchTab('support'));
 
       // FINANS & HAKEDİŞ - ortak Firebase kayıtları
       const financeKey = 'yb_finance_records';
