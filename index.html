@@ -2217,8 +2217,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           const records=readPours();
           const rec=records.find(r=>r.id===id);
           if(!rec) throw new Error('Döküm kaydı bulunamadı.');
-          const loads=[1,2,3].map(n=>Number(document.getElementById('fallback-'+age+'-'+id+'-'+n)?.value));
-          if(loads.some(v=>!Number.isFinite(v)||v<=0)) { alert('Üç numunenin kN değerini de gir.'); return; }
+          const loadInputs=[1,2,3].map(n=>document.getElementById('fallback-'+age+'-'+id+'-'+n));
+          const loads=loadInputs.map(el=>{const raw=String(el?.value??'').trim().replace(',','.');return raw===''?NaN:Number(raw);});
+          const missingIndex=loads.findIndex(v=>!Number.isFinite(v)||v<=0);
+          if(missingIndex!==-1){alert((missingIndex+1)+'. numunenin kN değerini kontrol et. Üç değerin de sıfırdan büyük olması gerekiyor.');loadInputs[missingIndex]?.focus();return;}
           const mpas=loads.map(v=>Number((v*1000/22500).toFixed(2)));
           rec.crushings=rec.crushings||{};
           rec.crushings[age]={loads,mpas,average:Number((mpas.reduce((a,b)=>a+b,0)/3).toFixed(2)),savedAt:new Date().toISOString()};
