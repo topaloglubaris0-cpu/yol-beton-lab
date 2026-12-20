@@ -15,7 +15,7 @@ const $=id=>document.getElementById(id);const API='https://v3.football.api-sport
 const localDate=()=>{const d=new Date();return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)};
 $('matchDate').value=localDate();$('apiKey').value=localStorage.getItem('ttk_api_key')||'';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function statusText(s){const m={NS:'Başlamadı',TBD:'Saat bekleniyor',1H:'1. yarı',HT:'Devre arası',2H:'2. yarı',ET:'Uzatmalar',P:'Penaltılar',FT:'Bitti',AET:'Uzatmalarda bitti',PEN:'Penaltılarla bitti',PST:'Ertelendi',CANC:'İptal',ABD:'Durduruldu',SUSP:'Askıda',LIVE:'Canlı'};return m[s]||s||'Durum bilinmiyor'}
+function statusText(s){const m={NS:'Başlamadı',TBD:'Saat bekleniyor','1H':'1. yarı',HT:'Devre arası','2H':'2. yarı',ET:'Uzatmalar',P:'Penaltılar',FT:'Bitti',AET:'Uzatmalarda bitti',PEN:'Penaltılarla bitti',PST:'Ertelendi',CANC:'İptal',ABD:'Durduruldu',SUSP:'Askıda',LIVE:'Canlı'};return m[s]||s||'Durum bilinmiyor'}
 function isFinished(s){return ['FT','AET','PEN'].includes(s)}function isUpcoming(s){return !isFinished(s)&&!['PST','CANC','ABD'].includes(s)}
 function timeOf(date){return new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}).format(new Date(date))}
 async function api(path){const key=localStorage.getItem('ttk_api_key');const res=await fetch(API+path,{headers:{'x-apisports-key':key}});const data=await res.json();if(!res.ok||data.errors&&Object.keys(data.errors).length)throw new Error(JSON.stringify(data.errors||data.message||res.status));return data}
