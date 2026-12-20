@@ -126,8 +126,11 @@
       #yb-app-shell nav button{min-width:0;height:58px;border-radius:13px}
       #yb-app-shell nav button span{font-size:11px;white-space:nowrap}
     }
-    .yb-bottom-nav .nav-btn{flex:0 0 76px;min-width:76px}
-    @media(min-width:900px){.yb-bottom-nav{justify-content:space-around;overflow:visible}.yb-bottom-nav .nav-btn{flex:1 1 0;min-width:0}}
+    /* Mobil alt menü: parmakla sağa-sola kaydırılabilir */
+    .yb-bottom-nav{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;justify-content:flex-start;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+    .yb-bottom-nav::-webkit-scrollbar{display:none}
+    .yb-bottom-nav .nav-btn{flex:0 0 76px;min-width:76px;scroll-snap-align:start}
+    @media(min-width:900px){.yb-bottom-nav{justify-content:space-around;overflow:visible;touch-action:auto;scroll-snap-type:none}.yb-bottom-nav .nav-btn{flex:1 1 0;min-width:0}}
     @media(max-width:899px){#yb-app-shell{box-shadow:0 0 50px rgba(0,0,0,.35)}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
