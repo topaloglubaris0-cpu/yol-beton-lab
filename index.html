@@ -1122,6 +1122,10 @@
       const navLogistics = document.getElementById('nav-logistics');
       const navFinance = document.getElementById('nav-finance');
       const navPersonnel = document.getElementById('nav-personnel');
+      const navStock = document.getElementById('nav-stock');
+      const navGps = document.getElementById('nav-gps');
+      const tabStock = document.getElementById('tab-stock');
+      const tabGps = document.getElementById('tab-gps');
       const tabCrushing = document.getElementById('tab-crushing');
       const tabRecords = document.getElementById('tab-records');
       const tabField = document.getElementById('tab-field');
@@ -1140,6 +1144,8 @@
         tabLogistics.classList.toggle('hidden', tabName !== 'logistics');
         tabFinance.classList.toggle('hidden', tabName !== 'finance');
         tabPersonnel.classList.toggle('hidden', tabName !== 'personnel');
+        tabStock.classList.add('hidden');
+        tabGps.classList.add('hidden');
         tabSupport.classList.toggle('hidden', tabName !== 'support');
         const activeClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
         const inactiveClass = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
@@ -1150,6 +1156,8 @@
         navLogistics.className = tabName === 'logistics' ? activeClass : inactiveClass;
         navFinance.className = tabName === 'finance' ? activeClass : inactiveClass;
         navPersonnel.className = tabName === 'personnel' ? activeClass : inactiveClass;
+        navStock.className = inactiveClass;
+        navGps.className = inactiveClass;
         navSupport.className = tabName === 'support' ? activeClass : inactiveClass;
         if (tabName === 'finance') renderFinance();
         if (tabName === 'personnel') window.renderPersonnelModule && window.renderPersonnelModule();
