@@ -944,6 +944,29 @@
         </div>
         <p class="px-2 text-center text-[10px] text-slate-500">YOL & BETON • Geliştirici destek merkezi</p>
       </section>
+
+      <section id="tab-gps" class="hidden space-y-4">
+        <div class="rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-950/80 via-asphalt-900 to-asphalt-950 p-4">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300">Konum destekli saha kaydı</span><h2 class="mt-2 text-2xl font-black text-white">SAHA KONUM & KM</h2>
+          <p class="mt-2 text-xs leading-5 text-slate-300">Bulunduğun noktayı GPS ile kaydet. Daha sonra konumunu kontrol ederek en yakın kayıtlı KM ve ano bilgisini gör.</p>
+          <div class="mt-4 grid grid-cols-2 gap-2"><div class="rounded-xl bg-black/25 p-3"><p class="text-[10px] text-slate-400">Kayıtlı noktalar</p><p id="gps-total" class="mt-1 text-2xl font-black text-white">0</p></div><div class="rounded-xl bg-black/25 p-3"><p class="text-[10px] text-slate-400">Konum durumu</p><p id="gps-status" class="mt-1 text-sm font-bold text-amber-300">Henüz alınmadı</p></div></div>
+        </div>
+        <div class="rounded-2xl border border-asphalt-700 bg-asphalt-800 p-4 space-y-3"><h3 class="font-extrabold text-white">Yeni nokta kaydet</h3>
+          <label class="block text-xs font-bold text-slate-300">Proje / Şantiye<input id="gps-project" maxlength="100" placeholder="Örn. Hopa-Artvin yolu" class="mt-1 h-11 w-full rounded-lg border border-asphalt-700 bg-asphalt-950 px-3 text-white"></label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-bold text-slate-300">İş türü<select id="gps-work" class="mt-1 h-11 w-full rounded-lg border border-asphalt-700 bg-asphalt-950 px-2 text-white"><option>PMT</option><option>PMAT</option><option>Asfalt</option><option>Tünel kemer betonu</option><option>Taban betonu</option><option>İstinat / sanat yapısı</option><option>Diğer</option></select></label>
+            <label class="text-xs font-bold text-slate-300">Şerit / yön<input id="gps-lane" maxlength="60" placeholder="Sağ / Sol / Gidiş" class="mt-1 h-11 w-full rounded-lg border border-asphalt-700 bg-asphalt-950 px-2 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Kilometre (KM)<input id="gps-km" maxlength="30" placeholder="Örn. 12+350" class="mt-1 h-11 w-full rounded-lg border border-asphalt-700 bg-asphalt-950 px-3 text-white"></label>
+            <label class="text-xs font-bold text-slate-300">Ano numarası<input id="gps-ano" maxlength="40" placeholder="Örn. 1 / 2 / 3" class="mt-1 h-11 w-full rounded-lg border border-asphalt-700 bg-asphalt-950 px-3 text-white"></label>
+          </div>
+          <label class="block text-xs font-bold text-slate-300">Açıklama<input id="gps-note" maxlength="250" placeholder="İsteğe bağlı not" class="mt-1 h-11 w-full rounded-lg border border-asphalt-700 bg-asphalt-950 px-3 text-white"></label>
+          <div class="rounded-xl border border-sky-500/30 bg-sky-950/20 p-3 text-xs text-sky-200"><i class="fa-solid fa-location-crosshairs mr-1"></i> Kaydet tuşuna bastığında telefonun GPS konumu ve doğruluk payı alınır. Tarayıcı konum izni isteyebilir.</div>
+          <button id="gps-save" type="button" class="w-full rounded-xl bg-emerald-500 py-3 font-extrabold text-emerald-950"><i class="fa-solid fa-location-dot mr-2"></i>GPS KONUMUYLA KAYDET</button><p id="gps-save-message" class="text-center text-xs text-slate-400" aria-live="polite"></p>
+        </div>
+        <div class="rounded-2xl border border-amber-500/40 bg-gradient-to-br from-amber-950/40 to-asphalt-900 p-4 space-y-3"><div><h3 class="text-lg font-black text-white">Şu an hangi KM / anodayım?</h3><p class="mt-1 text-xs text-slate-400">Konumunu alıp kayıtlı noktalarla karşılaştırır.</p></div><button id="gps-locate" type="button" class="w-full rounded-xl bg-amber-400 py-4 text-base font-black text-amber-950"><i class="fa-solid fa-crosshairs mr-2"></i>BEN NEREDEYİM?</button><div id="gps-result" class="rounded-xl bg-asphalt-950 p-3 text-sm text-slate-300">Henüz konum kontrolü yapılmadı.</div></div>
+        <div class="rounded-2xl border border-asphalt-700 bg-asphalt-800 p-4 space-y-3"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold text-white">Kayıtlı saha noktaları</h3><span id="gps-count-label" class="text-[10px] text-slate-400">0 kayıt</span></div><input id="gps-search" placeholder="Proje, KM veya ano ara..." class="h-10 w-full rounded-lg border border-asphalt-700 bg-asphalt-950 px-3 text-sm text-white"><div id="gps-list" class="space-y-2"><p class="text-xs text-slate-500">Henüz saha noktası kaydedilmedi.</p></div></div>
+        <div class="rounded-xl border border-rose-500/30 bg-rose-950/20 p-3 text-[11px] leading-5 text-rose-200"><b>Önemli:</b> GPS açık arazide bile birkaç metre veya daha fazla sapabilir. Bu özellik en yakın kaydettiğin noktayı bulur; ölçüm / aplikasyon cihazı hassasiyeti sağlamaz. Tünel içinde GPS sinyali kaybolabilir; tünel için QR kodlu ano noktaları gibi ek yöntem gerekir.</div>
+      </section>
     </main>
 
     <!-- Sabit Alt Navigasyon Çubuğu (Bottom Navigation Bar) -->
@@ -966,6 +989,7 @@
       <button type="button" id="nav-finance" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-wallet text-lg"></i><span class="text-[10px]">Finans</span></button>
       <button type="button" id="nav-stock" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-boxes-stacked text-lg"></i><span class="text-[10px]">Stok</span></button><button type="button" id="nav-personnel" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 font-bold"><i class="fa-solid fa-users text-lg"></i><span class="text-[10px]">Personel</span></button>
       <button type="button" id="nav-logistics" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-truck-fast text-lg"></i><span class="text-[10px] tracking-tight">Nakliyat / Asfalt</span></button>
+      <button type="button" id="nav-gps" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-location-crosshairs text-lg"></i><span class="text-[10px]">KM & Konum</span></button>
       <button type="button" id="nav-support" class="nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold"><i class="fa-solid fa-circle-question text-lg"></i><span class="text-[10px]">Yardım</span></button>
     </nav>
 
