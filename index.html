@@ -1034,8 +1034,19 @@
 
       // Uygulama Durumu (State)
       let selectedAge = 28;
-      let crushingRecords = JSON.parse(localStorage.getItem('yb_crushing_records') || '[]');
-      let fieldRecords = JSON.parse(localStorage.getItem('yb_field_records') || '[]');
+      // Bozuk/yarım kalmış yerel JSON, ana uygulamanın açılışını ve tüm sekmeleri kilitlemesin.
+      // Hatalı veri silinmez; yalnızca bu oturumda güvenli boş liste kullanılır.
+      const readSafeArray = (key) => {
+        try {
+          const value = JSON.parse(localStorage.getItem(key) || '[]');
+          return Array.isArray(value) ? value : [];
+        } catch (error) {
+          console.error('YOL & BETON yerel kayıt okunamadı:', key, error);
+          return [];
+        }
+      };
+      let crushingRecords = readSafeArray('yb_crushing_records');
+      let fieldRecords = readSafeArray('yb_field_records');
 
       // Bugünün tarihi (YYYY-MM-DD)
       const getTodayISO = () => {
