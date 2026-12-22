@@ -16,7 +16,7 @@
     transport:"yb_transport_records",asphalt:"yb_asphalt_records",fleetVehicles:"yb_fleet_vehicles",
     fleetLogs:"yb_fleet_logs",finance:"yb_finance_records",stock:"yb_stock_records",
     personnel:"yb_personnel_records",attendance:"yb_attendance_records",purchase:"yb_purchase_records",
-    safety:"yb_safety_records",documents:"yb_document_records"
+    safety:"yb_safety_records",documents:"yb_document_records",gps:"yb_gps_records"
   };
   const gate=document.getElementById("yb-auth-gate"),shell=document.getElementById("yb-app-shell");
   const login=document.getElementById("yb-login-form"),reg=document.getElementById("yb-register-form");
