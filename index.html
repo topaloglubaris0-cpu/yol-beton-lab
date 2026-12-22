@@ -1248,49 +1248,7 @@
         const win=window.open('','_blank');
         if(!win){showToast('PDF penceresi açılamadı. Açılır pencerelere izin ver.','error');return;}
         win.onload=()=>win.print();
-        win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Gelir Gider Raporu</title><style>body{font:12px Arial,sans-serif;color:#172033;margin:24px}h1{margin:0 0 6px}p{color:#475569}table{border-collapse:collapse;width:100%;margin-top:18px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#e2e8f0}.num{text-align:right;white-space:nowrap}.totals{display:flex;gap:24px;margin-top:16px;font-weight:bold}.empty{padding:18px;text-align:center}</style></head><body><h1>YOL & BETON – Gelir / Gider Raporu</h1><p>Rapor tarihi: '+new Date().toLocaleString('tr-TR')+' • Güncel kayıtlar</p><div class="totals"><span>Toplam gelir: '+money(sum('income'))+'</span><span>Toplam gider: '+money(sum('expense'))+'</span><span>Net bakiye: '+money(sum('income')-sum('expense'))+'</span></div><table><thead><tr><th>Tarih</th><th>Tür</th><th>Açıklama</th><th>Firma / Kişi</th><th>Durum</th><th>Tutar</th></tr></thead><tbody>'+(body||'<tr><td colspan="6" class="empty">Kayıt bulunamadı.</td></tr>')+'</tbody></table><script>window.onload=()=>window.print()<\\/script>
-
-
-<script>
-/* YOL & BETON LAB - bağımsız güvenli sekme geçişi */
-(function () {
-  const tabs = {
-    'nav-dashboard': 'tab-dashboard',
-    'nav-crushing': 'tab-pours',
-    'nav-records': 'tab-pour-records',
-    'nav-field': 'tab-field',
-    'nav-finance': 'tab-finance',
-    'nav-stock': 'tab-stock',
-    'nav-personnel': 'tab-personnel',
-    'nav-logistics': 'tab-logistics',
-    'nav-support': 'tab-support',
-    'nav-gps': 'tab-gps'
-  };
-  function showTab(tabId, navId) {
-    const main = document.querySelector('#yb-app-shell main');
-    if (!main) return;
-    Object.values(tabs).forEach(id => {
-      const section = document.getElementById(id);
-      if (section) section.classList.add('hidden');
-    });
-    const selected = document.getElementById(tabId);
-    if (selected) selected.classList.remove('hidden');
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-asphalt-800 text-slate-400 hover:text-white font-bold';
-    });
-    const active = document.getElementById(navId);
-    if (active) active.className = 'nav-btn flex-1 h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition bg-safety-500 text-asphalt-950 font-extrabold shadow-md shadow-safety-500/20';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  document.addEventListener('click', function (event) {
-    const button = event.target.closest ? event.target.closest('button[id]') : null;
-    if (!button || !tabs[button.id]) return;
-    showTab(tabs[button.id], button.id);
-  }, true);
-})();
-</script>
-
-</body></html>');
+        win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Gelir Gider Raporu</title><style>body{font:12px Arial,sans-serif;color:#172033;margin:24px}h1{margin:0 0 6px}p{color:#475569}table{border-collapse:collapse;width:100%;margin-top:18px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#e2e8f0}.num{text-align:right;white-space:nowrap}.totals{display:flex;gap:24px;margin-top:16px;font-weight:bold}.empty{padding:18px;text-align:center}</style></head><body><h1>YOL & BETON – Gelir / Gider Raporu</h1><p>Rapor tarihi: '+new Date().toLocaleString('tr-TR')+' • Güncel kayıtlar</p><div class="totals"><span>Toplam gelir: '+money(sum('income'))+'</span><span>Toplam gider: '+money(sum('expense'))+'</span><span>Net bakiye: '+money(sum('income')-sum('expense'))+'</span></div><table><thead><tr><th>Tarih</th><th>Tür</th><th>Açıklama</th><th>Firma / Kişi</th><th>Durum</th><th>Tutar</th></tr></thead><tbody>'+(body||'<tr><td colspan="6" class="empty">Kayıt bulunamadı.</td></tr>')+'</tbody></table></body></html>');
         win.document.close();win.focus();
       });
       window.addEventListener('yb:remote-updated',()=>{if(!tabFinance.classList.contains('hidden'))renderFinance();});
