@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#17102e"><title>Yılbaşı 4 · Gizli Görev</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17102e;color:#faf4ff;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 10% 5%,#522f80 0,transparent 38%),radial-gradient(ellipse at 95% 30%,#153e53 0,transparent 35%)}main{width:min(100%,560px);margin:auto;padding:20px 16px 40px}header{display:flex;align-items:center;gap:12px;margin-bottom:18px}.logo{background:#f5ca72;color:#39204d;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:26px}h1{margin:0;font-size:26px;letter-spacing:-1px}h2{font-size:24px;line-height:1.2;margin:0 0 12px}h3{margin:0 0 8px}p{margin:6px 0 12px}.muted{color:#c9bddd;font-size:14px}.card{background:#251d40e8;border:1px solid #514268;border-radius:21px;padding:20px;margin-bottom:14px;box-shadow:0 7px 20px #0c092030}.eyebrow{color:#f5ca72;font-size:12px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase}label{display:block;font-size:13px;color:#dfd3ef;font-weight:650;margin:10px 0 4px}input,select,button{font:inherit}input,select{width:100%;padding:11px 12px;min-height:46px;border-radius:11px;border:1px solid #68577c;background:#1b1533;color:white}button{cursor:pointer;border:0;border-radius:12px;padding:13px 15px;font-weight:700;min-height:46px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f5ca72;outline-offset:2px}.primary{background:#f5ca72;color:#2d1b38;width:100%;margin-top:12px}.secondary{background:#3b3058;color:#f8efff;border:1px solid #63527a}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.big{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.2;margin:18px 0;color:#f5ca72;overflow-wrap:anywhere}.secret{background:linear-gradient(135deg,#392956,#183b50);border:1px solid #6f5987;border-radius:16px;text-align:center;padding:24px 12px;margin:12px 0}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.chip{border-radius:30px;padding:5px 11px;font-size:12px;background:#3c3158;color:#e1d5f5}.timer{font-size:62px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;text-align:center;color:#f5ca72}.timerbar{height:7px;background:#47365e;border-radius:8px;overflow:hidden;margin:12px 0}.timerbar div{height:100%;background:#f5ca72;transition:width .25s}.scores{display:grid;gap:7px}.score{background:#302647;border-radius:11px;padding:10px 13px;display:flex;justify-content:space-between;gap:10px}.score b{color:#f5ca72}.vote{width:100%;text-align:left;margin:4px 0;background:#3b3058;color:white;border:1px solid #63527a}.vote.selected{border:2px solid #f5ca72;background:#49365c}.foot{display:flex;justify-content:space-between;align-items:center}.ghost{background:transparent;color:#c9bddd;font-size:13px;padding:6px;min-height:32px}.hidden,[hidden]{display:none!important}.rules li{margin:8px 0}.winner{font-size:27px;color:#f5ca72;font-weight:800}.spark{position:fixed;top:-15px;pointer-events:none;animation:fall 2.6s ease-in forwards;z-index:5}@keyframes fall{to{transform:translateY(110vh) rotate(650deg);opacity:.2}}@media(prefers-reduced-motion:reduce){.spark{display:none}}
+</style></head><body><main>
+<header><div class="logo">🎉</div><div><h1>Yılbaşı 4</h1><div class="muted">Gizli Görev · 4 kişilik parti oyunu</div></div></header>
+<div id="app"></div><div class="foot"><span class="muted">Tek telefon · Sırayla oyna</span><button id="reset" class="ghost" hidden>Oyunu bitir</button></div>
+<script>
+const bank={
+ "Yılbaşı":["Çam ağacı","Havai fişek","Geri sayım","Hediye paketi","Kar küresi","Noel şapkası","Mand alina".replace(" ",""),"Sim","Piyango","Gece yarısı","Kar tanesi","Yeni yıl kararı"],
+ "Yemek":["Mantı","Simit","Kumpir","Baklava","Mercimek çorbası","İskender","Makarna","Tantuni","Künefe","Dolma","Sütlaç","Çiğ köfte","Menemen","Pilav","Tost","Dondurma"],
+ "Gündelik":["Şemsiye","Anahtarlık","Asansör","Terlik","Elektrik süpürgesi","Alarm","Kulaklık","Fırın","Çamaşır makinesi","Bavul","Mum","Şarj aleti","Koltuk","Ayna","Diş fırçası","Saat"],
+ "Hayvanlar":["Penguen","Kedi","Ahtapot","Zürafa","Kaplumbağa","Yunus","Baykuş","Kanguru","Tavşan","Tilki","Fil","Papağan","Kirpi","Köpekbalığı","Kelebek","Deve"],
+ "Yerler":["Metro","Sinema","Kütüphane","Havaalanı","Sahil","Müze","Lunapark","Pazar","Kayak merkezi","Orman","Tiyatro","Stadyum","Hamam","Kamp alanı"],
+ "Eğlence":["Karaoke","Satranç","Bowling","Dans","Bulmaca","Futbol","Hazine avı","Sihirbaz","Paten","Kaykay","Konser","Fotoğraf","Masa tenisi","Video oyunu"]
+};
+const $=id=>document.getElementById(id),app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.trim().toLocaleLowerCase('tr-TR').replace(/\s+/g,' ');
+let names=['Oyuncu 1','Oyuncu 2','Oyuncu 3','Oyuncu 4'],scores=[0,0,0,0],round=0,max=5,phase='setup',index=0,spy=0,word='',category='',seen=new Set(),votes=[],choice=-1,deadline=0,tick=null,clueTurn=0,caught=false,guessed=false;
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function stop(){if(tick!==null){clearInterval(tick);tick=null}}
+function screen(html){stop();app.innerHTML=html;$('reset').hidden=phase==='setup'}
+function card(kicker,title,body){return '<section class="card"><div class="eyebrow">'+kicker+'</div><h2>'+title+'</h2>'+body+'</section>'}
+function btn(id,label,cls='primary'){return '<button id="'+id+'" class="'+cls+'">'+label+'</button>'}
+function bind(id,fn){$(id).onclick=fn}
+function setup(){
+ phase='setup';screen(card('Hazırlık','Gizli Görev',
+ '<p>Üç kişi aynı kelimeyi bilir. Bir kişi casustur. İpuçlarından casusu bulabilecek misiniz?</p>'+
+ [0,1,2,3].map(i=>'<label for="n'+i+'">'+(i+1)+'. oyuncunun adı</label><input id="n'+i+'" maxlength="24" value="'+esc(names[i])+'">').join('')+
+ '<label for="rounds">Tur sayısı</label><select id="rounds">'+[3,5,7,9].map(n=>'<option '+(n===max?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
+ '<label for="deck">Kelime kategorisi</label><select id="deck"><option value="all">Karışık</option>'+Object.keys(bank).map(k=>'<option>'+k+'</option>').join('')+'</select>'+
+ '<p id="err" class="muted"></p>'+btn('start','Oyunu başlat →'))+
+ '<details class="card rules"><summary>Nasıl oynanır?</summary><ol><li>Telefonu sırayla elinize alın ve gizli rolünüzü görün.</li><li>Her oyuncu kelimeyi söylemeden iki tur ipucu verir.</li><li>Herkes gizlice bir kişiye oy verir.</li><li>Casus yakalanırsa kelimeyi tahmin etme şansı kazanır.</li><li>En çok puanı toplayan kazanır.</li></ol></details>');
+ bind('start',()=>{const n=[0,1,2,3].map(i=>$('n'+i).value.trim());if(n.some(x=>!x)||new Set(n.map(norm)).size!==4){$('err').textContent='Dört farklı oyuncu adı girin.';return}names=n;max=Number($('rounds').value);window.deck=$('deck').value;scores=[0,0,0,0];round=0;seen=new Set();nextRound()});
+}
+function nextRound(){
+ round++;const pool=Object.entries(bank).filter(([k])=>window.deck==='all'||k===window.deck).flatMap(([k,ws])=>ws.map(w=>[k,w]));
+ let available=pool.filter(([k,w])=>!seen.has(w));if(!available.length){seen.clear();available=pool}
+ [category,word]=available[Math.floor(Math.random()*available.length)];seen.add(word);spy=Math.floor(Math.random()*4);index=0;votes=[];choice=-1;caught=false;guessed=false;clueTurn=0;roleGate();
+}
+const tag=()=>'<div class="chips"><span class="chip">Tur '+round+' / '+max+'</span><span class="chip">'+esc(category)+'</span></div>';
+function roleGate(){
+ phase='roleGate';screen(card('Gizli rol','Telefonu '+esc(names[index])+' alsın',tag()+
+ '<div class="secret"><p>Diğer oyuncular ekrana bakmasın.</p><div style="font-size:38px">🙈</div></div>'+btn('reveal','Rolümü göster')));
+ bind('reveal',roleReveal);
+}
+function roleReveal(){
+ phase='roleReveal';const isSpy=index===spy;
+ screen(card('Sadece sen gör','Gizli rolün',tag()+'<div class="secret"><div style="font-size:35px">'+(isSpy?'🕵️':'🎊')+'</div><div class="big">'+(isSpy?'CASUS':esc(word))+'</div><p class="muted">'+(isSpy?'Kelimeyi bilmiyorsun. İpuçlarını dinle ve kendini belli etme.':'Bu kelimeyi ipuçlarıyla anlat. Kelimeyi doğrudan söyleme.')+'</p></div>'+btn('hide','Gizle ve telefonu ver')));
+ bind('hide',()=>{index++;if(index<4)roleGate();else clueIntro()});
+}
+function clueIntro(){
+ phase='clue';clueTurn=0;screen(card('İpucu turu','Herkes konuşsun',tag()+
+ '<p>Her kişi kısa bir ipucu söylesin. İki tur oynayın. Kelimeyi açıkça söylemeyin.</p>'+
+ '<div class="secret"><div class="muted">Sıradaki oyuncu</div><div id="speaker" class="big"></div></div>'+
+ '<div class="timer" id="timer">01:30</div><div class="timerbar"><div id="bar" style="width:100%"></div></div>'+
+ btn('advance','Sıradaki oyuncu')+btn('timerBtn','90 saniyelik süreyi başlat','secondary')+btn('voteStart','Oylamaya geç','secondary')));
+ speaker();bind('advance',()=>{clueTurn++;speaker()});bind('timerBtn',startTimer);bind('voteStart',()=>{index=0;choice=-1;voteGate()});
+}
+function speaker(){const i=(round-1+clueTurn)%4;const cycle=Math.floor(clueTurn/4)+1;$('speaker').textContent=names[i]+' · '+cycle+'. tur'}
+function startTimer(){
+ stop();deadline=Date.now()+90000;$('timerBtn').textContent='Süreyi yeniden başlat';
+ const update=()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('bar').style.width=(left/90*100)+'%';if(!left){stop();$('timerBtn').textContent='Süreyi başlat';if(navigator.vibrate)navigator.vibrate(180)}};
+ update();tick=setInterval(update,250);
+}
+function voteGate(){
+ phase='voteGate';screen(card('Gizli oy',esc(names[index])+' oy verecek',tag()+'<div class="secret">Telefonu sıradaki oyuncuya verin. Oylar gizli kalacak.</div>'+btn('voteOpen','Oyumu seç')));
+ bind('voteOpen',voteOpen);
+}
+function voteOpen(){
+ phase='voteOpen';choice=-1;
+ screen(card('Gizli oy','Casus kim?', '<p class="muted">'+esc(names[index])+' için bir kişi seç.</p>'+
+ names.map((n,i)=>i===index?'':'<button class="vote" data-v="'+i+'">'+esc(n)+'</button>').join('')+
+ btn('voteSave','Oyu kaydet')));
+ $('voteSave').disabled=true;$('voteSave').style.opacity='.5';
+ app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{choice=Number(b.dataset.v);app.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('selected',x===b));$('voteSave').disabled=false;$('voteSave').style.opacity='1'});
+ bind('voteSave',()=>{if(choice<0)return;votes.push(choice);index++;if(index<4)voteGate();else tally()});
+}
+function tally(){
+ const counts=[0,0,0,0];votes.forEach(i=>counts[i]++);
+ const top=Math.max(...counts),leaders=counts.map((v,i)=>v===top?i:-1).filter(i=>i>=0);caught=leaders.length===1&&leaders[0]===spy;
+ phase='tally';screen(card('Oylama sonucu',caught?'Casus yakalandı!':'Casus kaçtı!',tag()+
+ '<p>Casus <b>'+esc(names[spy])+'</b> idi.</p><div class="scores">'+names.map((n,i)=>'<div class="score"><span>'+esc(n)+'</span><b>'+counts[i]+' oy</b></div>').join('')+'</div>'+
+ (caught?'<p class="muted">Casus kelimeyi tahmin ederse puan kazanır.</p>'+btn('guess','Casusun tahmini'):'<p class="muted">'+(leaders.length>1?'Oylar eşit çıktı.':'Yanlış kişi seçildi.')+'</p>'+btn('results','Tur puanlarını göster'))));
+ if(caught)bind('guess',guessGate);else bind('results',()=>finishRound(false));
+}
+function guessGate(){
+ phase='guessGate';screen(card('Son şans','Telefonu '+esc(names[spy])+' alsın','<p>Casus, kelimeyi yüksek sesle tahmin etsin. Sonra sonucu birlikte seçin.</p>'+btn('judge','Sonucu değerlendir')));
+ bind('judge',judge);
+}
+function judge(){
+ phase='judge';screen(card('Son şans','Tahmin doğru muydu?','<p>Gizli kelime <b>'+esc(word)+'</b> idi. Grubun kararıyla ilerleyin.</p>'+btn('yes','Doğru tahmin')+btn('no','Yanlış tahmin','secondary')));
+ bind('yes',()=>finishRound(true));bind('no',()=>finishRound(false));
+}
+function scoreHTML(){return '<div class="scores">'+names.map((n,i)=>({n,s:scores[i]})).sort((a,b)=>b.s-a.s).map(x=>'<div class="score"><span>'+esc(x.n)+'</span><b>'+x.s+' puan</b></div>').join('')+'</div>'}
+function finishRound(guess){
+ guessed=guess;if(!caught)scores[spy]+=3;else if(guessed)scores[spy]+=2;else names.forEach((_,i)=>{if(i!==spy)scores[i]+=2});
+ phase='roundEnd';screen(card('Tur tamamlandı','Kelime '+esc(word),'<p>'+(caught?(guessed?'Casus doğru tahmin etti.':'Casus kelimeyi bulamadı.'):'Casus kaçmayı başardı.')+'</p><h3>Genel puan</h3>'+scoreHTML()+btn('next',round>=max?'Kazananı gör':'Sonraki tur →')));
+ bind('next',()=>{if(round>=max)end();else nextRound()});
+}
+function end(){
+ phase='end';const best=Math.max(...scores),w=names.filter((_,i)=>scores[i]===best);
+ screen(card('Oyun bitti','🏆 Kazanan', '<div class="winner">'+w.map(esc).join(' · ')+'</div><p class="muted">'+best+' puan</p>'+scoreHTML()+btn('again','Yeni oyun')));
+ bind('again',setup);confetti();
+}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<40;i++){const s=document.createElement('i');s.className='spark';s.style.cssText='left:'+Math.random()*100+'vw;width:9px;height:14px;background:'+shuffle(['#f5ca72','#79ddc4','#e98bc8'])[0]+';animation-delay:'+Math.random()*.6+'s';document.body.append(s);setTimeout(()=>s.remove(),3400)}}
+$('reset').onclick=()=>{if(confirm('Mevcut oyun bitsin mi?'))setup()};setup();
+</script></body></html>
