@@ -2,11 +2,18 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10243b"><title>Raylı Rotam</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf3f7;color:#14263a;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#10243b;color:white;padding:22px 18px 25px}main,.inner{max-width:760px;margin:auto}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;background:#56dfc2;display:grid;place-items:center;color:#10243b;font-size:27px}h1{font-size:27px;letter-spacing:-1.2px;margin:0}header p{margin:0;color:#b8d2df;font-size:13px}main{padding:16px 14px 36px}.card{background:white;border:1px solid #d7e2ea;border-radius:19px;padding:17px;margin-bottom:14px;box-shadow:0 3px 10px #172e4509}label{font-weight:650;font-size:13px;color:#40556a;display:block;margin:10px 0 4px}select,input,button{font:inherit}select,input{width:100%;border:1px solid #c6d5df;border-radius:10px;background:#f9fcfe;color:#14263a;padding:11px 10px;min-height:46px}button{border:0;cursor:pointer;border-radius:12px;font-weight:650;padding:12px 15px}.primary{background:#087a70;color:white;width:100%;margin-top:16px}.soft{background:#e1f1ee;color:#075f57}.swap{display:block;margin:8px 0 0 auto;padding:6px 12px;font-size:13px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;background:white;border:1px solid #d0dce4;color:#41566a}.tabs .active{background:#10243b;color:white;border-color:#10243b}h2{font-size:19px;margin:0 0 8px}.muted,small{color:#526779;font-size:13px}.stat{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.pill{font-size:12px;background:#e3f3ef;color:#08665c;border-radius:20px;padding:5px 10px;font-weight:650}.step{border-left:3px solid #75c8ba;padding:3px 0 12px 13px;margin:8px 0 0 7px}.transfer{border-color:#e7a23e;color:#805411}.line{display:inline-block;background:#173953;color:white;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:700}.stoplist{font-size:14px;color:#46596b;padding-left:22px}summary{cursor:pointer;color:#076d64;font-weight:600;margin-top:5px}.error{color:#a52c23}.hidden,[hidden]{display:none!important}a{color:#086b63}.hint{margin-top:10px}details.card{padding:13px 17px}.foot{padding:2px 5px;color:#526779;font-size:12px}
+
+.naturalBox{border:1px solid #b4dcd4;background:#f0fbf8}.naturalBox textarea{display:block;width:100%;min-height:85px;resize:vertical;border:1px solid #a8cfc8;border-radius:12px;background:white;color:#14263a;padding:12px;font:inherit}.exampleBtn{background:transparent;color:#076d64;padding:7px 0;font-size:13px;text-align:left}.naturalBox .primary{margin-top:8px}.mapWrap{margin:12px 0}.mapPanel{height:370px;position:relative;overflow:hidden;border:1px solid #c5d7df;border-radius:15px;background:#dfe9e7;touch-action:none;cursor:grab;isolation:isolate}.mapPanel:active{cursor:grabbing}.mapTiles,.mapInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.mapTiles img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}.mapInk{z-index:1}.mapControls{position:absolute;z-index:2;top:9px;right:9px;display:flex;gap:4px}.mapControls button{background:white;color:#18364b;border:1px solid #b8cbd5;padding:6px 11px;min-width:36px;box-shadow:0 2px 5px #172e4520}.mapAttr{position:absolute;bottom:0;right:0;z-index:2;background:#ffffffe8;font-size:10px;padding:2px 5px}.mapNote{margin:5px 2px}.naturalMsg{font-size:13px;color:#8c4222;margin:5px 0}.routeKey{font-size:12px;color:#526779}@media(max-width:480px){.mapPanel{height:320px}}
 </style></head><body>
 <header><div class="inner brand"><div class="logo">🚇</div><div><h1>Raylı Rotam</h1><p>Metro ve tren güzergâh rehberi</p></div></div></header>
 <main><div class="tabs"><button id="routeTab" class="active">Rota bul</button><button id="linesTab">Hatlar</button></div>
 <section class="card"><label for="city">Şehir</label><select id="city"></select></section>
-<section id="routeView"><div class="card"><h2>Nereden nereye?</h2>
+<section id="routeView"><div class="card naturalBox"><h2>Yazarak rota bul</h2>
+<label for="sentence">Nereden nereye gitmek istiyorsun?</label>
+<textarea id="sentence" placeholder="Bornova’dan Adnan Menderes Havalimanı’na nasıl giderim?"></textarea>
+<button class="primary" id="naturalFind">Rotayı haritada çiz</button>
+<button class="exampleBtn" id="example">Örneği dene · Bornova → Adnan Menderes</button>
+<div id="naturalMsg" class="naturalMsg" role="status"></div></div><div class="card"><h2>Nereden nereye?</h2>
 <label for="fromSearch">Başlangıç durağını ara</label><input id="fromSearch" placeholder="Durak adı veya hat">
 <label for="from">Başlangıç</label><select id="from"></select>
 <button id="swap" class="soft swap">⇅ Yer değiştir</button>
@@ -37,6 +44,106 @@ const hubs={
 "İzmir":[["M1:Halkapınar","İZBAN:Halkapınar"],["M1:Hilal","İZBAN:Hilal"]],
 "Bursa":[],"Adana":[]
 };
+
+const geo={"İstanbul":{"M1A":[[41.004777007,28.952489546,0],[41.012150694,28.94793094,0],[41.017582786,28.939354092,0],[41.024297626,28.929993951,0],[41.034116107,28.920238133,0],[41.040864608,28.90712394,0],[41.048433648,28.895483326,0],[41.040103627,28.894566783,0],[41.0304969,28.897811142,0],[41.020382122,28.90031981,0],[41.007452142,28.896208911,0],[41.001727324,28.889976602,0],[40.996585977,28.874667745,0],[40.995653719,28.863589696,0],[40.991382696,28.845744904,0],[40.989705072,28.837380322,0],[40.986497744,28.828385366,0],[40.979428101,28.821192488,0]],"M1B":[[41.004777007,28.952489546,0],[41.012150694,28.94793094,0],[41.017582786,28.939354092,0],[41.024297626,28.929993951,0],[41.034116107,28.920238133,0],[41.040864608,28.90712394,0],[41.048433648,28.895483326,0],[41.040103627,28.894566783,0],[41.037580934,28.888560788,0],[41.042850046,28.878654392,0],[41.036618877,28.870586341,0],[41.034695867,28.856407176,0],null],"M2":[[41.00557388,28.95129341,0],[41.0142,28.95906,1],[41.022822594,28.96683559,0],[41.028368078,28.972939168,0],[41.037075959,28.985981928,0],[41.053034809,28.987365507,0],[41.064362741,28.992563269,0],[41.069136778,29.011378147,0],[41.076909469,29.013796155,0],[41.086042813,29.007229508,0],[41.09419083,29.005303121,0],[41.108079787,29.020987663,0],[41.118015548,29.02420864,0],[41.129192925,29.025097532,0],[41.13977454,29.030550177,0]],"M3":[[40.973642513,28.867774157,0],[40.981695249,28.87409447,0],[40.997423902,28.875114045,0],[41.004821419,28.871580157,0],[41.012099199,28.864916448,0],[41.01939413,28.857903509,0],[41.026197478,28.847882793,0],[41.03316,28.84196,1],[41.040122223,28.836045707,0],[41.055234561,28.830594235,0],[41.065148434,28.825861429,0],[41.071267034,28.803628981,0],[41.080796179,28.797445922,0],[41.088023131,28.796662488,0],[41.097342148,28.791131763,0],[41.107993426,28.801462283,0],[41.113410416,28.790623085,0],[41.103268483,28.777502958,0],[41.107149016,28.767998557,0],[41.118404066,28.766257652,0]],"M4":[[40.99020073,29.021499236,0],[41.00024958,29.03017409,0],[41.002353834,29.044399112,0],[40.998083069,29.060210955,0],[40.994047273,29.070677993,0],[40.984581467,29.090465059,0],[40.975391519,29.099677349,0],[40.96479104,29.105366755,0],[40.948876689,29.122069446,0],[40.93579287,29.139492728,0],[40.929935408,29.146778143,0],[40.923845562,29.154702412,0],[40.920794542,29.166437966,0],[40.916374481,29.178254965,0],[40.913204069,29.192450434,0],[40.906575707,29.211337461,0],[40.896621129,29.22714332,0],[40.888654783,29.238585829,0],[40.882160467,29.248821532,0],[40.888788377,29.262470428,0],[40.90400149,29.275628912,0],[40.909881602,29.296684539,0],[40.906474662,29.311360701,0]],"M5":[[41.025328779,29.012762277,0],[41.028180725,29.028550276,0],[41.021431536,29.036864427,0],[41.021924872,29.048302946,0],[41.022158675,29.062155686,0],[41.016219912,29.076290264,0],[41.024730135,29.084819595,0],[41.026031021,29.096980745,0],[41.024241701,29.108732317,0],[41.021571138,29.118445252,0],[41.019780926,29.130595633,0],[41.016672075,29.140026202,0],[41.015957656,29.151777151,0],[41.015290207,29.163273975,0],[41.01639,29.179267,0],[41.014552302,29.189149405,0],[41.00969476,29.19878834,0],[41.010113168,29.212614741,0],[41.001500825,29.217289599,0],[40.992086312,29.229022916,0],[40.983700366,29.231254666,0],[40.969127751,29.239858919,0],[40.968735672,29.254771371,0],[40.966160763,29.272405362,0]],"M6":[[41.075830211,29.014484109,0],[41.077537012,29.023898658,0],[41.082472697,29.037589809,0],null],"M7":[[41.05409703,29.00963706,0],[41.062138647,29.007306642,0],[41.06516974,28.995481482,0],[41.070723507,28.980528999,0],[41.07963068,28.973120669,0],[41.07939,28.96135,1],[41.079156211,28.949569453,0],[41.0794,28.93888,1],[41.07964,28.92819,0],[41.08229,28.91829,0],[41.042858245,29.098752396,0],[41.083806,28.892139,0],[41.08125,28.87509,0],[41.07127,28.86677,0],[41.06272,28.85541,0],[41.056556,28.847278,0],[41.05501791,28.831038932,0]],"M8":[[40.951762016,29.096616113,0],[40.960668359,29.093550522,0],[40.966803494,29.086741152,0],[40.977493002,29.099917184,0],[40.978935099,29.111798661,0],[40.979027305,29.126214796,0],[40.984683599,29.137709914,0],[40.992183942,29.153381072,0],[41.000230777,29.156165795,0],[41.007387814,29.161999097,0],[41.015290207,29.163273975,0],[41.022639042,29.159633543,0],[41.031246616,29.152649776,0]],"M9":[[40.979932574,28.856216652,0],[40.989381833,28.838037009,0],[40.99955159,28.822639401,0],[41.006123994,28.818658716,0],[41.014959907,28.817868426,0],[41.025062397,28.816617569,0],[41.036833552,28.814288877,0],[41.04515424,28.806140418,0],[41.052214238,28.798747512,0],[41.058513507,28.799252057,0],[41.064103188,28.804062811,0],[41.071267034,28.803628981,0],[41.0745298,28.786480392,0],[41.079514886,28.76742692,0]],"M12":[[40.969691485,29.056900859,0],[40.978341923,29.066168854,0],[40.980093815,29.077024823,0],[40.984957849,29.092175976,0],[40.990594706,29.104179361,0],[40.999307283,29.110825103,0],[41.008362893,29.112793275,0],[41.027015101,29.096970063,0],[41.042858245,29.098752396,0]],"T1":[[41.033327659,28.990821146,0],[41.02938,28.98806,1],[41.02544,28.98529,1],[41.0215,28.98252,1],[41.01755,28.97976,1],[41.013609854,28.976993789,0],null,null,null,null,null,[41.012150694,28.94793094,0],null,null,null,null,null,null,null,null,null,null,[41.001727324,28.889976602,0],null,null,null,null,null,null,null,null],"T3":[null,null,[41.026031021,29.096980745,0],[41.04227,28.94812,1],[41.058513507,28.799252057,0],null,null,null,null,null,null],"T4":[null,null,null,null,null,null,null,null,null,[41.040864608,28.90712394,0],null,null,null,null,null,null,null,null,[40.98172076,28.88104914,0],null,null,null],"T5":[null,null,null,null,null,null,null,null,null,null,null,null,null,null],"F1":[[41.037075959,28.985981928,0],[41.033327659,28.990821146,0]],"F4":[null,null],"M2B":[[41.09419083,29.005303121,0],[41.101159652,28.99570299,0]],"Marmaray":[[40.783630193,29.411517552,0],[40.791445327,29.391862376,0],[40.799089368,29.380221327,0],[40.80483,29.36382,1],[40.810570337,29.347410803,0],[40.83004472,29.322250797,0],[40.845664874,29.300048266,0],[40.857271667,29.292780323,0],[40.856845507,29.283511379,0],[40.861110842,29.273229519,0],[40.871381519,29.255941047,0],[40.888654783,29.238585829,0],[40.884563382,29.210421752,0],[40.906575707,29.211337461,0],[40.890402296,29.177395024,0],[40.898398207,29.169588427,0],[40.910421122,29.155739907,0],[40.93579287,29.139492728,0],[40.926811167,29.124201987,0],[40.937868261,29.114145639,0],[40.948876689,29.122069446,0],[40.954155468,29.094114819,0],[40.960478781,29.084557328,0],[40.971627215,29.076368598,0],[40.994047273,29.070677993,0],[40.978835576,29.048638542,0],[40.9910017,29.0376538,0],[41.00024958,29.03017409,0],[41.025328779,29.012762277,0],[41.013609854,28.976993789,0],[41.004777007,28.952489546,0],[40.992681542,28.916892896,0],[41.001727324,28.889976602,0],[40.98172076,28.88104914,0],[40.980310292,28.872555086,0],[40.979932574,28.856216652,0],[40.965343678,28.837077022,0],[40.962649775,28.824916922,0],[40.967838746,28.796980864,0],[40.972914183,28.787570243,0],[40.988521819,28.772942067,0],[41.006151821,28.773912459,0],[41.018370407,28.766459317,0]],"M11":[[41.066636856,29.011805394,0],[41.08022642,28.976178587,0],[41.12136,28.94689,0],[41.159472285,28.910224484,0],[41.176826236,28.883794261,0],[41.242862359,28.80899174,0],[41.256004813,28.742605162,0],[41.255381553,28.712758035,0],[41.2059709,28.716207769,0],[41.179292308,28.74773717,0],[41.13965314,28.793845364,0],[41.11748982,28.765741345,0],[41.078550777,28.76951267,0],[41.056288215,28.774409378,0],[41.019759572,28.768000461,0]]},"Ankara":{"M1":[[39.920694444,32.854055555,0],[39.928,32.8549,0],[39.9398,32.8507,0],[39.9443,32.844,0],[39.95155556,32.83422222,0],[39.95722222,32.81705556,0],[39.96194444,32.80452778,0],[39.96530556,32.79438889,0],[39.96919444,32.78319444,0],[39.97183333,32.76680556,0],[39.97025,32.74494444,0],[39.9679,32.727,0]],"M2":[[39.920694444,32.854055555,0],[39.91513889,32.84425,0],[39.91547222,32.82661111,0],[39.910835895,32.808215641,0],[39.90880556,32.79641667,0],[39.90861111,32.78386111,0],[39.90780556,32.76433333,0],[39.90697222,32.75013889,0],[39.90627778,32.73297222,0],[39.90536111,32.709,0],[39.89661111,32.69166667,0],[39.8876,32.687,0]],"M3":[[39.9679,32.727,0],[39.96769444,32.71533333,0],[39.97166667,32.70322222,0],[39.98088889,32.69475,0],[39.97958333,32.66261111,0],[39.98044444,32.64788889,0],[39.98111111,32.62727778,0],[39.98158333,32.61330556,0],[39.98230556,32.59830556,0],[39.98383333,32.58519444,0],[39.98572,32.57205,1],[39.9876,32.5589,0]],"M4":[[39.920694444,32.854055555,0],[39.92741,32.84814,1],[39.934120865,32.842228667,0],[39.9443,32.844,0],null,null,null,null,null,null,null,null],"A1":[[39.9181,32.8143,0],[39.92314007,32.814855568,0],[39.931139,32.819944,0],[39.932389,32.82875,0],[39.93477778,32.837,0],[39.93205556,32.843,0],[39.924916666,32.84825,0],[39.920694444,32.854055555,0],[39.923769792,32.861904928,0],[39.928868763,32.868131767,0],[39.9323,32.8775,0]]},"İzmir":{"M1":[[38.4656,27.2289,0],[38.46,27.2283,0],[38.4586,27.2128,0],[38.4547,27.2008,0],[38.4481,27.19,0],[38.4425,27.1808,0],[38.435,27.1686,0],[38.4275,27.1564,0],[38.4227,27.1441,0],[38.4225,27.1369,0],[38.4175,27.1283,0],[38.406182,27.120883,0],[38.4017,27.1103,0],[38.4015,27.1031,0],[38.3965,27.0943,0],[38.3916,27.0841,0],[38.39345,27.07695,1],[38.3953,27.0698,0],[38.3957,27.057,0],[38.3944,27.0456,0],[38.3942,27.0378,0],[38.3924,27.0234,0],[38.3937,27.015,0],[38.3957,27.0003,0],[38.394972693,26.991124821,0]],"İZBAN":[null,[38.749706053,26.960865091,0],[38.690017475,27.017603887,0],[38.603312327,27.07646969,0],[38.560492973,27.044301991,0],[38.546808853,27.035118162,0],[38.507386311,27.045917805,0],[38.498941815,27.053279734,0],[38.492050337,27.06322494,0],[38.482228704,27.082931416,0],[38.474860115,27.089965533,0],[38.467817694,27.096584022,0],[38.459578554,27.104756679,0],[38.457894664,27.115167268,0],[38.460601753,27.121412395,0],[38.464575325,27.12845451,0],[38.46687687,27.149430209,0],[38.463894338,27.164386743,0],[38.450774255,27.172224586,0],[38.434755641,27.168643994,0],[38.439008641,27.14799352,0],[38.426818082,27.154907807,0],[38.42193855,27.156153012,0],[38.391638888,27.14925,0],[38.383369652,27.147434394,0],[38.36892148,27.141584436,0],[38.354588693,27.136965738,0],[38.335555555,27.133333333,0],[38.326420751,27.139947853,0],[38.312215615,27.144578619,0],[38.291058904,27.147925255,0],[38.263779823,27.163018415,0],[38.197523988,27.239624178,0],[38.181066317,27.185593696,0],[38.203099719,27.166947585,0],[38.209117734,27.309389048,0],[38.169754403,27.34730839,0],[38.146960812,27.361582275,0],null,null,null]},"Bursa":{"BursaRay":[null,[40.220472,28.89125,0],[40.22025,28.89975,0],[40.219889,28.911333,0],[40.2182,28.91891,1],[40.21652,28.92648,1],[40.214833,28.934056,0],[40.212028,28.941611,0],[40.21196,28.96489,1],[40.211889,28.988167,0],[40.212222222,28.998444444,0],[40.21087,29.01183,1],[40.20951,29.02522,0],[40.20356,29.0373,1],[40.19761111,29.04938889,0],[40.196167,29.056194,0],[40.19367,29.06366,1],[40.19117,29.07112,1],[40.188667,29.078583,0],[40.19011,29.08889,1],[40.191556,29.099194,0],[40.191556,29.106417,0],[40.19178,29.11814,1],[40.192,29.12986,1],[40.192222,29.141583,0],[40.19447,29.1545,1],[40.196722,29.167417,0],[40.197889,29.175083,0],[40.199222,29.190528,0],[40.202417,29.206694,0]]},"Adana":{"Metro":[[37.05061,35.26292,0],[37.04574,35.27371,1],[37.04087,35.2845,0],[37.03553,35.2879,0],[37.02703,35.29647,0],[37.02033,35.30259,0],[37.01229,35.30443,0],[37.00195,35.31348,0],[36.99242,35.31825,0],[36.98456,35.31954,0],[36.97892,35.32594,0],[36.98098,35.33754,0],[36.98878,35.34409,0]]}};
+let activeMap=null;
+const aliases={
+ "İzmir":{"adnan menderes":"İZBAN:Adnan Menderes Havalimanı","adnan menderes havalimanı":"İZBAN:Adnan Menderes Havalimanı","havalimanı":"İZBAN:Adnan Menderes Havalimanı","havaalanı":"İZBAN:Adnan Menderes Havalimanı","kordon":"İZBAN:Alsancak","alsancak gar":"İZBAN:Alsancak"},
+ "İstanbul":{"istanbul havalimanı":"M11:İstanbul Havalimanı","sabiha gökçen":"M4:Sabiha Gökçen Havalimanı","sabiha gökçen havalimanı":"M4:Sabiha Gökçen Havalimanı","taksim meydan":"M2:Taksim"},
+ "Ankara":{"kızılay":"M1:15 Temmuz Kızılay Millî İrade","aşti":"A1:AŞTİ","ankara gar":"M4:Gar"},
+ "Bursa":{"uludağ üniversitesi":"BursaRay:Üniversite"},
+ "Adana":{"adana gar":"Metro:Vilayet"}
+};
+function clean(s){return String(s).toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/['’\x60]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function quoted(s){return s.replace(/[.*+?^$()|[\]\\]/g,'\\$&')}
+function findMentions(q){
+ const text=clean(q),map=new Map();
+ nodes.forEach((n,i)=>{const k=clean(n.st);if(!map.has(k))map.set(k,[]);map.get(k).push(i)});
+ for(const [name,key] of Object.entries(aliases[city]||{})){const i=byKey.get(key);if(i!==undefined)map.set(clean(name),[i])}
+ const matches=[];
+ for(const [name,ids] of map){if(name.length<2)continue;
+  const re=new RegExp('(^|\\s)('+quoted(name)+')([a-z]{0,6})(?=\\s|$)','g');let m;
+  while((m=re.exec(text))){const start=m.index+m[1].length;matches.push({start,end:start+m[2].length+m[3].length,name,ids,suffix:m[3]})}
+ }
+ matches.sort((a,b)=>a.start-b.start||b.end-a.end);
+ const out=[];for(const m of matches)if(!out.some(x=>m.start<x.end&&m.end>x.start))out.push(m);
+ return out;
+}
+function costBetween(starts,ends){
+ const n=nodes.length,d=Array(n).fill(Infinity),origin=Array(n).fill(-1),used=Array(n).fill(false),targets=new Set(ends);
+ for(const i of starts){d[i]=0;origin[i]=i}
+ for(let k=0;k<n;k++){let u=-1;for(let i=0;i<n;i++)if(!used[i]&&(u<0||d[i]<d[u]))u=i;
+  if(u<0||!Number.isFinite(d[u]))break;if(targets.has(u))return {a:origin[u],b:u,c:d[u]};
+  used[u]=true;for(const e of adj[u])if(d[u]+e.c<d[e.to]){d[e.to]=d[u]+e.c;origin[e.to]=origin[u]}
+ }
+ return null;
+}
+function naturalSearch(){
+ const q=$('sentence').value,notice=$('naturalMsg');notice.textContent='';
+ if(!q.trim()){notice.textContent='Nereden ve nereye gideceğini yaz.';return}
+ const text=clean(q);
+ const foundCity=Object.keys(data).find(c=>new RegExp('(^| )'+quoted(clean(c))+'[a-z]{0,7}( |$)').test(text));
+ if(foundCity&&foundCity!==city){$('city').value=foundCity;build()}
+ let m=findMentions(q);
+ if(m.length<2){notice.textContent='İki konumu bulamadım. Örnek: Bornova’dan Adnan Menderes Havalimanı’na nasıl giderim? Aşağıdan durak da seçebilirsin.';return}
+ let a=m[0],b=m[m.length-1];
+ if(/^(dan|den|tan|ten|ndan|nden)$/.test(b.suffix)&&! /^(dan|den|tan|ten|ndan|nden)$/.test(a.suffix)){const tmp=a;a=b;b=tmp}
+ const best=costBetween(a.ids,b.ids);
+ if(!best){notice.textContent='Bu iki yer arasında kayıtlı raylı bağlantı bulunamadı.';return}
+ $('fromSearch').value='';$('toSearch').value='';fillSelect('from');fillSelect('to');
+ $('from').value=String(best.a);$('to').value=String(best.b);tab(false);route();$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function coord(i){const n=nodes[i];return n&&geo[city]?.[n.line]?.[n.pos]||null}
+const colors=['#087a70','#ca5b27','#7954bb','#2474be','#b13f70','#68751c'];
+function lineColor(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return colors[h%colors.length]}
+function merc(lat,lon,z){const size=256*2**z,s=Math.sin(Math.max(-85,Math.min(85,lat))*Math.PI/180);return [(lon+180)/360*size,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*size]}
+function inverse(x,y,z){const size=256*2**z;return [Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,x/size*360-180]}
+function drawRouteMap(box,path,start,end){
+ const ids=[start,...path.map(p=>p.b)],valid=ids.map(coord).filter(Boolean);
+ if(valid.length<2){box.append(el('p','Bu rota için yeterli istasyon konumu bulunmuyor.','muted'));return}
+ const wrap=el('div',undefined,'mapWrap'),map=el('div',undefined,'mapPanel'),tiles=el('div',undefined,'mapTiles');
+ map.setAttribute('aria-label','Rota haritası');map.tabIndex=0;map.append(tiles);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','mapInk');map.append(svg);
+ const controls=el('div',undefined,'mapControls');
+ const plus=el('button','+'),minus=el('button','−'),fit=el('button','Sığdır');plus.setAttribute('aria-label','Yakınlaştır');minus.setAttribute('aria-label','Uzaklaştır');controls.append(plus,minus,fit);map.append(controls);
+ const attr=el('div',undefined,'mapAttr');const link=el('a','© OpenStreetMap');link.href='https://www.openstreetmap.org/copyright';link.target='_blank';link.rel='noopener';attr.append(link);map.append(attr);
+ wrap.append(map,el('p','Çizgi istasyonlar arasını şematik gösterir. Bazı konumlar yaklaşık olabilir. Harita © OpenStreetMap, konumlar Wikidata ve İzmir Açık Veri.','muted mapNote'));box.append(wrap);
+ let z=11,center=[0,0],w=0,h=0,drag=null;const tileCache=new Map(),ns='http://www.w3.org/2000/svg';
+ function fitAll(){
+  w=map.clientWidth;h=map.clientHeight;if(!w||!h)return;
+  const p=valid.map(a=>merc(a[0],a[1],0)),xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  z=Math.max(5,Math.min(16,Math.floor(Math.log2(Math.min((w-64)/Math.max(maxX-minX,.0001),(h-78)/Math.max(maxY-minY,.0001))))));
+  center=inverse((minX+maxX)/2,(minY+maxY)/2,0);render();
+ }
+ function shape(tag,attrs){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.append(n);return n}
+ function render(){
+  w=map.clientWidth;h=map.clientHeight;if(!w||!h)return;
+  const c=merc(center[0],center[1],z),left=c[0]-w/2,top=c[1]-h/2,limit=2**z,needed=new Set();
+  for(let x=Math.floor(left/256);x<=Math.floor((left+w)/256);x++)for(let y=Math.floor(top/256);y<=Math.floor((top+h)/256);y++){
+   if(y<0||y>=limit)continue;const xx=((x%limit)+limit)%limit,key=z+'/'+x+'/'+y;needed.add(key);
+   let img=tileCache.get(key);if(!img){img=document.createElement('img');img.alt='';img.draggable=false;img.src='https://tile.openstreetmap.org/'+z+'/'+xx+'/'+y+'.png';tileCache.set(key,img);tiles.append(img)}
+   img.style.left=(x*256-left)+'px';img.style.top=(y*256-top)+'px';
+  }
+  for(const [key,img] of tileCache)if(!needed.has(key)){img.remove();tileCache.delete(key)}
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
+  const pt=a=>{const p=merc(a[0],a[1],z);return [p[0]-left,p[1]-top]};
+  for(const p of path){const a=coord(p.a),b=coord(p.b);if(!a||!b)continue;const [x1,y1]=pt(a),[x2,y2]=pt(b);
+   shape('line',{x1,y1,x2,y2,stroke:'#fff','stroke-width':7,'stroke-linecap':'round'});
+   shape('line',{x1,y1,x2,y2,stroke:p.type==='transfer'?'#a36a12':lineColor(nodes[p.a].line),'stroke-width':4,'stroke-linecap':'round','stroke-dasharray':p.type==='transfer'?'5 5':'none'});
+  }
+  for(const i of ids){const a=coord(i);if(!a)continue;const [x,y]=pt(a),major=i===start||i===end;const dot=shape('circle',{cx:x,cy:y,r:major?7:3.5,fill:major?(i===start?'#087a70':'#b33759'):'#fff',stroke:major?'#fff':lineColor(nodes[i].line),'stroke-width':major?2.5:2});const title=document.createElementNS(ns,'title');title.textContent=nodes[i].st;dot.append(title)}
+ }
+ function zoom(delta){z=Math.max(5,Math.min(18,z+delta));render()}
+ plus.onclick=e=>{e.stopPropagation();zoom(1)};minus.onclick=e=>{e.stopPropagation();zoom(-1)};fit.onclick=e=>{e.stopPropagation();fitAll()};
+ map.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,c:merc(center[0],center[1],z)};map.setPointerCapture(e.pointerId)});
+ map.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;center=inverse(drag.c[0]-(e.clientX-drag.x),drag.c[1]-(e.clientY-drag.y),z);render()});
+ const release=()=>drag=null;map.addEventListener('pointerup',release);map.addEventListener('pointercancel',release);
+ map.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoom(e.deltaY<0?1:-1)},{passive:false});
+ map.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoom(1);if(e.key==='-')zoom(-1)});
+ activeMap={map,fitAll,render};requestAnimationFrame(fitAll);
+}
+window.addEventListener('resize',()=>{if(activeMap?.map.isConnected)activeMap.fitAll()});
+
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
 let nodes=[],adj=[],byKey=new Map(),city='';
@@ -46,7 +153,7 @@ function build(){
  city=$('city').value;nodes=[];adj=[];byKey=new Map();
  for(const line of data[city].lines){
   let ids=[];
-  for(const st of line.st){let i=nodes.length;nodes.push({st,line:line.id});adj.push([]);byKey.set(line.id+':'+st,i);ids.push(i)}
+  for(const [pos,st] of line.st.entries()){let i=nodes.length;nodes.push({st,line:line.id,pos});adj.push([]);byKey.set(line.id+':'+st,i);ids.push(i)}
   for(let j=1;j<ids.length;j++)edge(ids[j-1],ids[j],1,'ride');
   if(line.id==='T3')edge(ids[0],ids[ids.length-1],1,'ride');
  }
@@ -81,21 +188,25 @@ function route(){
  if(!Number.isFinite(dist[end])){box.append(el('p','Bu duraklar arasında kayıtlı bir bağlantı bulunamadı. Hatlar bölümünü ve işletmeci duyurularını kontrol edin.','error'));return}
  const path=[];for(let v=end;v!==start;v=prev[v].from)path.push({a:prev[v].from,b:v,type:prev[v].type});path.reverse();
  const transfers=path.filter(e=>e.type==='transfer').length,stops=path.length-transfers;
- const stats=el('div',undefined,'stat');stats.append(el('span',stops+' durak arası','pill'),el('span',transfers+' aktarma','pill'));box.append(stats);
+ const stats=el('div',undefined,'stat');stats.append(el('span',stops+' durak arası','pill'),el('span',transfers+' aktarma','pill'));box.append(stats);drawRouteMap(box,path,start,end);
  let segment=null;
  function flush(){
   if(!segment)return;
   const s=segment,wrap=el('div',undefined,'step');wrap.append(el('span',s.line,'line'),el('div',s.st[0]+' → '+s.st[s.st.length-1]));
+  const line=data[city].lines.find(l=>l.id===s.line);
+  if(line){const direction=s.toPos>s.fromPos?line.st[line.st.length-1]:line.st[0];wrap.append(el('div','Yön: '+direction+' · '+(s.st.length-1)+' durak arası','routeKey'))}
   const det=el('details');det.append(el('summary',s.st.length+' istasyonu göster'));const ol=el('ol',undefined,'stoplist');s.st.forEach(x=>ol.append(el('li',x)));det.append(ol);wrap.append(det);box.append(wrap);segment=null;
  }
  for(const p of path){const a=nodes[p.a],b=nodes[p.b];if(p.type==='transfer'){flush();box.append(el('div','Aktarma · '+a.st+' ('+a.line+') → '+b.st+' ('+b.line+')','step transfer'))}
- else{if(!segment||segment.line!==a.line){flush();segment={line:a.line,st:[a.st]}}segment.st.push(b.st)}}
- flush();box.append(el('p','Öneri kayıtlı hat bağlantılarına göre hesaplandı. Aktarma yürüyüşleri ve işletme koşulları değişebilir.','muted'));
+ else{if(!segment||segment.line!==a.line){flush();segment={line:a.line,st:[a.st],fromPos:a.pos,toPos:b.pos}}segment.st.push(b.st);segment.toPos=b.pos}}
+ flush();box.append(el('p','Öneri durak ve aktarma sayısına göre hesaplandı. Her tren tüm hattı gitmeyebilir. Sefer ve kapanış bilgilerini işletmeciden kontrol edin.','muted'));
 }
 function showLine(){const l=data[city].lines.find(x=>x.id===$('lineSelect').value);if(!l)return;const box=$('lineStops');box.replaceChildren(el('h2',l.id+' · '+l.st.length+' istasyon'));const ol=el('ol',undefined,'stoplist');l.st.forEach(s=>ol.append(el('li',s)));box.append(ol)}
 function tab(lines){$('routeView').hidden=lines;$('linesView').hidden=!lines;$('routeTab').classList.toggle('active',!lines);$('linesTab').classList.toggle('active',lines)}
 $('city').replaceChildren(...Object.keys(data).map(c=>opt(c,c)));$('city').onchange=build;
 $('fromSearch').oninput=()=>fillSelect('from');$('toSearch').oninput=()=>fillSelect('to');
+$('naturalFind').onclick=naturalSearch;$('example').onclick=()=>{$('sentence').value='Bornova’dan Adnan Menderes Havalimanı’na nasıl giderim? İzmir';naturalSearch()};
+$('sentence').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();naturalSearch()}});
 $('find').onclick=route;$('swap').onclick=()=>{const a=$('from').value,b=$('to').value;$('fromSearch').value='';$('toSearch').value='';fillSelect('from');fillSelect('to');$('from').value=b;$('to').value=a};
 $('routeTab').onclick=()=>tab(false);$('linesTab').onclick=()=>tab(true);$('lineSelect').onchange=showLine;build();
 </script></body></html>
