@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10243b"><title>Raylı Rotam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f7;color:#14263a;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#10243b;color:white;padding:22px 18px 25px}main,.inner{max-width:760px;margin:auto}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;background:#56dfc2;display:grid;place-items:center;color:#10243b;font-size:27px}h1{font-size:27px;letter-spacing:-1.2px;margin:0}header p{margin:0;color:#b8d2df;font-size:13px}main{padding:16px 14px 36px}.card{background:white;border:1px solid #d7e2ea;border-radius:19px;padding:17px;margin-bottom:14px;box-shadow:0 3px 10px #172e4509}label{font-weight:650;font-size:13px;color:#40556a;display:block;margin:10px 0 4px}select,input,button{font:inherit}select,input{width:100%;border:1px solid #c6d5df;border-radius:10px;background:#f9fcfe;color:#14263a;padding:11px 10px;min-height:46px}button{border:0;cursor:pointer;border-radius:12px;font-weight:650;padding:12px 15px}.primary{background:#087a70;color:white;width:100%;margin-top:16px}.soft{background:#e1f1ee;color:#075f57}.swap{display:block;margin:8px 0 0 auto;padding:6px 12px;font-size:13px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;background:white;border:1px solid #d0dce4;color:#41566a}.tabs .active{background:#10243b;color:white;border-color:#10243b}h2{font-size:19px;margin:0 0 8px}.muted,small{color:#526779;font-size:13px}.stat{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.pill{font-size:12px;background:#e3f3ef;color:#08665c;border-radius:20px;padding:5px 10px;font-weight:650}.step{border-left:3px solid #75c8ba;padding:3px 0 12px 13px;margin:8px 0 0 7px}.transfer{border-color:#e7a23e;color:#805411}.line{display:inline-block;background:#173953;color:white;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:700}.stoplist{font-size:14px;color:#46596b;padding-left:22px}summary{cursor:pointer;color:#076d64;font-weight:600;margin-top:5px}.error{color:#a52c23}.hidden,[hidden]{display:none!important}a{color:#086b63}.hint{margin-top:10px}details.card{padding:13px 17px}.foot{padding:2px 5px;color:#526779;font-size:12px}
+</style></head><body>
+<header><div class="inner brand"><div class="logo">🚇</div><div><h1>Raylı Rotam</h1><p>Metro ve tren güzergâh rehberi</p></div></div></header>
+<main><div class="tabs"><button id="routeTab" class="active">Rota bul</button><button id="linesTab">Hatlar</button></div>
+<section class="card"><label for="city">Şehir</label><select id="city"></select></section>
+<section id="routeView"><div class="card"><h2>Nereden nereye?</h2>
+<label for="fromSearch">Başlangıç durağını ara</label><input id="fromSearch" placeholder="Durak adı veya hat">
+<label for="from">Başlangıç</label><select id="from"></select>
+<button id="swap" class="soft swap">⇅ Yer değiştir</button>
+<label for="toSearch">Varış durağını ara</label><input id="toSearch" placeholder="Durak adı veya hat">
+<label for="to">Varış</label><select id="to"></select>
+<button class="primary" id="find">Güzergâhı bul</button></div><div id="result" class="card" hidden></div></section>
+<section id="linesView" hidden><div class="card"><label for="lineSelect">Hat seç</label><select id="lineSelect"></select><div id="lineStops"></div></div></section>
+<details class="card"><summary>Veri kaynakları ve kapsam</summary><p class="muted">Hatlar durak sırasına göre gösterilir. Aktarma önerileri seçili bağlantılara dayanır. Sefer saati, arıza, kapalı istasyon ve ücret bilgisi içermez. Yola çıkmadan önce işletmeci duyurularını kontrol edin.</p><div id="sources"></div></details>
+<div class="foot">İstanbul · Ankara · İzmir · Bursa · Adana</div></main>
+<script>
+const data={"İstanbul":{"source":"https://www.metro.istanbul/Hatlarimiz/TumHatlarimiz","extra":"https://www.kartal24.com/91025-gebze-halkali-duraklar","lines":[{"id":"M1A","st":["Yenikapı","Aksaray","Emniyet-Fatih","Topkapı-Ulubatlı","Bayrampaşa-Maltepe","Sağmalcılar","Kocatepe","Otogar","Terazidere","Davutpaşa-YTÜ","Merter","Zeytinburnu","Bakırköy-İncirli","Bahçelievler","Ataköy-Şirinevler","Yenibosna","DTM-İstanbul Fuar Merkezi","Atatürk Havalimanı"]},{"id":"M1B","st":["Yenikapı","Aksaray","Emniyet-Fatih","Topkapı-Ulubatlı","Bayrampaşa-Maltepe","Sağmalcılar","Kocatepe","Otogar","Esenler","Menderes","Üçyüzlü","Bağcılar Meydan","Kirazlı-Bağcılar"]},{"id":"M2","st":["Yenikapı","Vezneciler-İstanbul Ü.","Haliç","Şişhane","Taksim","Osmanbey","Şişli-Mecidiyeköy","Gayrettepe","Levent","4.Levent","Sanayi Mahallesi","İTÜ-Ayazağa","Atatürk Oto Sanayi","Darüşşafaka","Hacıosman"]},{"id":"M3","st":["Bakırköy Sahil","Özgürlük Meydanı","İncirli","Haznedar","İlkyuva","Yıldıztepe","Molla Gürani","Kirazlı-Bağcılar","Yenimahalle","Mahmutbey","İSTOÇ","İkitelli Sanayi","Turgut Özal","Siteler","Başak Konutları","Başakşehir-Metrokent","Onurkent","Şehir Hastanesi","Toplu Konutlar","Kayaşehir Merkez"]},{"id":"M4","st":["Kadıköy","Ayrılık Çeşmesi","Acıbadem","Ünalan","Göztepe","Yenisahra","Kozyatağı","Bostancı","Küçükyalı","Maltepe","Huzurevi","Gülsuyu","Esenkent","Hastane-Adliye","Soğanlık","Kartal","Yakacık-Adnan Kahveci","Pendik","Tavşantepe","Fevzi Çakmak-Hastane","Yayalar-Şeyhli","Kurtköy","Sabiha Gökçen Havalimanı"]},{"id":"M5","st":["Üsküdar","Fıstıkağacı","Bağlarbaşı","Altunizade","Kısıklı","Bulgurlu","Ümraniye","Çarşı","Yamanevler","Çakmak","Ihlamurkuyu","Altınşehir","İmam Hatip Lisesi","Dudullu","Necip Fazıl","Çekmeköy","Meclis","Sarıgazi","Sancaktepe Şehir Hastanesi","Sancaktepe","Samandıra Merkez","Veysel Karani","Hasanpaşa","Sultanbeyli"]},{"id":"M6","st":["Levent","Nispetiye","Etiler","Boğaziçi Ü.-Hisarüstü"]},{"id":"M7","st":["Yıldız","Fulya","Mecidiyeköy","Çağlayan","Kağıthane","Nurtepe","Alibeyköy","Çırçır Mahallesi","Veysel Karani-Akşemsettin","Yeşilpınar","Kazım Karabekir","Yenimahalle","Karadeniz Mahallesi","Giyimkent-Tekstilkent","Oruç Reis","Göztepe Mahallesi","Mahmutbey"]},{"id":"M8","st":["Bostancı","Emin Ali Paşa","Ayşekadın","Kozyatağı","Küçükbakkalköy","İçerenköy","Kayışdağı","Mevlana","İMES","MODOKO-KEYAP","Dudullu","Huzur","Parseller"]},{"id":"M9","st":["Ataköy","Yenibosna","Çobançeşme","29 Ekim Cumhuriyet","Doğu Sanayi","Mimar Sinan","15 Temmuz","Halkalı Caddesi","Atatürk Mahallesi","Bahariye","MASKO","İkitelli Sanayi","Ziya Gökalp Mahallesi","Olimpiyat"]},{"id":"M12","st":["60. Yıl Parkı","Tütüncü Mehmet Efendi","Sahrayıcedit","Yenisahra","Ataşehir","Finans Merkezi","Site","Çarşı","Kazım Karabekir"]},{"id":"T1","st":["Kabataş","Fındıklı-Mimar Sinan Ü.","Tophane","Karaköy","Eminönü","Sirkeci","Gülhane","Sultanahmet","Çemberlitaş","Beyazıt-Kapalıçarşı","Laleli-İstanbul Ü.","Aksaray","Yusufpaşa","Haseki","Fındıkzade","Çapa-Şehremini","Pazartekke","Topkapı","Cevizlibağ-AÖY","Merkezefendi","Seyitnizam-Akşemsettin","Mithatpaşa","Zeytinburnu","Mehmet Akif","Merter Tekstil Merkezi","Güngören","Akıncılar","Soğanlı","Yavuzselim","Güneştepe","Bağcılar"]},{"id":"T3","st":["Kadıköy İDO","İskele Camii","Çarşı","Altıyol","Bahariye","Kilise","Moda İlkokulu","Moda","Rızapaşa","Mühürdar","Damga Sokak"]},{"id":"T4","st":["Topkapı","Fetihkapı","Vatan","Edirnekapı","Şehitlik","Demirkapı","Topçular","Rami","Uluyol Bereç","Sağmalcılar","Bosna Çukurçeşme","Ali Fuat Başgil","Taşköprü","Karadeniz","Kiptaş-Venezia","Cumhuriyet Mahallesi","50.Yıl-Baştabya","Hacı Şükrü","Yenimahalle","Sultançiftliği","Cebeci","Mescid-i Selam"]},{"id":"T5","st":["Eminönü","Küçükpazar","Cibali","Fener","Balat","Ayvansaray","Feshane","Eyüpsultan Teleferik","Eyüpsultan Devlet Hastanesi","Silahtarağa Mahallesi","Üniversite","Alibeyköy Merkez","Alibeyköy Metro","Alibeyköy Cep Otogarı"]},{"id":"F1","st":["Taksim","Kabataş"]},{"id":"F4","st":["Boğaziçi Ü./Hisarüstü","Aşiyan"]},{"id":"M2B","st":["Sanayi Mahallesi","Seyrantepe"]},{"id":"Marmaray","st":["Gebze","Darıca","Osmangazi","Gebze Teknik-Fatih","Çayırova","Tuzla","İçmeler","Aydıntepe","Güzelyalı","Tersane","Kaynarca","Pendik","Yunus","Kartal","Başak","Atalar","Cevizli","Maltepe","Süreyya Plajı","İdealtepe","Küçükyalı","Bostancı","Suadiye","Erenköy","Göztepe","Feneryolu","Söğütlüçeşme","Ayrılık Çeşmesi","Üsküdar","Sirkeci","Yenikapı","Kazlıçeşme","Zeytinburnu","Yenimahalle","Bakırköy","Ataköy","Yeşilyurt","Yeşilköy","Florya Akvaryum","Florya","Küçükçekmece","Mustafa Kemal","Halkalı"]},{"id":"M11","st":["Gayrettepe","Kağıthane","Hasdal","Kemerburgaz","Göktürk","İhsaniye","İstanbul Havalimanı","Kargo Terminali","Taşoluk","Arnavutköy Hastane","İbn Haldun Üniversitesi","Kayaşehir","Olimpiyatköy","Halkalı Stadı","Halkalı"]}]},"Ankara":{"source":"https://en.wikipedia.org/wiki/Ankara_Metro","extra":"https://www.ego.gov.tr/","lines":[{"id":"M1","st":["15 Temmuz Kızılay Millî İrade","Sıhhiye","Ulus","Atatürk Kültür Merkezi","Akköprü","İvedik","Yenimahalle","Demetevler","Hastane","Macunköy","OSTİM","Batıkent"]},{"id":"M2","st":["15 Temmuz Kızılay Millî İrade","Necatibey","Millî Kütüphane","Söğütözü","MTA","ODTÜ","Bilkent","Tarım Bakanlığı-Danıştay","Beytepe","Ümitköy","Çayyolu","Koru"]},{"id":"M3","st":["Batıkent","Batı Merkez","Mesa","Botanik","İstanbul Yolu","Eryaman 1-2","Eryaman 5","Devlet Mahallesi","Harikalar Diyarı","Fatih","Gaziosmanpaşa","OSB-Törekent"]},{"id":"M4","st":["15 Temmuz Kızılay Millî İrade","Adliye","Gar","Atatürk Kültür Merkezi","ASKİ","Dışkapı","Meteoroloji","Belediye","Mecidiye","Kuyubaşı","Dutluk","Şehitler"]},{"id":"A1","st":["AŞTİ","Emek","Bahçelievler","Beşevler","Anadolu/Anıtkabir","Maltepe","Demirtepe","15 Temmuz Kızılay Millî İrade","Kolej","Kurtuluş","Dikimevi"]}]},"İzmir":{"source":"https://openapi.izmir.bel.tr/api/metro/istasyonlar","extra":"https://www.izban.com.tr/","lines":[{"id":"M1","st":["Evka 3","Ege Üniversitesi","Bornova","Bölge","Sanayi","Stadyum","Halkapınar","Hilal","Basmane","Çankaya","Konak","Üçyol","İzmirspor","Hatay","Göztepe","Poligon","Güzelyalı","Fahrettin Altay","Balçova","Çağdaş","Dokuz Eylül Üniversitesi Hastanesi","Güzel Sanatlar","Narlıdere İtfaiye","100. Yıl Cumhuriyet Şehitlik","Narlıdere Kaymakamlık"]},{"id":"İZBAN","st":["Aliağa","Biçerova","Hatundere","Menemen","Egekent 2","Ulukent","Egekent","Ata Sanayi","Çiğli","Mavişehir","Şemikler","Demirköprü","Nergiz","Karşıyaka","Alaybey","Naldöken","Turan","Bayraklı","Salhane","Halkapınar","Alsancak","Hilal","Kemer","Şirinyer","Koşu","İnkılap","Semt Garajı","ESBAŞ","Gaziemir","Sarnıç","Adnan Menderes Havalimanı","Cumaovası","Pancar","Tekeli","Develi","Kuşçuburun","Torbalı","Tepeköy","Sağlık","Belevi","Selçuk"]}]},"Adana":{"source":"https://en.wikipedia.org/wiki/Adana_Metro","extra":"https://www.adana.bel.tr/","lines":[{"id":"Metro","st":["Hastane","Anadolu Lisesi","Huzurevi","Mavi Bulvar","Yurt","Yeşilyurt","Fatih","Vilayet","İstiklal","Kocavezir","Hürriyet","Cumhuriyet","Akıncılar"]}]},"Bursa":{"source":"https://www.burulas.com.tr/sss-detay/5/bursaray","extra":"https://www.bursa5n1k.com/bursa/bursaray-duraklari-2026-hangi-duraktan-nereye-gidilir-607637","lines":[{"id":"BursaRay","st":["Üniversite","Batıkent/19 Mayıs","Yüzüncüyıl","Özlüce/29 Ekim","Ertuğrul","Dörtçelik Çocuk Hastanesi","Altınşehir","Küçük Sanayi","Ataevler","Nilüfer","Odunluk","Acemler","Paşa Çiftliği","Sırameşeler","Merinos","Osmangazi","Şehreküstü","Demirtaşpaşa","Gökdere","Davutdede","Duaçınarı","152 Evler","Arabayatağı","Mimar Sinan","Hacivat","Sinandere","Otosansit","Cumalıkızık/Değirmenönü","Gürsu","Kestel"]}]}};
+const hubs={
+"İstanbul":[
+["M1A:Yenikapı","M1B:Yenikapı","M2:Yenikapı","Marmaray:Yenikapı"],
+["M1A:Otogar","M1B:Otogar"],["M1B:Kirazlı-Bağcılar","M3:Kirazlı-Bağcılar"],
+["M2:Sanayi Mahallesi","M2B:Sanayi Mahallesi"],["M2:Levent","M6:Levent"],
+["M2:Şişli-Mecidiyeköy","M7:Mecidiyeköy"],["M3:Mahmutbey","M7:Mahmutbey"],
+["M3:İkitelli Sanayi","M9:İkitelli Sanayi"],["M4:Kozyatağı","M8:Kozyatağı"],
+["M4:Bostancı","M8:Bostancı","Marmaray:Bostancı"],["M4:Yenisahra","M12:Yenisahra"],
+["M5:Dudullu","M8:Dudullu"],["M4:Ayrılık Çeşmesi","Marmaray:Ayrılık Çeşmesi"],
+["M5:Üsküdar","Marmaray:Üsküdar"],["M2:Gayrettepe","M11:Gayrettepe"],["M7:Kağıthane","M11:Kağıthane"],["M3:Kayaşehir Merkez","M11:Kayaşehir"],["M11:Halkalı","Marmaray:Halkalı"],["M2:Taksim","F1:Taksim"],["F1:Kabataş","T1:Kabataş"],
+["T1:Sirkeci","Marmaray:Sirkeci"],["T1:Zeytinburnu","M1A:Zeytinburnu","Marmaray:Zeytinburnu"],
+["T1:Aksaray","M1A:Aksaray","M1B:Aksaray"],["T1:Eminönü","T5:Eminönü"],
+["T5:Alibeyköy Metro","M7:Alibeyköy"],["T3:Kadıköy İDO","M4:Kadıköy"],
+["F4:Boğaziçi Ü./Hisarüstü","M6:Boğaziçi Ü.-Hisarüstü"]
+],
+"Ankara":[["M1:15 Temmuz Kızılay Millî İrade","M2:15 Temmuz Kızılay Millî İrade","M4:15 Temmuz Kızılay Millî İrade","A1:15 Temmuz Kızılay Millî İrade"],["M1:Batıkent","M3:Batıkent"],["M1:Atatürk Kültür Merkezi","M4:Atatürk Kültür Merkezi"]],
+"İzmir":[["M1:Halkapınar","İZBAN:Halkapınar"],["M1:Hilal","İZBAN:Hilal"]],
+"Bursa":[],"Adana":[]
+};
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+let nodes=[],adj=[],byKey=new Map(),city='';
+function opt(v,t){const o=document.createElement('option');o.value=v;o.textContent=t;return o}
+function edge(a,b,c,type){adj[a].push({to:b,c,type});adj[b].push({to:a,c,type})}
+function build(){
+ city=$('city').value;nodes=[];adj=[];byKey=new Map();
+ for(const line of data[city].lines){
+  let ids=[];
+  for(const st of line.st){let i=nodes.length;nodes.push({st,line:line.id});adj.push([]);byKey.set(line.id+':'+st,i);ids.push(i)}
+  for(let j=1;j<ids.length;j++)edge(ids[j-1],ids[j],1,'ride');
+  if(line.id==='T3')edge(ids[0],ids[ids.length-1],1,'ride');
+ }
+ for(const group of hubs[city]||[]){const ids=group.map(k=>byKey.get(k)).filter(i=>i!==undefined);for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)edge(ids[i],ids[j],4,'transfer')}
+ $('fromSearch').value='';$('toSearch').value='';fillSelect('from');fillSelect('to');
+ const pref=city==='İstanbul'?['M1A:Yenikapı','M2:Taksim']:city==='Ankara'?['A1:AŞTİ','M2:Koru']:city==='İzmir'?['M1:Konak','İZBAN:Aliağa']:null;
+ if(pref){if(byKey.has(pref[0]))$('from').value=byKey.get(pref[0]);if(byKey.has(pref[1]))$('to').value=byKey.get(pref[1])}
+ else if(nodes.length)$('to').value=nodes.length-1;
+ $('result').hidden=true;
+ $('lineSelect').replaceChildren(...data[city].lines.map(l=>opt(l.id,l.id+' · '+l.st[0]+' – '+l.st[l.st.length-1])));
+ showLine();
+ $('sources').replaceChildren();
+ for(const [label,url] of [['Hat verisi',data[city].source],['Ek kaynak / işletmeci',data[city].extra]])if(url){const p=document.createElement('p'),a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener';p.append(a);$('sources').append(p)}
+}
+function fillSelect(which){
+ const el=$(which),old=el.value,q=norm($(which+'Search').value);
+ const list=nodes.map((n,i)=>({n,i})).filter(x=>norm(x.n.st+' '+x.n.line).includes(q)).sort((a,b)=>a.n.st.localeCompare(b.n.st,'tr')||a.n.line.localeCompare(b.n.line,'tr'));
+ el.replaceChildren(...list.map(x=>opt(x.i,x.n.st+' · '+x.n.line)));if(list.some(x=>String(x.i)===old))el.value=old;
+}
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}
+function route(){
+ const start=Number($('from').value),end=Number($('to').value),box=$('result');box.hidden=false;box.replaceChildren();
+ if(!$('from').value||!$('to').value){box.append(el('p','İki durak seçin.','error'));return}
+ box.append(el('h2','Önerilen güzergâh'));
+ if(start===end){box.append(el('p','Başlangıç ve varış aynı durak.'));return}
+ const n=nodes.length,dist=Array(n).fill(Infinity),prev=Array(n).fill(null),used=Array(n).fill(false);dist[start]=0;
+ for(let k=0;k<n;k++){
+  let u=-1;for(let i=0;i<n;i++)if(!used[i]&&(u<0||dist[i]<dist[u]))u=i;
+  if(u<0||!Number.isFinite(dist[u])||u===end)break;used[u]=true;
+  for(const e of adj[u])if(dist[u]+e.c<dist[e.to]){dist[e.to]=dist[u]+e.c;prev[e.to]={from:u,type:e.type}}
+ }
+ if(!Number.isFinite(dist[end])){box.append(el('p','Bu duraklar arasında kayıtlı bir bağlantı bulunamadı. Hatlar bölümünü ve işletmeci duyurularını kontrol edin.','error'));return}
+ const path=[];for(let v=end;v!==start;v=prev[v].from)path.push({a:prev[v].from,b:v,type:prev[v].type});path.reverse();
+ const transfers=path.filter(e=>e.type==='transfer').length,stops=path.length-transfers;
+ const stats=el('div',undefined,'stat');stats.append(el('span',stops+' durak arası','pill'),el('span',transfers+' aktarma','pill'));box.append(stats);
+ let segment=null;
+ function flush(){
+  if(!segment)return;
+  const s=segment,wrap=el('div',undefined,'step');wrap.append(el('span',s.line,'line'),el('div',s.st[0]+' → '+s.st[s.st.length-1]));
+  const det=el('details');det.append(el('summary',s.st.length+' istasyonu göster'));const ol=el('ol',undefined,'stoplist');s.st.forEach(x=>ol.append(el('li',x)));det.append(ol);wrap.append(det);box.append(wrap);segment=null;
+ }
+ for(const p of path){const a=nodes[p.a],b=nodes[p.b];if(p.type==='transfer'){flush();box.append(el('div','Aktarma · '+a.st+' ('+a.line+') → '+b.st+' ('+b.line+')','step transfer'))}
+ else{if(!segment||segment.line!==a.line){flush();segment={line:a.line,st:[a.st]}}segment.st.push(b.st)}}
+ flush();box.append(el('p','Öneri kayıtlı hat bağlantılarına göre hesaplandı. Aktarma yürüyüşleri ve işletme koşulları değişebilir.','muted'));
+}
+function showLine(){const l=data[city].lines.find(x=>x.id===$('lineSelect').value);if(!l)return;const box=$('lineStops');box.replaceChildren(el('h2',l.id+' · '+l.st.length+' istasyon'));const ol=el('ol',undefined,'stoplist');l.st.forEach(s=>ol.append(el('li',s)));box.append(ol)}
+function tab(lines){$('routeView').hidden=lines;$('linesView').hidden=!lines;$('routeTab').classList.toggle('active',!lines);$('linesTab').classList.toggle('active',lines)}
+$('city').replaceChildren(...Object.keys(data).map(c=>opt(c,c)));$('city').onchange=build;
+$('fromSearch').oninput=()=>fillSelect('from');$('toSearch').oninput=()=>fillSelect('to');
+$('find').onclick=route;$('swap').onclick=()=>{const a=$('from').value,b=$('to').value;$('fromSearch').value='';$('toSearch').value='';fillSelect('from');fillSelect('to');$('from').value=b;$('to').value=a};
+$('routeTab').onclick=()=>tab(false);$('linesTab').onclick=()=>tab(true);$('lineSelect').onchange=showLine;build();
+</script></body></html>
