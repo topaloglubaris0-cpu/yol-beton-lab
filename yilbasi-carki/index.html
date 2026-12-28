@@ -1,0 +1,118 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201331"><title>Yılbaşı Çarkı</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#201331;color:#fff7e9;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 10% 5%,#623379 0,transparent 40%),radial-gradient(ellipse at 100% 45%,#174a52 0,transparent 38%)}main{width:min(100%,570px);margin:auto;padding:18px 15px 38px}header{display:flex;gap:12px;align-items:center;margin-bottom:18px}.logo{width:49px;height:49px;background:#ffd279;border-radius:16px;display:grid;place-items:center;font-size:27px;color:#251633}h1{font-size:27px;letter-spacing:-1px;margin:0}h2{font-size:25px;line-height:1.2;margin:6px 0 12px}h3{margin:4px 0 8px}.muted{font-size:14px;color:#d1c3dc}.card{background:#2b2041;border:1px solid #604c70;border-radius:20px;padding:19px;margin:12px 0;box-shadow:0 5px 18px #10091d40}.eyebrow{font-size:12px;color:#ffd279;letter-spacing:1.4px;font-weight:750;text-transform:uppercase}label{display:block;font-size:13px;color:#dfd2ea;font-weight:650;margin:10px 0 4px}input,select,button{font:inherit}input,select{width:100%;min-height:46px;border-radius:10px;background:#211832;border:1px solid #715c82;color:white;padding:10px}button{min-height:46px;border:0;border-radius:12px;padding:11px 15px;font-weight:700;cursor:pointer}.primary{background:#ffd279;color:#2d1b34;width:100%;margin-top:12px}.secondary{background:#403155;color:#fff7e9;border:1px solid #715c82;width:100%;margin-top:8px}.good{background:#82dbbb;color:#153d35}.bad{background:#5b3851;color:#ffdce7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pill{display:inline-block;background:#49335e;border-radius:30px;padding:5px 11px;font-size:12px;font-weight:700;color:#f6d99d}.wheelbox{position:relative;width:min(100%,330px);margin:18px auto 8px;aspect-ratio:1}.wheelbox canvas{width:100%;height:100%;display:block;transition:transform 4s cubic-bezier(.12,.68,.16,1);filter:drop-shadow(0 5px 9px #10091d70)}.pointer{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:27px solid #ffe3a0;filter:drop-shadow(0 2px 2px #321d3a)}.score{display:flex;justify-content:space-between;align-items:center;background:#392a4e;border-radius:11px;padding:9px 12px;margin:5px 0}.score b{color:#ffd279}.score.current{border:1px solid #ffd279}.task{border:1px solid #806392;background:linear-gradient(135deg,#402b59,#204653);padding:22px 13px;text-align:center;border-radius:16px;margin:12px 0}.task strong{display:block;font-size:28px;color:#ffd279;overflow-wrap:anywhere}.options{display:grid;gap:8px;margin:12px 0}.option{background:#403155;color:#fff7e9;text-align:left;border:1px solid #715c82}.timer{text-align:center;font-size:52px;font-weight:800;color:#ffd279;font-variant-numeric:tabular-nums}.bar{height:7px;background:#463355;border-radius:9px;overflow:hidden}.bar div{height:100%;background:#ffd279;transition:width .2s}.foot{display:flex;justify-content:space-between;align-items:center}.ghost{background:transparent;color:#d1c3dc;min-height:34px;padding:6px;font-size:13px}.memory{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{padding:15px 6px;text-align:center;background:#443356;border-radius:11px;font-size:30px}.winner{font-size:30px;color:#ffd279;font-weight:800;overflow-wrap:anywhere}.hidden,[hidden]{display:none!important}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd279;outline-offset:2px}summary{cursor:pointer;color:#ffd279;font-weight:650}.spark{position:fixed;top:-20px;z-index:5;pointer-events:none;animation:fall 2.7s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(650deg);opacity:.2}}@media(prefers-reduced-motion:reduce){.wheelbox canvas{transition-duration:.1s}.spark{display:none}}
+</style></head><body><main><header><div class="logo">🎡</div><div><h1>Yılbaşı Çarkı</h1><div class="muted">4 kişilik mini yarışma</div></div></header><div id="app"></div><div class="foot"><span class="muted">Tek telefon · 4 oyuncu</span><button class="ghost" id="reset" hidden>Oyunu bitir</button></div></main>
+<script>
+const $=id=>document.getElementById(id),app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const types=['Bilgi','Emoji','Sessiz sinema','3 say','Hafıza','Çiz anlat'];
+const colors=['#b43b61','#246fa1','#7952ad','#aa641e','#167b70','#a23e86'];
+const icons=['💡','🧩','🎭','⚡','🧠','✏️'];
+const quiz=[
+ ['Bir yılda kaç ay vardır?',['10','12','14'],1],['Türkiye’nin başkenti neresidir?',['İstanbul','Ankara','İzmir'],1],['En büyük okyanus hangisidir?',['Pasifik','Atlas','Hint'],0],['Bir üçgenin iç açıları toplamı kaç derecedir?',['90','180','360'],1],['Arılar balı hangi kaynaktan yapar?',['Nektar','Kum','Yaprak'],0],['Satrançta şah mat olursa ne olur?',['Oyun biter','Taş değişir','Tur atlanır'],0],['Dünya kendi ekseni etrafında yaklaşık kaç saatte döner?',['12','24','48'],1],['Penguenler hangi hayvan grubundadır?',['Balıklar','Kuşlar','Memeliler'],1],['Bir kilogram kaç gramdır?',['100','1000','10000'],1],['Güneş Sistemi’nin en büyük gezegeni hangisi?',['Mars','Jüpiter','Venüs'],1],['Su normal atmosfer basıncında kaç °C’de donar?',['0','10','100'],0],['Bir düzine kaçtır?',['10','12','20'],1]
+];
+const emoji=[
+ ['🎄🎁','Yılbaşı hediyesi',['Yılbaşı hediyesi','Yaz tatili','Futbol maçı']],['🌙🚲👦','E.T.',['E.T.','Aslan Kral','Kayıp Balık Nemo']],['🦁👑','Aslan Kral',['Aslan Kral','Buz Devri','Arabalar']],['🐠🔍','Kayıp Balık Nemo',['Kayıp Balık Nemo','Oyuncak Hikâyesi','Shrek']],['🚢🧊','Titanic',['Titanic','Avatar','Kral Şakir']],['❄️👭👑','Frozen',['Frozen','Coco','Moana']],['🧙‍♂️⚡👓','Harry Potter',['Harry Potter','Batman','Shrek']],['🤖🌱🌍','WALL-E',['WALL-E','Cars','Nemo']],['🍕🐢🥷','Ninja Kaplumbağalar',['Ninja Kaplumbağalar','Kung Fu Panda','Ratatuy']],['🐼🥋','Kung Fu Panda',['Kung Fu Panda','Madagaskar','Buz Devri']]
+];
+const mime=['Karlı yolda kaymadan yürümek','Yılbaşı ağacı süslemek','Uçakta uyumaya çalışmak','Karlı havada kartopu yuvarlamak','Çok acı yemek yemek','Otobüsü kaçırmamak için koşmak','Bavul hazırlamak','Şemsiye açmak','Balık tutmak','Kayak yapmak','Çay demlemek','Kediyi uyandırmadan yürümek','Kamera ile fotoğraf çekmek','Hediye paketi açmak','Kapı zilini aramak','Yorgun bir zombi gibi yürümek'];
+const three=['Üç kış içeceği','Üç şehir','Üç meyve','Üç film türü','Üç deniz hayvanı','Üç tatlı','Üç spor dalı','Üç ev eşyası','Üç renk','Üç ulaşım aracı','Üç yılbaşı süsü','Üç çizgi film karakteri','Üç sebze','Üç müzik aleti','Üç meslek','Üç ülke'];
+const draw=['Kardan adam','Uçan halı','Balonlu ev','Gözlüklü kedi','Çam ağacı','Korsan gemisi','Tost makinesi','Ay üssü','Kar küresi','Penguen','Hediye paketi','Uçan araba','Sihirli şapka','Robot dansçı','Paten','Lunapark'];
+const symbols=['🎁','⭐','🍊','❄️','🎈','🔔','🍪','🐧','🎄','🧤','🕯️','🦊','☕','🧣','🌙','🧦','🍬','🪁'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let names=['Oyuncu 1','Oyuncu 2','Oyuncu 3','Oyuncu 4'],scores=[0,0,0,0],turn=0,rounds=3,deck=[],used={},phase='setup',timer=null,spinTimer=null,angle=0,taskType=0,taskWord='',scored=false;
+function clear(){if(timer!==null){clearInterval(timer);timer=null}if(spinTimer!==null){clearTimeout(spinTimer);spinTimer=null}}
+function screen(html){clear();app.innerHTML=html;$('reset').hidden=phase==='setup'}
+function card(k,t,b){return '<section class="card"><div class="eyebrow">'+k+'</div><h2>'+t+'</h2>'+b+'</section>'}
+function btn(id,t,c='primary'){return '<button id="'+id+'" class="'+c+'">'+t+'</button>'}
+function on(id,f){$(id).onclick=f}
+function current(){return turn%4}
+function scoreHTML(){return '<div>'+names.map((n,i)=>({n,i,s:scores[i]})).sort((a,b)=>b.s-a.s).map(x=>'<div class="score '+(x.i===current()?'current':'')+'"><span>'+esc(x.n)+'</span><b>'+x.s+' puan</b></div>').join('')+'</div>'}
+function setup(){
+ phase='setup';screen(card('Hazırlık','Çarkı çevir, görevi kap!',
+ '<p>Her oyuncu sırayla çarkı çevirir. Mini görevleri tamamlayıp puan toplayın.</p>'+
+ names.map((n,i)=>'<label for="n'+i+'">'+(i+1)+'. oyuncu</label><input maxlength="24" id="n'+i+'" value="'+esc(n)+'">').join('')+
+ '<label for="rounds">Kişi başı tur</label><select id="rounds">'+[1,2,3,4,5].map(n=>'<option '+(n===3?'selected':'')+'>'+n+'</option>').join('')+'</select><p id="err" class="muted"></p>'+btn('start','Oyunu başlat →'))+
+ '<details class="card"><summary>Nasıl oynanır?</summary><ol><li>Çarkı sıradaki oyuncu çevirir.</li><li>Bilgi ve emoji soruları otomatik puanlanır.</li><li>Diğer görevlerde grup başarıya karar verir.</li><li>Her başarılı görev 100 puan. En çok puanı alan kazanır.</li></ol></details>');
+ on('start',()=>{let n=[0,1,2,3].map(i=>$('n'+i).value.trim());if(n.some(x=>!x)||new Set(n.map(x=>x.toLocaleLowerCase('tr-TR'))).size!==4){$('err').textContent='Dört farklı isim girin.';return}names=n;rounds=Number($('rounds').value);scores=[0,0,0,0];turn=0;angle=0;used={};deck=[];wheel()});
+}
+function take(key,items){if(!used[key]||!used[key].length)used[key]=shuffle(items);return used[key].pop()}
+function wheel(){
+ phase='wheel';if(turn>=rounds*4){end();return}
+ const round=Math.floor(turn/4)+1;
+ screen(card('Tur '+round+' / '+rounds,esc(names[current()])+' çarkı çevirsin',
+ '<div class="wheelbox"><div class="pointer"></div><canvas id="wheel" width="660" height="660" aria-label="Görev çarkı"></canvas></div>'+
+ btn('spin','🎡 Çarkı çevir')+'<p id="spinMsg" class="muted" style="text-align:center">Bir görev seni bekliyor.</p>')+
+ card('Puan tablosu','Skorlar',scoreHTML()));
+ drawWheel();$('wheel').style.transform='rotate('+angle+'deg)';
+ on('spin',spin);
+}
+function drawWheel(){
+ const ctx=$('wheel').getContext('2d'),cx=330,cy=330,r=310,arc=Math.PI*2/types.length;
+ for(let i=0;i<types.length;i++){
+  let a=-Math.PI/2+i*arc-arc/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+arc);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle='#ffda95';ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(a+arc/2);ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 26px system-ui';ctx.fillText(types[i],202,0);ctx.restore();
+ }
+ ctx.beginPath();ctx.arc(cx,cy,42,0,Math.PI*2);ctx.fillStyle='#ffda95';ctx.fill();ctx.fillStyle='#352342';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 36px system-ui';ctx.fillText('★',cx,cy);
+}
+function spin(){
+ $('spin').disabled=true;phase='spinning';
+ if(!deck.length)deck=shuffle([0,1,2,3,4,5]);
+ taskType=deck.pop();const target=(360-taskType*60)%360,base=((angle%360)+360)%360;angle+=360*5+((target-base+360)%360);
+ $('wheel').style.transform='rotate('+angle+'deg)';$('spinMsg').textContent='Çark dönüyor…';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ spinTimer=setTimeout(()=>{spinTimer=null;task()},reduced?250:4150);
+}
+function heading(){return '<span class="pill">'+icons[taskType]+' '+types[taskType]+'</span>'}
+function task(){
+ phase='task';scored=false;
+ if(taskType===0){const q=take('quiz',quiz);choiceTask(q[0],q[1],q[2]);return}
+ if(taskType===1){const q=take('emoji',emoji),opts=shuffle(q[2]);choiceTask(q[0],opts,opts.indexOf(q[1]));return}
+ if(taskType===4){memoryStart();return}
+ if(taskType===2||taskType===5){
+  taskWord=take(taskType===2?'mime':'draw',taskType===2?mime:draw);
+  screen(card('Gizli görev',types[taskType],heading()+'<p>Telefonu yalnızca '+esc(names[current()])+' görsün.</p>'+btn('show','Görevi göster')));on('show',showPrivate);return
+ }
+ taskWord=take('three',three);
+ screen(card('Hız görevi','20 saniyede 3 tane say',heading()+'<div class="task"><strong>'+esc(taskWord)+'</strong></div><p>Üç farklı doğru örnek söyle.</p>'+btn('go','Süreyi başlat')));on('go',()=>timedJudge(20));
+}
+function choiceTask(q,opts,answer){
+ screen(card('Soru',types[taskType],heading()+'<div class="task"><strong>'+esc(q)+'</strong></div><div class="options">'+opts.map((o,i)=>'<button class="option" data-i="'+i+'">'+esc(o)+'</button>').join('')+'</div>'));
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>finish(Number(b.dataset.i)===answer,'Doğru cevap: '+opts[answer]));
+}
+function showPrivate(){
+ const isDraw=taskType===5;
+ screen(card('Sadece oyuncu gör',isDraw?'Çiz ve anlat':'Sessiz sinema',heading()+'<div class="task"><strong>'+esc(taskWord)+'</strong></div><p>'+(isDraw?'Kâğıda çiz. Harf ve sayı kullanma.':'Konuşmadan ve ses çıkarmadan canlandır.')+' Grup 45 saniyede bilsin.</p>'+btn('hide','Görevi gizle')));
+ on('hide',()=>{screen(card('Gruba dön',isDraw?'Çizmeye hazır mısın?':'Canlandırmaya hazır mısın?',heading()+'<p>Diğerleri tahmin etsin. Süre bitince sonucu seçin.</p>'+btn('go','45 saniyeyi başlat')));on('go',()=>timedJudge(45))});
+}
+function timedJudge(seconds){
+ phase='timer';screen(card('Süre başladı','Hadi başla!',heading()+'<div id="clock" class="timer">'+seconds+'</div><div class="bar"><div id="bar" style="width:100%"></div></div>'+btn('done','Sonucu seç','secondary')));
+ on('done',judge);const deadline=Date.now()+seconds*1000;
+ const update=()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(!$('clock'))return;$('clock').textContent=left;$('bar').style.width=(left/seconds*100)+'%';if(!left){clear();if(navigator.vibrate)navigator.vibrate(180);judge()}};
+ timer=setInterval(update,200);
+}
+function judge(){
+ phase='judge';screen(card('Grup kararı','Görev tamamlandı mı?',heading()+'<p>Başarıyı birlikte değerlendirin.</p>'+btn('yes','Evet · +100 puan','primary good')+btn('no','Hayır · 0 puan','secondary bad')));
+ on('yes',()=>finish(true,''));on('no',()=>finish(false,''));
+}
+function memoryStart(){
+ screen(card('Hafıza','8 saniye ezberle',heading()+'<p>Altı simgeyi aklında tut. Birini soracağız.</p>'+btn('go','Göster ve süreyi başlat')));
+ on('go',()=>{
+  const six=shuffle(symbols).slice(0,6),missing=pick(six),opts=shuffle([missing,...shuffle(six.filter(x=>x!==missing)).slice(0,2)]),shown=shuffle(six.filter(x=>x!==missing));
+  phase='memory';screen(card('Ezberle','Simgelere bak',heading()+'<div class="memory">'+six.map(x=>'<div class="tile">'+x+'</div>').join('')+'</div><div id="clock" class="timer">8</div>'));
+  const deadline=Date.now()+8000;timer=setInterval(()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));if($('clock'))$('clock').textContent=left;if(!left){clear();screen(card('Hafıza testi','Hangi simge eksik?',heading()+'<div class="memory">'+shown.map(x=>'<div class="tile">'+x+'</div>').join('')+'</div><div class="options">'+opts.map((x,i)=>'<button class="option" data-i="'+i+'">'+x+'</button>').join('')+'</div>'));app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>finish(opts[Number(b.dataset.i)]===missing,'Eksik simge: '+missing))}},200);
+ });
+}
+function finish(ok,detail){
+ if(scored)return;scored=true;if(ok)scores[current()]+=100;phase='result';
+ screen(card('Görev sonucu',ok?'🎉 Başarılı!':'Bu tur olmadı',heading()+'<div class="task"><strong>'+(ok?'+100':'0')+' puan</strong></div><p>'+esc(detail)+'</p>'+btn('next',turn+1>=rounds*4?'Kazananı gör':'Sıradaki oyuncu →'))+card('Puan tablosu','Skorlar',scoreHTML()));
+ on('next',()=>{turn++;wheel()});
+}
+function end(){
+ phase='end';let best=Math.max(...scores),w=names.filter((_,i)=>scores[i]===best);
+ screen(card('Oyun bitti','🏆 Kazanan', '<div class="winner">'+w.map(esc).join(' · ')+'</div><p>'+best+' puan</p>'+scoreHTML()+btn('again','Yeni oyun')));
+ on('again',setup);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<36;i++){let s=document.createElement('i');s.className='spark';s.style.cssText='left:'+Math.random()*100+'vw;width:9px;height:13px;background:'+pick(colors.concat(['#ffd279']))+';animation-delay:'+Math.random()*.5+'s';document.body.append(s);setTimeout(()=>s.remove(),3300)}
+}
+$('reset').onclick=()=>{if(confirm('Oyunu bitirip başlangıca dönelim mi?'))setup()};setup();
+</script></body></html>
